@@ -38,11 +38,7 @@ describe('seed scenarios (design §9)', () => {
 
   it('finds exactly one duplicate: the outage resend of tracking AD4410287', () => {
     expect(scenario.duplicates).toEqual([
-      {
-        file: 'aravali_2026-12-04.csv',
-        shipmentId: 'ARV-30491',
-        key: 'ARAVALI|AD4410287|PO-7003|10|MON-24|12|2026-11-30',
-      },
+      { id: 'aravali_2026-12-04.csv#3', shipmentId: 'ARV-30491', duplicateOf: 'aravali_2026-12-01.csv#4' },
     ]);
     expect(scenario.unmatched).toEqual([]);
   });
@@ -113,7 +109,7 @@ describe('demo uploads (design §9)', () => {
   });
 
   it('plants the three warnings: unknown PO, unknown unit, over-shipment', () => {
-    expect(demo.unmatched).toEqual([{ file: 'aravali_2026-12-11.csv', poNumber: 'PO-7999', poLine: 1 }]);
+    expect(demo.unmatched).toEqual([{ id: 'aravali_2026-12-11.csv#2', poNumber: 'PO-7999', poLine: 1 }]);
     expect(results.get('SO-5005')?.lines[1].holds.map((hold) => hold.code)).toEqual(['UNKNOWN_UOM']);
     const ups = results.get('SO-5002')?.lines.find((line) => line.soLine === 2);
     expect(ups).toMatchObject({ shipped: 12, billable: 10 });

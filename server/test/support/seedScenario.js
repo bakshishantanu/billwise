@@ -1,14 +1,13 @@
 /**
  * Test-only loader: reads data/seed (and optional demo files) straight from
- * disk and builds the rules engine's inputs, with no database. It mirrors what
- * the seed script and import pipeline will do: parse money as paise, normalise
- * supplier part numbers, and drop duplicate shipment lines by dedupe key.
+ * disk and builds the rules engine's inputs, with no database. Shipment lines
+ * go through the shipments domain's classifier, as the import pipeline's do.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { parse } from 'csv-parse/sync';
 import { parsePaise } from '../../src/modules/billing/domain/money.js';
-import { dedupeKey, normalisePart } from '../../src/modules/shipments/domain/shipmentLine.js';
+import { classifyShipmentLines } from '../../src/modules/shipments/domain/classifyShipmentLines.js';
 
 export const DATA_DIR = path.resolve(import.meta.dirname, '../../../data');
 const SEED_DIR = path.join(DATA_DIR, 'seed');
@@ -70,48 +69,53 @@ export function loadSeedScenario(extraShipmentFiles = []) {
     supplierPart: row.supplier_part,
   }));
   const poLineKeys = new Set(poLines.map((po) => `${po.poNumber}|${po.poLine}`));
+  /**
+   * @param {string} poNumber
+   * @param {number} poLine
+   */
+  const isKnownPoLine = (poNumber, poLine) => poLineKeys.has(`${poNumber}|${poLine}`);
 
   const seedShipmentFiles = readdirSync(SEED_DIR)
     .filter((name) => SHIPMENT_FILE.test(name))
     .map((name) => path.join(SEED_DIR, name))
     .toSorted((a, b) => fileDate(a).localeCompare(fileDate(b)) || a.localeCompare(b));
 
-  /** @type {BillabilityInput['shipmentLines']} */
+  /** @type {ReturnType<typeof classifyShipmentLines>} */
   const counted = [];
-  /** @type {Array<{ file: string, shipmentId: string, key: string }>} */
+  /** @type {Array<{ id: string, shipmentId: string | undefined, duplicateOf: string | null }>} */
   const duplicates = [];
-  /** @type {Array<{ file: string, poNumber: string, poLine: number }>} */
+  /** @type {Array<{ id: string, poNumber: string, poLine: number }>} */
   const unmatched = [];
-  const seenKeys = new Set();
   for (const file of [...seedShipmentFiles, ...extraShipmentFiles]) {
-    for (const row of readCsv(file)) {
-      const line = {
-        supplier: row.supplier,
-        tracking: row.tracking,
-        poNumber: row.po_number,
-        poLine: Number(row.po_line),
-        partShipped: row.part_shipped,
-        qty: Number(row.qty),
-        shipDate: row.ship_date,
-      };
-      if (!poLineKeys.has(`${line.poNumber}|${line.poLine}`)) {
-        unmatched.push({ file: path.basename(file), poNumber: line.poNumber, poLine: line.poLine });
-        continue;
+    const name = path.basename(file);
+    const fileLines = readCsv(file).map((row, index) => ({
+      id: `${name}#${index + 2}`,
+      rowNumber: index + 2,
+      supplier: row.supplier,
+      shipmentId: row.shipment_id,
+      tracking: row.tracking,
+      poNumber: row.po_number,
+      poLine: Number(row.po_line),
+      partShipped: row.part_shipped,
+      qty: Number(row.qty),
+      uom: row.uom,
+      shipDate: row.ship_date,
+    }));
+    const lines = classifyShipmentLines({
+      fileDate: fileDate(file),
+      partPrefix: prefixOf.get(fileLines[0]?.supplier ?? '') ?? '',
+      lines: fileLines,
+      previous: counted,
+      isKnownPoLine,
+    });
+    for (const line of lines) {
+      if (line.counted) {
+        counted.push(line);
+      } else if (line.matchStatus === 'unmatched') {
+        unmatched.push({ id: line.id, poNumber: line.poNumber, poLine: line.poLine });
+      } else {
+        duplicates.push({ id: line.id, shipmentId: line.shipmentId, duplicateOf: line.duplicateOf });
       }
-      const key = dedupeKey(line);
-      if (seenKeys.has(key)) {
-        duplicates.push({ file: path.basename(file), shipmentId: row.shipment_id, key });
-        continue;
-      }
-      seenKeys.add(key);
-      counted.push({
-        poNumber: line.poNumber,
-        poLine: line.poLine,
-        partShipped: line.partShipped,
-        normalisedPart: normalisePart(line.partShipped, prefixOf.get(row.supplier) ?? ''),
-        qty: line.qty,
-        uom: row.uom,
-      });
     }
   }
 
