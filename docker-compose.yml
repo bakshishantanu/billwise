@@ -1,0 +1,43 @@
+name: billwise
+
+services:
+  mongo:
+    image: mongo:8
+    # A single-node replica set, because invoices and imports need transactions (ADR-0004).
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      # Local only: lets `npm run dev` use this database (see .env.example).
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # Initiates the replica set on first start, then reports healthy once this node is primary.
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - "try { rs.status() } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) } quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
+
+  app:
+    build: .
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      MONGO_URI: mongodb://mongo:27017/billwise?replicaSet=rs0
+      # Demo-only default. Set JWT_SECRET in your shell or a .env file for anything real.
+      JWT_SECRET: ${JWT_SECRET:-demo-only-secret-change-me-0123456789abcdef}
+      CORS_ORIGINS: http://localhost:4000
+      LOG_LEVEL: info
+    ports:
+      - "4000:4000"
+
+volumes:
+  mongo-data:
