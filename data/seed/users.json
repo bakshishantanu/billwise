@@ -1,0 +1,8 @@
+[
+  { "name": "Vikram Rao", "email": "vikram@meridianlab.example", "role": "owner" },
+  { "name": "Neha Kulkarni", "email": "neha@meridianlab.example", "role": "billing" },
+  { "name": "Farhan Shaikh", "email": "farhan@meridianlab.example", "role": "purchasing" },
+  { "name": "Rohan Desai", "email": "rohan@meridianlab.example", "role": "sales_rep" },
+  { "name": "Kavya Iyer", "email": "kavya@meridianlab.example", "role": "sales_rep" },
+  { "name": "Sana Qureshi", "email": "sana@meridianlab.example", "role": "sales_rep" }
+]

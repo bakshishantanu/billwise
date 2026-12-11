@@ -1,0 +1,14 @@
+[
+  {
+    "code": "ARAVALI",
+    "name": "Aravali Distribution",
+    "partPrefix": "",
+    "notes": "Uses the manufacturer part number. Ships pipette tips in boxes (BX) of 10 racks. Tracking numbers look like AD1234567. Had an outage week in early December and resent some rows with new shipment IDs."
+  },
+  {
+    "code": "VEGA",
+    "name": "Vega Scientific",
+    "partPrefix": "VG-",
+    "notes": "Prefixes every part number with VG-. Tracking numbers look like VS-88213-IN."
+  }
+]

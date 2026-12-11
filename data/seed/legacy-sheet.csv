@@ -1,0 +1,12 @@
+so_number,customer,billable_now,note
+SO-5001,Deccan Institute of Science,0.00,Holding: Deccan wants one invoice. Docks not shipped. (Rohan keeps asking)
+SO-5002,Sahyadri General Hospital,408000.00,All 24 monitors in per Aravali files + 10 UPS
+SO-5003,Konkan Agricultural University,75604.00,Pipettes OK. pH meter line shows PH-MTR-B?? not our part - left out
+SO-5004,Pune Municipal Labs,122200.00,Centrifuges + label printers shipped
+SO-5005,Western Ghats Research Centre,27000.00,50 tips shipped
+SO-5006,Bhima Water Testing Authority,540900.00,18 of 30 Chromebooks + routers
+SO-5007,Indrayani Public School Board,277802.00,Rest of order after INV-1002
+SO-5008,City Central Library,143900.00,"Monitors from Aravali, printers from Vega. No contact - check with Kavya"
+SO-5009,Sahyadri General Hospital,0.00,Microscopes not shipped
+SO-5010,Konkan Agricultural University,0.00,Billed INV-1001
+SO-5011,Western Ghats Research Centre,31200.00,4 UPS shipped by Vega

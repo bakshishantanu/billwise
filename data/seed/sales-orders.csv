@@ -1,0 +1,20 @@
+so_number,customer_code,customer_po,rep,so_line,part,description,qty,unit,unit_price,line_status,line_note
+SO-5001,DECCAN,DIS/PUR/2026/118,rohan@meridianlab.example,1,CHR-14,"Chromebook 14″, 8 GB RAM, 128 GB",40,EA,28500.00,open,
+SO-5001,DECCAN,DIS/PUR/2026/118,rohan@meridianlab.example,2,DCK-USBC,"USB-C dock, 100 W, dual display",6,EA,6200.00,open,
+SO-5002,SAHYADRI,SGH-IT-4471,kavya@meridianlab.example,2,UPS-1K,"UPS 1 kVA, line interactive",10,EA,7800.00,open,
+SO-5002,SAHYADRI,SGH-IT-4471,kavya@meridianlab.example,1,MON-24,24″ monitor,24,EA,13750.00,open,
+SO-5003,KONKAN,KAU/LAB/26-0932,sana@meridianlab.example,1,PH-MTR,"pH meter, benchtop",5,EA,18200.00,open,
+SO-5003,KONKAN,KAU/LAB/26-0932,sana@meridianlab.example,2,PIP-200,"Micropipette 20–200 µL, single channel",8,EA,9450.5,open,
+SO-5004,PUNEML,PML-2026-077,rohan@meridianlab.example,1,CEN-MINI,"Mini centrifuge, 6-place",4,EA,24900.00,open,
+SO-5004,PUNEML,PML-2026-077,rohan@meridianlab.example,2,LBL-PRN,Label printer,2,EA,11300.00,cancelled,"Customer cancelled on 2026-11-26, budget cut"
+SO-5006,BHIMA,BWTA/PO/1193,rohan@meridianlab.example,1,CHR-14,"Chromebook 14″, 8 GB RAM, 128 GB",30,EA,28500.00,open,
+SO-5006,BHIMA,BWTA/PO/1193,rohan@meridianlab.example,2,RTR-WIFI,Wi-Fi router,6,EA,4650.00,open,
+SO-5005,WGRC,WGRC/26/PO/561,kavya@meridianlab.example,1,TIP-1000,"Pipette tips 1000 µL, per rack of 96",500,EA,540.00,open,Priced per rack (1 BX = 10 racks)
+SO-5005,WGRC,WGRC/26/PO/561,kavya@meridianlab.example,2,PTD-90,"Petri dish 90 mm, sterile",200,EA,42.00,open,
+SO-5007,INDRAYANI,IPSB/SCI/2026/14,sana@meridianlab.example,2,PIP-200,"Micropipette 20–200 µL, single channel",10,EA,9450.50,open,
+SO-5007,INDRAYANI,IPSB/SCI/2026/14,sana@meridianlab.example,1,SPC-UV,UV-Vis spectrophotometer,2,EA,240000.00,open,
+SO-5008,CCLIB,CCL-ACQ-26-208,kavya@meridianlab.example,1,MON-24,24″ monitor,8,EA,13750.00,open,
+SO-5008,CCLIB,CCL-ACQ-26-208,kavya@meridianlab.example,2,LBL-PRN,Label printer,3,EA,11300.00,open,
+SO-5009,SAHYADRI,SGH-PATH-0388,kavya@meridianlab.example,1,MSC-01,"Compound microscope, binocular",2,EA,185000.00,open,
+SO-5011,WGRC,WGRC/26/PO/574,rohan@meridianlab.example,1,UPS-1K,"UPS 1 kVA, line interactive",4,EA,7800.00,open,
+SO-5010,KONKAN,KAU/LAB/26-0907,sana@meridianlab.example,1,CEN-MINI,"Mini centrifuge, 6-place",2,EA,24900.00,open,

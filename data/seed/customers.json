@@ -1,0 +1,58 @@
+[
+  {
+    "code": "DECCAN",
+    "name": "Deccan Institute of Science",
+    "billingContact": { "name": "Meera Joshi", "email": "accounts@deccanscience.example" },
+    "billingNotes": "One invoice per order, only after everything on the order has shipped. AP rejects partial invoices.",
+    "policy": { "allowPartialInvoices": false, "paymentTermsDays": 45 }
+  },
+  {
+    "code": "SAHYADRI",
+    "name": "Sahyadri General Hospital",
+    "billingContact": { "name": "Dr. Anil Kale", "email": "ap@sahyadrihospital.example" },
+    "billingNotes": "Net 30. Paid a duplicate invoice by mistake in 2025 and now checks every invoice number against the PO.",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 30 }
+  },
+  {
+    "code": "KONKAN",
+    "name": "Konkan Agricultural University",
+    "billingContact": { "name": "Prakash Naik", "email": "purchase@konkanagri.example" },
+    "billingNotes": "Prakash Naik approved the PH-MTR-B substitute by phone on 2026-11-24.",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 30 }
+  },
+  {
+    "code": "PUNEML",
+    "name": "Pune Municipal Labs",
+    "billingContact": { "name": "Swati Patil", "email": "accounts@punemunilabs.example" },
+    "billingNotes": "",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 60 }
+  },
+  {
+    "code": "WGRC",
+    "name": "Western Ghats Research Centre",
+    "billingContact": { "name": "Ravi Shetty", "email": "finance@wgrc.example" },
+    "billingNotes": "Orders consumables per rack or per piece, never per box.",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 30 }
+  },
+  {
+    "code": "INDRAYANI",
+    "name": "Indrayani Public School Board",
+    "billingContact": { "name": "Lata Gokhale", "email": "lata.gokhale@indrayanischools.example" },
+    "billingNotes": "Billing contact changed on 2026-11-15 (was Sunil More). Send invoices to Lata Gokhale.",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 30 }
+  },
+  {
+    "code": "BHIMA",
+    "name": "Bhima Water Testing Authority",
+    "billingContact": { "name": "Nitin Pawar", "email": "accounts@bhimawater.example" },
+    "billingNotes": "",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 30 }
+  },
+  {
+    "code": "CCLIB",
+    "name": "City Central Library",
+    "billingContact": null,
+    "billingNotes": "No billing contact on file. Ask the rep before sending an invoice.",
+    "policy": { "allowPartialInvoices": true, "paymentTermsDays": 30 }
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "soNumber": "SO-5003",
+    "soLine": 1,
+    "orderedPart": "PH-MTR",
+    "substitutePart": "PH-MTR-B",
+    "approvedBy": "Prakash Naik (Konkan Agricultural University)",
+    "approvedOn": "2026-11-24",
+    "recordedBy": "neha@meridianlab.example",
+    "sourceNote": "Phone call: the PH-MTR is back-ordered; customer accepts the PH-MTR-B (same meter, new casing) at the same price.",
+    "active": true
+  }
+]

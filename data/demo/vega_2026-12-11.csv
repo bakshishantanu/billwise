@@ -1,0 +1,2 @@
+file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking
+2026-12-11,VEGA,VS-SHP-88342,1,PO-7002,1,VG-DCK-USBC,6,EA,2026-12-10,Safexpress,VS-88342-IN

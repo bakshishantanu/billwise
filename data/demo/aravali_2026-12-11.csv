@@ -1,0 +1,4 @@
+file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking
+2026-12-11,ARAVALI,ARV-30602,1,PO-7999,1,LBL-PRN,1,EA,2026-12-10,BlueDart,AD4411780
+2026-12-11,ARAVALI,ARV-30603,1,PO-7006,3,PTD-90,2,PK,2026-12-10,Delhivery,AD4411792
+2026-12-11,ARAVALI,ARV-30604,1,PO-7003,20,UPS-1K,2,EA,2026-12-10,BlueDart,AD4411805

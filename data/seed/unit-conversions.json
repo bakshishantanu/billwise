@@ -1,0 +1,4 @@
+[
+  { "part": "TIP-1000", "fromUnit": "BX", "toUnit": "EA", "factor": 10 },
+  { "part": null, "fromUnit": "DZ", "toUnit": "EA", "factor": 12 }
+]

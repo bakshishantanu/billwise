@@ -1,0 +1,2 @@
+file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking
+2026-12-08,VEGA,VS-SHP-88297,1,PO-7010,1,VG-LBL-PRN,3,EA,2026-12-07,Gati,VS-88297-IN

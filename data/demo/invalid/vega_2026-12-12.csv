@@ -1,0 +1,4 @@
+file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking
+2026-12-12,VEGA,VS-SHP-88371,1,PO-7011,1,VG-MSC-01,1,EA,2026-12-11,Gati,VS-88371-IN
+2026-12-12,VEGA,VS-SHP-88372,1,PO-7011,1,VG-MSC-01,two,EA,2026-12-11,Safexpress,VS-88372-IN
+2026-12-12,VEGA,VS-SHP-88373,1,PO-7011,1,VG-MSC-01,1,EA,2026-12-11,Gati,VS-88373-IN

@@ -1,0 +1,3 @@
+file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking
+2026-12-07,ARAVALI,ARV-30544,1,PO-7008,2,PIP-200,4,EA,2026-12-06,DTDC,AD4411203
+2026-12-07,ARAVALI,ARV-30543,1,PO-7008,1,SPC-UV,1,EA,2026-12-06,DTDC,AD4411198
