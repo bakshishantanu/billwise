@@ -39,6 +39,17 @@ export function itemName(description) {
 }
 
 /**
+ * The note an invoice line carries for an approved substitute, so it matches
+ * what the customer's receiving desk logged (PRD §6.2).
+ * @param {string} orderedPart
+ * @param {string} substitutePart
+ * @returns {string}
+ */
+export function substitutionNote(orderedPart, substitutePart) {
+  return `ordered ${orderedPart}, shipped approved substitute ${substitutePart}`;
+}
+
+/**
  * "a", "a and b", "a, b and c".
  * @param {string[]} parts
  */

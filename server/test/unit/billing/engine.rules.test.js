@@ -245,7 +245,8 @@ describe('order totals and warnings', () => {
       heldPaise: 1500 + 600,
       heldByReason: { SUBSTITUTION_UNAPPROVED: 1500, CANCELLED_BUT_SHIPPED: 600 },
     });
-    expect(result.lines[0].billablePaise).toBe(3000);
+    expect(result.lines[0]).toMatchObject({ billablePaise: 3000, invoicedPaise: 5000, outstandingPaise: 2000 });
+    expect(result.lines[2].outstandingPaise).toBe(0);
   });
 
   it('warns when the customer has no billing contact, without blocking billing', () => {

@@ -1,5 +1,5 @@
 import { countLineShipments } from './countShipments.js';
-import { explain, itemName, repStatusLabel } from './explain.js';
+import { explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 import { lineStatus } from './lineStatus.js';
 import { multiplyPaise, sumPaise } from './money.js';
 
@@ -122,7 +122,7 @@ function draftLine(line, input) {
     const explanation = explain('OVER_SHIPPED', { shipped, ordered: line.qty });
     flags.push({ code: 'OVER_SHIPPED', qty: shipped - line.qty, explanation });
   }
-  const notes = substitutes.map(({ part }) => `ordered ${line.part}, shipped approved substitute ${part}`);
+  const notes = substitutes.map(({ part }) => substitutionNote(line.part, part));
   // R2 + R7: capped at ordered, minus what is already invoiced, never negative.
   const billable = Math.max(0, Math.min(shipped, line.qty) - invoiced);
   return { line, shipped, invoiced, billable, holds, flags, notes };
@@ -148,7 +148,9 @@ function finishLine(draft, policyHold) {
     holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, line, explanation));
     billable = 0;
   }
-  const status = lineStatus({ cancelled: line.status === 'cancelled', ordered: line.qty, shipped, invoiced, billable, holds });
+  const cancelled = line.status === 'cancelled';
+  const status = lineStatus({ cancelled, ordered: line.qty, shipped, invoiced, billable, holds });
+  const outstanding = cancelled ? 0 : Math.max(0, line.qty - invoiced - billable);
   return {
     soLine: line.soLine,
     status,
@@ -157,6 +159,8 @@ function finishLine(draft, policyHold) {
     invoiced,
     billable,
     billablePaise: multiplyPaise(line.unitPricePaise, billable),
+    invoicedPaise: multiplyPaise(line.unitPricePaise, invoiced),
+    outstandingPaise: multiplyPaise(line.unitPricePaise, outstanding),
     holds,
     flags: draft.flags,
     notes: draft.notes,
@@ -183,6 +187,9 @@ function policyHoldFacts(activeDrafts, customerName) {
 
 /** @param {LineResult} line */
 const heldPaise = (line) => sumPaise(line.holds.map((held) => held.amountPaise));
+
+/** Rows 1–2 of the status table: exactly the cancelled lines. */
+const CANCELLED_STATUSES = new Set(['CANCELLED', 'CANCELLED_BUT_SHIPPED']);
 
 /** Line statuses that put an order "On hold" for a rep. */
 const REP_HOLD_STATUSES = new Set(['HELD_CUSTOMER_POLICY', 'SUBSTITUTION_UNAPPROVED', 'UNKNOWN_UOM']);
@@ -212,24 +219,18 @@ function repStatus(activeLines) {
 
 /**
  * @param {LineResult[]} lines
- * @param {SoLine[]} soLines same order as `lines`
  * @returns {import('./types.js').OrderTotals}
  */
-function totals(lines, soLines) {
+function totals(lines) {
   /** @type {Partial<Record<HoldCode, number>>} */
   const heldByReason = {};
   for (const held of lines.flatMap((line) => line.holds)) {
     heldByReason[held.code] = (heldByReason[held.code] ?? 0) + held.amountPaise;
   }
-  const outstanding = lines.map((line, index) => {
-    const soLine = soLines[index];
-    const open = soLine.status === 'cancelled' ? 0 : Math.max(0, line.ordered - line.invoiced - line.billable);
-    return multiplyPaise(soLine.unitPricePaise, open);
-  });
   return {
     billablePaise: sumPaise(lines.map((line) => line.billablePaise)),
-    invoicedPaise: sumPaise(lines.map((line, index) => multiplyPaise(soLines[index].unitPricePaise, line.invoiced))),
-    outstandingPaise: sumPaise(outstanding),
+    invoicedPaise: sumPaise(lines.map((line) => line.invoicedPaise)),
+    outstandingPaise: sumPaise(lines.map((line) => line.outstandingPaise)),
     heldPaise: sumPaise(Object.values(heldByReason)),
     heldByReason,
   };
@@ -247,7 +248,7 @@ export function computeOrderBillability(input) {
   const policyHold =
     !customer.policy.allowPartialInvoices && !complete ? policyHoldFacts(activeDrafts, customer.name) : null;
   const lines = drafts.map((draft) => finishLine(draft, policyHold));
-  const status = repStatus(lines.filter((_line, index) => order.lines[index].status !== 'cancelled'));
+  const status = repStatus(lines.filter((line) => !CANCELLED_STATUSES.has(line.status)));
   /** @type {import('./types.js').Warning[]} */
   const warnings = customer.billingContact
     ? []
@@ -257,7 +258,7 @@ export function computeOrderBillability(input) {
     lines,
     complete,
     warnings,
-    totals: totals(lines, order.lines),
+    totals: totals(lines),
     repStatus: { ...status, label: repStatusLabel(status.code, status.reason) },
   };
 }

@@ -121,6 +121,8 @@
  * @property {number} invoiced
  * @property {number} billable
  * @property {number} billablePaise
+ * @property {number} invoicedPaise
+ * @property {number} outstandingPaise active ordered value neither invoiced nor billable now (0 when cancelled)
  * @property {Hold[]} holds
  * @property {Flag[]} flags
  * @property {string[]} notes invoice-line notes, e.g. "ordered PH-MTR, shipped approved substitute PH-MTR-B"

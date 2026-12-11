@@ -10,6 +10,6 @@
  */
 
 export { computeOrderBillability } from './computeOrderBillability.js';
-export { explain, itemName, repStatusLabel } from './explain.js';
+export { explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 export { convertQuantity } from './unitConversion.js';
 export { addPaise, formatInr, multiplyPaise, parsePaise, sumPaise } from './money.js';
