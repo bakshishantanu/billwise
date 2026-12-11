@@ -84,7 +84,7 @@ The single state of an **SO line**, chosen by a fixed precedence (e.g. `BILLABLE
 _Avoid_: Reason code (a different thing)
 
 **Hold**:
-A quantity on an **SO line** that is shipped but can't be invoiced, with a code, an amount, an explanation and an **Owner** (e.g. `SUBSTITUTION_UNAPPROVED`).
+A quantity on an **SO line** that is shipped but can't be invoiced, with a code, a unit, an amount, an explanation and an **Owner** (e.g. `SUBSTITUTION_UNAPPROVED`). Quantities in different units are separate holds.
 _Avoid_: Blocker, block
 
 **Flag**:

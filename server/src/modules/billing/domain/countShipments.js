@@ -17,8 +17,8 @@ import { convertQuantity } from './unitConversion.js';
 /**
  * @typedef {object} LineShipments
  * @property {number} shipped quantity that passed both checks, in the SO unit
- * @property {Array<{ partShipped: string, qty: number, amountPaise: number | null }>} wrongParts unapproved parts;
- *   qty in the SO unit when convertible
+ * @property {Array<{ partShipped: string, qty: number, unit: string, amountPaise: number | null }>} wrongParts unapproved parts;
+ *   qty in the SO unit when convertible, else in the shipped unit
  * @property {Array<{ unit: string, qty: number, amountPaise: number | null }>} unknownUnits qty in the shipped unit
  * @property {Array<{ shippedQty: number, shippedUnit: string, qty: number, unit: string, rule: import('./unitConversion.js').UnitConversion }>} conversions
  * @property {Array<{ part: string, qty: number }>} substitutes approved substitutes counted, in the SO unit
@@ -89,7 +89,7 @@ export function countLineShipments(soNumber, line, { poLines, shipmentLines, app
     if (part === 'WRONG_PART') {
       result.wrongParts.push({
         partShipped: shipment.partShipped,
-        qty: units.ok ? units.qty : shipment.qty,
+        ...(units.ok ? { qty: units.qty, unit: line.unit } : { qty: shipment.qty, unit: shipment.uom }),
         amountPaise: heldValue(units, line.unitPricePaise),
       });
       continue;

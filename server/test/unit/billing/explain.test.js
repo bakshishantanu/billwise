@@ -37,8 +37,19 @@ describe('explain', () => {
   });
 
   it('explains an unapproved substitute', () => {
-    expect(explain('SUBSTITUTION_UNAPPROVED', { qty: 4, orderedPart: 'UPS-1K', shippedParts: ['VG-UPS-1K5'] })).toBe(
+    expect(
+      explain('SUBSTITUTION_UNAPPROVED', { qty: 4, unit: null, orderedPart: 'UPS-1K', shippedParts: ['VG-UPS-1K5'] }),
+    ).toBe(
       '4 × VG-UPS-1K5 shipped instead of the ordered UPS-1K, and no substitution approval is on record. ' +
+        "Record the customer's approval to bill it, or arrange a return.",
+    );
+  });
+
+  it('names the unit when a wrong part came in another unit', () => {
+    expect(
+      explain('SUBSTITUTION_UNAPPROVED', { qty: 4, unit: 'PK', orderedPart: 'UPS-1K', shippedParts: ['VG-UPS-1K5'] }),
+    ).toBe(
+      '4 PK of VG-UPS-1K5 shipped instead of the ordered UPS-1K, and no substitution approval is on record. ' +
         "Record the customer's approval to bill it, or arrange a return.",
     );
   });
@@ -49,8 +60,14 @@ describe('explain', () => {
   });
 
   it('explains a cancelled line that shipped', () => {
-    expect(explain('CANCELLED_BUT_SHIPPED', { soLine: 2, qty: 2, item: 'Label printer' })).toBe(
+    expect(explain('CANCELLED_BUT_SHIPPED', { soLine: 2, qty: 2, unit: null, item: 'Label printer' })).toBe(
       'Line 2 was cancelled, but the supplier shipped 2 × Label printer. It must never be billed; purchasing should arrange a return.',
+    );
+  });
+
+  it('names the unit when a cancelled line got something in another unit', () => {
+    expect(explain('CANCELLED_BUT_SHIPPED', { soLine: 2, qty: 3, unit: 'PK', item: 'Label printer' })).toBe(
+      'Line 2 was cancelled, but the supplier shipped 3 PK of Label printer. It must never be billed; purchasing should arrange a return.',
     );
   });
 

@@ -141,18 +141,18 @@ Per SO line:
    - Otherwise, an **active** approval for this SO line whose `substitutePart` equals the shipped part (after removing the prefix) marks it `SUBSTITUTION_APPROVED` and adds the note "ordered X, shipped approved substitute Y".
    - Otherwise its quantity is held as `SUBSTITUTION_UNAPPROVED`.
 3. **Units (R5):** if the shipment unit equals the SO line unit, use it as is. Otherwise use a part-specific conversion first, then a generic one, and flag `UOM_CONVERTED`. If there's no rule, or the result isn't a whole number, hold the quantity as `UNKNOWN_UOM`.
-4. `shipped` = sum of the counted, converted quantities. `invoiced` = sum of invoice lines for this SO line.
-5. **Cancelled (R3):** if `shipped > 0` the status is `CANCELLED_BUT_SHIPPED`; otherwise `CANCELLED` (an added information status, missing from the PRD's list). Billable is 0.
+4. `shipped` = sum of the counted, converted quantities, always in the SO unit. `invoiced` = sum of invoice lines for this SO line.
+5. **Cancelled (R3):** everything shipped against a cancelled line is held as `CANCELLED_BUT_SHIPPED`, whatever its part or unit: the right part, a wrong part, or a unit with no rule. If anything was shipped against it, the status is `CANCELLED_BUT_SHIPPED`; otherwise `CANCELLED` (an added information status, missing from the PRD's list). Billable is 0, and `shipped` still counts only the right part in the SO unit (step 4).
 6. `billable = max(0, min(shipped, ordered) − invoiced)` (R2, R7). If `shipped > ordered`, flag `OVER_SHIPPED` with the excess.
 7. **Line status** — exactly one per line, first match wins:
 
    | # | Condition | Line status |
    |---|---|---|
-   | 1 | line cancelled and counted shipped > 0 | `CANCELLED_BUT_SHIPPED` |
+   | 1 | line cancelled and anything shipped against it (step 5) | `CANCELLED_BUT_SHIPPED` |
    | 2 | line cancelled | `CANCELLED` |
    | 3 | invoiced ≥ ordered | `INVOICED` |
    | 4 | order-level policy hold applies (below) and this line has held qty | `HELD_CUSTOMER_POLICY` |
-   | 5 | billable = 0 and the line has hold qty (`SUBSTITUTION_UNAPPROVED`, `UNKNOWN_UOM`) | that hold code (largest hold qty wins; ties by this order) |
+   | 5 | billable = 0 and the line has hold qty (`SUBSTITUTION_UNAPPROVED`, `UNKNOWN_UOM`) | the first of these two codes the line holds, in this order (their quantities can be in different units, so they are not compared) |
    | 6 | shipped = 0 | `NOT_SHIPPED` |
    | 7 | shipped < ordered | `PARTIALLY_SHIPPED` |
    | 8 | otherwise | `BILLABLE` |
@@ -161,7 +161,7 @@ Per SO line:
 
 **Vocabulary (see `docs/GLOSSARY.md`):**
 - **Line status:** one per line, from the table above.
-- **Hold:** `{ code, qty, amountPaise, owner, explanation }` for quantity that is not billable: `HELD_CUSTOMER_POLICY`, `SUBSTITUTION_UNAPPROVED`, `UNKNOWN_UOM`, `CANCELLED_BUT_SHIPPED`.
+- **Hold:** `{ code, qty, unit, amountPaise, owner, explanation }` for quantity that is not billable: `HELD_CUSTOMER_POLICY`, `SUBSTITUTION_UNAPPROVED`, `UNKNOWN_UOM`, `CANCELLED_BUT_SHIPPED`.
 - **Flag:** information with no held quantity: `UOM_CONVERTED`, `SUBSTITUTION_APPROVED`, `OVER_SHIPPED` (with the excess), `DUPLICATE_SHIPMENT_IGNORED`.
 - **Warning:** order level: `MISSING_BILLING_CONTACT`.
 - `UNMATCHED_SHIPMENT` belongs to a shipment line, not an SO line: it appears only in the import report and the exceptions queue.
@@ -171,9 +171,10 @@ Order level:
 - **Warning:** `MISSING_BILLING_CONTACT` if the customer has no billing contact. It doesn't block billing.
 - **Totals:** billable amount, invoiced amount, outstanding amount, held amount by reason code. Amounts use the **SO unit price**.
 - **Valuing held quantity:** a hold is valued only in the SO line's unit. Quantity in another unit is first put in the SO unit through its conversion rule, even when the result is a fraction (15 EA on a line in BX of 10 EA = 1.5 BX × price, rounded to the nearest paisa). When no rule links the two units, the hold's `amountPaise` is `null` (value unknown). Such holds are left out of the held amounts, counted in `totals.unvaluedHolds`, and rank as 0 when choosing the rep-facing *On hold* reason. This applies to `UNKNOWN_UOM`, `SUBSTITUTION_UNAPPROVED` and `CANCELLED_BUT_SHIPPED` alike.
-- **Rep-facing status:** one of *Waiting on supplier / Partly shipped / Ready to bill / Billed / On hold (reason)*. A line whose status is a hold code (e.g. SO-5011, wrong part shipped) shows *On hold (wrong part shipped)*, never *Waiting on supplier*.
+- **Units of held quantity:** a hold's `qty` is in its `unit`: the SO unit when the quantity converts, otherwise the unit it was shipped in. Quantities in different units are never added up: each unit gets its own hold, so a cancelled EA line that received 3 EA and 2 PK has two `CANCELLED_BUT_SHIPPED` holds (3 EA, 2 PK), never "5".
+- **Rep-facing status:** one of *Waiting on supplier / Partly shipped / Ready to bill / Billed / On hold (reason) / Cancelled*. A line whose status is `HELD_CUSTOMER_POLICY`, `SUBSTITUTION_UNAPPROVED` or `UNKNOWN_UOM` (e.g. SO-5011, wrong part shipped) shows *On hold (wrong part shipped)*, never *Waiting on supplier*. Cancelled lines are left out of the rep-facing status: *On hold* means money waiting to be billed, and cancelled goods are never billed. Their return is purchasing's job, shown in the exceptions queue and on the line's chips. An order with no active lines (every line cancelled) is *Cancelled*, not *Billed*.
 
-**Explanations:** each hold gets `{ code, qty, amountPaise, owner, explanation }`; each flag gets `{ code, qty?, explanation }`. A pure `explain()` module builds the sentence from templates. For example: *"Deccan Institute of Science does not accept partial invoices. Line 2 (6 × USB-C dock) has not shipped yet, so the 40 × Chromebook 14″ already shipped are held. ₹11,77,200.00 will become billable as one invoice once the docks ship."*
+**Explanations:** each hold gets `{ code, qty, unit, amountPaise, owner, explanation }`; each flag gets `{ code, qty?, explanation }`. A pure `explain()` module builds the sentence from templates. For example: *"Deccan Institute of Science does not accept partial invoices. Line 2 (6 × USB-C dock) has not shipped yet, so the 40 × Chromebook 14″ already shipped are held. ₹11,77,200.00 will become billable as one invoice once the docks ship."*
 
 ### 7.2 Supplier files
 - All suppliers share one CSV header (PRD §11.4), checked exactly (order-insensitive, trimmed).
