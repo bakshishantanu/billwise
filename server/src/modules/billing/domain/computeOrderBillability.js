@@ -1,4 +1,5 @@
 import { countLineShipments } from './countShipments.js';
+import { explain, itemName, repStatusLabel } from './explain.js';
 import { lineStatus } from './lineStatus.js';
 import { multiplyPaise, sumPaise } from './money.js';
 
@@ -18,6 +19,7 @@ import { multiplyPaise, sumPaise } from './money.js';
  * @typedef {import('./types.js').Owner} Owner
  * @typedef {import('./types.js').RepStatus} RepStatus
  * @typedef {import('./countShipments.js').LineShipments} LineShipments
+ * @typedef {import('./explain.js').ExplainFacts['HELD_CUSTOMER_POLICY']} PolicyFacts
  */
 
 /** @type {Record<HoldCode, Owner>} */
@@ -38,17 +40,31 @@ const sumQty = (items) => items.reduce((total, item) => total + item.qty, 0);
  * @param {HoldCode} code
  * @param {number} qty
  * @param {SoLine} line
+ * @param {string} explanation
  * @returns {Hold}
  */
-function hold(code, qty, line) {
-  return { code, qty, amountPaise: multiplyPaise(line.unitPricePaise, qty), owner: HOLD_OWNER[code], explanation: '' };
+function hold(code, qty, line, explanation) {
+  return { code, qty, amountPaise: multiplyPaise(line.unitPricePaise, qty), owner: HOLD_OWNER[code], explanation };
+}
+
+/**
+ * Approved substitutes counted on a line, one entry per substitute part.
+ * @param {LineShipments['substitutes']} substitutes
+ * @returns {Array<{ part: string, qty: number }>}
+ */
+function substitutesByPart(substitutes) {
+  /** @type {Map<string, number>} */
+  const byPart = new Map();
+  for (const { part, qty } of substitutes) {
+    byPart.set(part, (byPart.get(part) ?? 0) + qty);
+  }
+  return [...byPart].map(([part, qty]) => ({ part, qty }));
 }
 
 /**
  * A line before the order-level policy is applied (steps 1–6).
  * @typedef {object} DraftLine
  * @property {SoLine} line
- * @property {LineShipments} counted
  * @property {number} shipped
  * @property {number} invoiced
  * @property {number} billable
@@ -69,51 +85,67 @@ function draftLine(line, input) {
     input.invoiceLines.filter((invoice) => invoice.soNumber === soNumber && invoice.soLine === line.soLine),
   );
   /** @type {Flag[]} */
-  const flags = counted.conversions.map((conversion) => ({ code: 'UOM_CONVERTED', qty: conversion.qty, explanation: '' }));
+  const flags = counted.conversions.map((conversion) => ({
+    code: 'UOM_CONVERTED',
+    qty: conversion.qty,
+    explanation: explain('UOM_CONVERTED', conversion),
+  }));
 
   if (line.status === 'cancelled') {
     // R3: everything shipped against a cancelled line goes back, whatever its part or unit.
     const shipped = counted.shipped + sumQty(counted.wrongParts) + sumQty(counted.unknownUnits);
-    const holds = shipped > 0 ? [hold('CANCELLED_BUT_SHIPPED', shipped, line)] : [];
-    return { line, counted, shipped, invoiced, billable: 0, holds, flags, notes: [] };
+    const explanation = explain('CANCELLED_BUT_SHIPPED', { soLine: line.soLine, qty: shipped, item: itemName(line.description) });
+    const holds = shipped > 0 ? [hold('CANCELLED_BUT_SHIPPED', shipped, line, explanation)] : [];
+    return { line, shipped, invoiced, billable: 0, holds, flags, notes: [] };
   }
 
   const { shipped } = counted;
   /** @type {Hold[]} */
   const holds = [];
   if (counted.wrongParts.length > 0) {
-    holds.push(hold('SUBSTITUTION_UNAPPROVED', sumQty(counted.wrongParts), line));
+    const qty = sumQty(counted.wrongParts);
+    const shippedParts = [...new Set(counted.wrongParts.map((wrong) => wrong.partShipped))];
+    holds.push(
+      hold('SUBSTITUTION_UNAPPROVED', qty, line, explain('SUBSTITUTION_UNAPPROVED', { qty, orderedPart: line.part, shippedParts })),
+    );
   }
   if (counted.unknownUnits.length > 0) {
-    holds.push(hold('UNKNOWN_UOM', sumQty(counted.unknownUnits), line));
+    const explanation = explain('UNKNOWN_UOM', { shipped: counted.unknownUnits, unit: line.unit, part: line.part });
+    holds.push(hold('UNKNOWN_UOM', sumQty(counted.unknownUnits), line, explanation));
   }
-  for (const substitute of counted.substitutes) {
-    flags.push({ code: 'SUBSTITUTION_APPROVED', qty: substitute.qty, explanation: '' });
+  const substitutes = substitutesByPart(counted.substitutes);
+  for (const { part, qty } of substitutes) {
+    const explanation = explain('SUBSTITUTION_APPROVED', { qty, orderedPart: line.part, substitutePart: part });
+    flags.push({ code: 'SUBSTITUTION_APPROVED', qty, explanation });
   }
   if (shipped > line.qty) {
-    flags.push({ code: 'OVER_SHIPPED', qty: shipped - line.qty, explanation: '' });
+    const explanation = explain('OVER_SHIPPED', { shipped, ordered: line.qty });
+    flags.push({ code: 'OVER_SHIPPED', qty: shipped - line.qty, explanation });
   }
-  const notes = [...new Set(counted.substitutes.map((substitute) => substitute.part))].map(
-    (part) => `ordered ${line.part}, shipped approved substitute ${part}`,
-  );
+  const notes = substitutes.map(({ part }) => `ordered ${line.part}, shipped approved substitute ${part}`);
   // R2 + R7: capped at ordered, minus what is already invoiced, never negative.
   const billable = Math.max(0, Math.min(shipped, line.qty) - invoiced);
-  return { line, counted, shipped, invoiced, billable, holds, flags, notes };
+  return { line, shipped, invoiced, billable, holds, flags, notes };
 }
 
 /**
- * Step 7 plus the order-level policy (R6): a no-partial customer's billable
- * quantity is held until the order is complete.
+ * Step 7 plus the order-level policy (R6): while a no-partial customer's
+ * order is incomplete, each line's billable quantity is held.
  * @param {DraftLine} draft
- * @param {boolean} policyHolds
+ * @param {Omit<PolicyFacts, 'heldQty' | 'heldItem'> | null} policyHold facts for the hold, or null when no policy hold applies
  * @returns {LineResult}
  */
-function finishLine(draft, policyHolds) {
+function finishLine(draft, policyHold) {
   const { line, shipped, invoiced } = draft;
   let { billable } = draft;
   const holds = [...draft.holds];
-  if (policyHolds && billable > 0) {
-    holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, line));
+  if (policyHold && billable > 0) {
+    const explanation = explain('HELD_CUSTOMER_POLICY', {
+      ...policyHold,
+      heldQty: billable,
+      heldItem: itemName(line.description),
+    });
+    holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, line, explanation));
     billable = 0;
   }
   const status = lineStatus({ cancelled: line.status === 'cancelled', ordered: line.qty, shipped, invoiced, billable, holds });
@@ -131,34 +163,56 @@ function finishLine(draft, policyHolds) {
   };
 }
 
+/**
+ * What the policy-hold sentence needs about the whole order.
+ * @param {DraftLine[]} activeDrafts
+ * @param {string} customerName
+ * @returns {Omit<PolicyFacts, 'heldQty' | 'heldItem'>}
+ */
+function policyHoldFacts(activeDrafts, customerName) {
+  return {
+    customerName,
+    missing: activeDrafts
+      .filter(({ line, shipped }) => shipped < line.qty)
+      .map(({ line, shipped }) => ({ soLine: line.soLine, qty: line.qty - shipped, item: itemName(line.description) })),
+    amountWhenCompletePaise: sumPaise(
+      activeDrafts.map(({ line, invoiced }) => multiplyPaise(line.unitPricePaise, Math.max(0, line.qty - invoiced))),
+    ),
+  };
+}
+
+/** @param {LineResult} line */
+const heldPaise = (line) => sumPaise(line.holds.map((held) => held.amountPaise));
+
 /** Line statuses that put an order "On hold" for a rep. */
 const REP_HOLD_STATUSES = new Set(['HELD_CUSTOMER_POLICY', 'SUBSTITUTION_UNAPPROVED', 'UNKNOWN_UOM']);
 
 /**
- * @param {LineResult[]} lines
- * @param {SoLine[]} soLines
+ * First match wins: anything billable → ready; a line held → on hold (the
+ * line with the largest held amount names the reason); all active lines
+ * invoiced → billed; nothing shipped → waiting; otherwise partly shipped.
+ * @param {LineResult[]} activeLines
  * @returns {Omit<RepStatus, 'label'>}
  */
-function repStatus(lines, soLines) {
-  const active = lines.filter((_result, index) => soLines[index].status !== 'cancelled');
-  if (lines.some((line) => line.billable > 0)) {
+function repStatus(activeLines) {
+  if (activeLines.some((line) => line.billable > 0)) {
     return { code: 'READY_TO_BILL' };
   }
-  const onHold = active
+  const [onHold] = activeLines
     .filter((line) => REP_HOLD_STATUSES.has(line.status))
-    .toSorted((a, b) => sumPaise(b.holds.map((h) => h.amountPaise)) - sumPaise(a.holds.map((h) => h.amountPaise)));
-  if (onHold.length > 0) {
-    return { code: 'ON_HOLD', reason: onHold[0].status };
+    .toSorted((a, b) => heldPaise(b) - heldPaise(a));
+  if (onHold) {
+    return { code: 'ON_HOLD', reason: onHold.status };
   }
-  if (active.every((line) => line.status === 'INVOICED')) {
+  if (activeLines.every((line) => line.status === 'INVOICED')) {
     return { code: 'BILLED' };
   }
-  return active.some((line) => line.shipped > 0) ? { code: 'PARTLY_SHIPPED' } : { code: 'WAITING_ON_SUPPLIER' };
+  return activeLines.some((line) => line.shipped > 0) ? { code: 'PARTLY_SHIPPED' } : { code: 'WAITING_ON_SUPPLIER' };
 }
 
 /**
  * @param {LineResult[]} lines
- * @param {SoLine[]} soLines
+ * @param {SoLine[]} soLines same order as `lines`
  * @returns {import('./types.js').OrderTotals}
  */
 function totals(lines, soLines) {
@@ -188,17 +242,22 @@ function totals(lines, soLines) {
 export function computeOrderBillability(input) {
   const { order, customer } = input;
   const drafts = order.lines.map((line) => draftLine(line, input));
-  const complete = drafts.every((draft) => draft.line.status === 'cancelled' || draft.shipped >= draft.line.qty);
-  const policyHolds = !customer.policy.allowPartialInvoices && !complete;
-  const lines = drafts.map((draft) => finishLine(draft, policyHolds));
+  const activeDrafts = drafts.filter((draft) => draft.line.status !== 'cancelled');
+  const complete = activeDrafts.every((draft) => draft.shipped >= draft.line.qty);
+  const policyHold =
+    !customer.policy.allowPartialInvoices && !complete ? policyHoldFacts(activeDrafts, customer.name) : null;
+  const lines = drafts.map((draft) => finishLine(draft, policyHold));
+  const status = repStatus(lines.filter((_line, index) => order.lines[index].status !== 'cancelled'));
   /** @type {import('./types.js').Warning[]} */
-  const warnings = customer.billingContact ? [] : [{ code: 'MISSING_BILLING_CONTACT', explanation: '' }];
+  const warnings = customer.billingContact
+    ? []
+    : [{ code: 'MISSING_BILLING_CONTACT', explanation: explain('MISSING_BILLING_CONTACT', { customerName: customer.name }) }];
   return {
     soNumber: order.soNumber,
     lines,
     complete,
     warnings,
     totals: totals(lines, order.lines),
-    repStatus: { ...repStatus(lines, order.lines), label: '' },
+    repStatus: { ...status, label: repStatusLabel(status.code, status.reason) },
   };
 }

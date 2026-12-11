@@ -18,7 +18,7 @@ import { convertQuantity } from './unitConversion.js';
  * @property {number} shipped quantity that passed both checks, in the SO unit
  * @property {Array<{ partShipped: string, qty: number }>} wrongParts unapproved parts; qty in the SO unit when convertible
  * @property {Array<{ unit: string, qty: number }>} unknownUnits qty in the shipped unit
- * @property {Array<{ fromUnit: string, toUnit: string, shippedQty: number, qty: number, factor: number }>} conversions
+ * @property {Array<{ shippedQty: number, shippedUnit: string, qty: number, unit: string, rule: import('./unitConversion.js').UnitConversion }>} conversions
  * @property {Array<{ part: string, qty: number }>} substitutes approved substitutes counted, in the SO unit
  */
 
@@ -81,11 +81,11 @@ export function countLineShipments(soNumber, line, { poLines, shipmentLines, app
     result.shipped += units.qty;
     if (units.rule) {
       result.conversions.push({
-        fromUnit: shipment.uom,
-        toUnit: line.unit,
         shippedQty: shipment.qty,
+        shippedUnit: shipment.uom,
         qty: units.qty,
-        factor: units.rule.factor,
+        unit: line.unit,
+        rule: units.rule,
       });
     }
     if (part === 'APPROVED_SUBSTITUTE') {
