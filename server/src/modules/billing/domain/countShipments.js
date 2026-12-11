@@ -1,3 +1,4 @@
+import { multiplyPaise, scalePaise } from './money.js';
 import { convertQuantity } from './unitConversion.js';
 
 /**
@@ -16,11 +17,26 @@ import { convertQuantity } from './unitConversion.js';
 /**
  * @typedef {object} LineShipments
  * @property {number} shipped quantity that passed both checks, in the SO unit
- * @property {Array<{ partShipped: string, qty: number }>} wrongParts unapproved parts; qty in the SO unit when convertible
- * @property {Array<{ unit: string, qty: number }>} unknownUnits qty in the shipped unit
+ * @property {Array<{ partShipped: string, qty: number, amountPaise: number | null }>} wrongParts unapproved parts;
+ *   qty in the SO unit when convertible
+ * @property {Array<{ unit: string, qty: number, amountPaise: number | null }>} unknownUnits qty in the shipped unit
  * @property {Array<{ shippedQty: number, shippedUnit: string, qty: number, unit: string, rule: import('./unitConversion.js').UnitConversion }>} conversions
  * @property {Array<{ part: string, qty: number }>} substitutes approved substitutes counted, in the SO unit
  */
+
+/**
+ * What held quantity is worth: put in the SO unit (even as a fraction), times
+ * the SO unit price. Null when no rule links the two units: the value is unknown.
+ * @param {import('./unitConversion.js').ConversionResult} units
+ * @param {number} unitPricePaise
+ * @returns {number | null}
+ */
+function heldValue(units, unitPricePaise) {
+  if (units.ok) {
+    return multiplyPaise(unitPricePaise, units.qty);
+  }
+  return units.reason === 'NOT_WHOLE' ? scalePaise(unitPricePaise, units.numerator, units.denominator) : null;
+}
 
 /** @param {string} part */
 const partKey = (part) => part.trim().toUpperCase();
@@ -71,11 +87,15 @@ export function countLineShipments(soNumber, line, { poLines, shipmentLines, app
       conversions,
     });
     if (part === 'WRONG_PART') {
-      result.wrongParts.push({ partShipped: shipment.partShipped, qty: units.ok ? units.qty : shipment.qty });
+      result.wrongParts.push({
+        partShipped: shipment.partShipped,
+        qty: units.ok ? units.qty : shipment.qty,
+        amountPaise: heldValue(units, line.unitPricePaise),
+      });
       continue;
     }
     if (!units.ok) {
-      result.unknownUnits.push({ unit: shipment.uom, qty: shipment.qty });
+      result.unknownUnits.push({ unit: shipment.uom, qty: shipment.qty, amountPaise: heldValue(units, line.unitPricePaise) });
       continue;
     }
     result.shipped += units.qty;

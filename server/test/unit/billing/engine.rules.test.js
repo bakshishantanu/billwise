@@ -176,6 +176,71 @@ describe('R5 units converted', () => {
   });
 });
 
+describe('valuing held quantity in the unit the price is in', () => {
+  const tipsBox = { part: 'WID-1', fromUnit: 'BX', toUnit: 'EA', factor: 10 };
+
+  it('values a fractional shipment through the rule: 15 EA = 1.5 BX', () => {
+    // ₹100.00 a box; 15 EA / 10 = 1.5 BX → 1.5 × 10,000 = 15,000 paise (not 15 × 10,000).
+    const line = firstLine({
+      lines: [soLine({ unit: 'BX' })],
+      shipments: [ship(1, 15, { uom: 'EA' })],
+      conversions: [tipsBox],
+    });
+    expect(holdOf(line, 'UNKNOWN_UOM')).toMatchObject({ qty: 15, amountPaise: 15_000 });
+  });
+
+  it('gives no value when there is no rule at all: 2 PK of an EA line', () => {
+    // No PK rule → 2 PK can't be put in EA → value unknown, not 2 × 10,000.
+    const line = firstLine({ shipments: [ship(1, 2, { uom: 'PK' })] });
+    expect(holdOf(line, 'UNKNOWN_UOM')).toMatchObject({ qty: 2, amountPaise: null });
+  });
+
+  it('leaves an unknown value out of the held totals and counts it instead', () => {
+    // Line 1: 2 PK, no rule → value unknown. Line 2: 3 of a wrong part × 500 = 1,500 known.
+    const result = compute({
+      lines: [soLine({ soLine: 1 }), soLine({ soLine: 2, part: 'B', unitPricePaise: 500 })],
+      shipments: [ship(1, 2, { uom: 'PK' }), ship(2, 3, { part: 'WRONG' })],
+    });
+    expect(result.totals).toMatchObject({ heldPaise: 1500, unvaluedHolds: 1 });
+    expect(result.totals.heldByReason).toEqual({ SUBSTITUTION_UNAPPROVED: 1500 });
+  });
+
+  it('gives no value to a wrong part shipped in a unit with no rule', () => {
+    // 4 PK of WRONG on an EA line: wrong part, and PK can't be put in EA → value unknown.
+    const line = firstLine({ shipments: [ship(1, 4, { part: 'WRONG', uom: 'PK' })] });
+    expect(holdOf(line, 'SUBSTITUTION_UNAPPROVED')).toMatchObject({ qty: 4, amountPaise: null });
+  });
+
+  it('values a wrong part shipped in a fractional unit through the rule', () => {
+    // 15 EA of WRONG on a BX line at 10,000: 1.5 BX → 15,000.
+    const line = firstLine({
+      lines: [soLine({ unit: 'BX' })],
+      shipments: [ship(1, 15, { part: 'WRONG', uom: 'EA' })],
+      conversions: [tipsBox],
+    });
+    expect(holdOf(line, 'SUBSTITUTION_UNAPPROVED')).toMatchObject({ qty: 15, amountPaise: 15_000 });
+  });
+
+  it('gives no value to a cancelled line that received a unit with no rule', () => {
+    // Cancelled EA line: 3 EA (3 × 10,000 known) + 2 PK (no rule) → the hold's value is unknown.
+    const line = firstLine({
+      lines: [soLine({ status: 'cancelled' })],
+      shipments: [ship(1, 3), ship(1, 2, { uom: 'PK' })],
+    });
+    expect(holdOf(line, 'CANCELLED_BUT_SHIPPED')).toMatchObject({ qty: 5, amountPaise: null });
+  });
+
+  it('names the on-hold reason from known values, not from an unknown one', () => {
+    // Line 1: 50 PK, no rule → value unknown (was 50 × 10,000 = 500,000).
+    // Line 2: 1 wrong part × 10,000 = 10,000 known → it names the reason.
+    const result = compute({
+      lines: [soLine({ soLine: 1 }), soLine({ soLine: 2, part: 'B' })],
+      shipments: [ship(1, 50, { uom: 'PK' }), ship(2, 1, { part: 'WRONG' })],
+    });
+    expect(result.repStatus).toMatchObject({ code: 'ON_HOLD', reason: 'SUBSTITUTION_UNAPPROVED' });
+  });
+});
+
 describe('R6 customer policy', () => {
   const twoLines = [soLine({ soLine: 1, qty: 40 }), soLine({ soLine: 2, part: 'DCK-1', qty: 6, unitPricePaise: 5000 })];
 
@@ -244,6 +309,7 @@ describe('order totals and warnings', () => {
       outstandingPaise: 2000 + 2000,
       heldPaise: 1500 + 600,
       heldByReason: { SUBSTITUTION_UNAPPROVED: 1500, CANCELLED_BUT_SHIPPED: 600 },
+      unvaluedHolds: 0,
     });
     expect(result.lines[0]).toMatchObject({ billablePaise: 3000, invoicedPaise: 5000, outstandingPaise: 2000 });
     expect(result.lines[2].outstandingPaise).toBe(0);
