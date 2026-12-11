@@ -52,7 +52,7 @@ describe('convertQuantity', () => {
 
   it('refuses a result that is not a whole number (15 EA = 1.5 BX)', () => {
     const result = convertQuantity({ qty: 15, fromUnit: 'EA', toUnit: 'BX', part: 'TIP-1000', conversions: [tipsBox] });
-    expect(result).toEqual({ ok: false, reason: 'NOT_WHOLE', rule: tipsBox });
+    expect(result).toEqual({ ok: false, reason: 'NOT_WHOLE', rule: tipsBox, numerator: 15, denominator: 10 });
   });
 
   it('compares units without regard to case or spaces', () => {

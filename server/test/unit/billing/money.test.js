@@ -4,6 +4,7 @@ import {
   formatInr,
   multiplyPaise,
   parsePaise,
+  scalePaise,
   sumPaise,
 } from '../../../src/modules/billing/domain/money.js';
 
@@ -39,6 +40,14 @@ describe('paise arithmetic', () => {
 
   it('refuses a fractional quantity', () => {
     expect(() => multiplyPaise(945_050, 1.5)).toThrow(RangeError);
+  });
+
+  it('values a fractional quantity, rounded to the nearest paisa', () => {
+    expect(scalePaise(10_000, 15, 10)).toBe(15_000);
+    // 999 × 1 / 2 = 499.5 → 500
+    expect(scalePaise(999, 1, 2)).toBe(500);
+    // 1000 × 1 / 3 = 333.33… → 333
+    expect(scalePaise(1000, 1, 3)).toBe(333);
   });
 
   it('adds amounts', () => {

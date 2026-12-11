@@ -14,9 +14,11 @@
  */
 
 /**
+ * NOT_WHOLE carries the exact result as a fraction (`numerator / denominator`
+ * in the SO unit), so held quantity can still be valued at the SO price.
  * @typedef {{ ok: true, qty: number, rule: UnitConversion | null }
  *   | { ok: false, reason: 'NO_RULE' }
- *   | { ok: false, reason: 'NOT_WHOLE', rule: UnitConversion }} ConversionResult
+ *   | { ok: false, reason: 'NOT_WHOLE', rule: UnitConversion, numerator: number, denominator: number }} ConversionResult
  */
 
 /** @param {string} unit */
@@ -65,7 +67,8 @@ export function convertQuantity({ qty, fromUnit, toUnit, part, conversions }) {
   }
   const converted = found.multiply ? qty * found.rule.factor : qty / found.rule.factor;
   if (!Number.isInteger(converted)) {
-    return { ok: false, reason: 'NOT_WHOLE', rule: found.rule };
+    // Only dividing can leave a fraction: factors and quantities are whole.
+    return { ok: false, reason: 'NOT_WHOLE', rule: found.rule, numerator: qty, denominator: found.rule.factor };
   }
   return { ok: true, qty: converted, rule: found.rule };
 }

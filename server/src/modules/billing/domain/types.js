@@ -93,7 +93,8 @@
  * @typedef {object} Hold
  * @property {HoldCode} code
  * @property {number} qty
- * @property {number} amountPaise qty × SO unit price
+ * @property {number | null} amountPaise the held quantity in the SO unit × SO unit price;
+ *   null when it can't be put in the SO unit (no conversion rule), so its value is unknown
  * @property {Owner} owner who acts next
  * @property {string} explanation
  */
@@ -146,7 +147,8 @@
  * @property {number} invoicedPaise
  * @property {number} outstandingPaise active ordered value neither invoiced nor billable now
  * @property {number} heldPaise
- * @property {Partial<Record<HoldCode, number>>} heldByReason
+ * @property {Partial<Record<HoldCode, number>>} heldByReason holds of known value only
+ * @property {number} unvaluedHolds how many holds have an unknown value (left out of the amounts)
  */
 
 /**

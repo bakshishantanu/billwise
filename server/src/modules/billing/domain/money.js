@@ -37,6 +37,18 @@ export function multiplyPaise(unitPaise, qty) {
 }
 
 /**
+ * A unit price times a fractional quantity `numerator / denominator`,
+ * rounded to the nearest paisa (e.g. 1.5 boxes at ₹100.00 → 15,000).
+ * @param {number} unitPaise
+ * @param {number} numerator whole
+ * @param {number} denominator whole, above 0
+ * @returns {number} paise
+ */
+export function scalePaise(unitPaise, numerator, denominator) {
+  return Math.round(multiplyPaise(unitPaise, numerator) / denominator);
+}
+
+/**
  * @param {number} a paise
  * @param {number} b paise
  * @returns {number} paise
