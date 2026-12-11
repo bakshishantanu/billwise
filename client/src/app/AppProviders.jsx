@@ -1,8 +1,18 @@
-import { MantineProvider } from '@mantine/core';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { createTheme, MantineProvider } from '@mantine/core';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
-import { createQueryClient } from './queryClient.js';
-import { theme } from './theme.js';
+
+const theme = createTheme({
+  primaryColor: 'teal',
+  defaultRadius: 'md',
+});
+
+const createQueryClient = () =>
+  new QueryClient({
+    defaultOptions: {
+      queries: { retry: 1, refetchOnWindowFocus: false },
+    },
+  });
 
 /**
  * Everything every screen needs: theme and server-state cache.

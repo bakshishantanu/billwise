@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
@@ -11,7 +10,7 @@ import { healthRouter } from './shared/http/health.js';
  * @property {import('./shared/config.js').Config} config
  * @property {import('./shared/logger.js').Logger} logger
  * @property {() => Promise<boolean>} isDbUp
- * @property {string} [clientDist] Built client to serve (production only).
+ * @property {string} [clientDist] Folder of the built client to serve; omit when Vite serves it (dev, tests).
  */
 
 /**
@@ -28,9 +27,10 @@ export function createApp({ config, logger, isDbUp, clientDist }) {
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api', healthRouter(isDbUp));
+  // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 
-  if (clientDist && existsSync(clientDist)) {
+  if (clientDist) {
     app.use(express.static(clientDist));
     // Client-side routes (e.g. /login) all load the single-page app.
     app.get('/{*path}', (_req, res) => {

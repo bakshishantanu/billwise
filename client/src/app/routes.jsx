@@ -5,5 +5,5 @@ import { LoginPage } from '../features/auth/LoginPage.jsx';
 export const routes = [
   { path: '/', element: <Navigate to="/login" replace /> },
   { path: '/login', element: <LoginPage /> },
-  { path: '*', element: <Navigate to="/" replace /> },
+  { path: '*', element: <Navigate to="/login" replace /> },
 ];
