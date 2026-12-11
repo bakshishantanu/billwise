@@ -22,7 +22,7 @@
  */
 
 /** @param {string} unit */
-const unitKey = (unit) => unit.trim().toUpperCase();
+export const unitKey = (unit) => unit.trim().toUpperCase();
 
 /**
  * @param {UnitConversion[]} rules

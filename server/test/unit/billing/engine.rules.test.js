@@ -221,13 +221,43 @@ describe('valuing held quantity in the unit the price is in', () => {
     expect(holdOf(line, 'SUBSTITUTION_UNAPPROVED')).toMatchObject({ qty: 15, amountPaise: 15_000 });
   });
 
-  it('gives no value to a cancelled line that received a unit with no rule', () => {
-    // Cancelled EA line: 3 EA (3 × 10,000 known) + 2 PK (no rule) → the hold's value is unknown.
+  it('keeps units apart for a wrong part: 2 EA and 4 PK are two holds, not 6', () => {
+    // WRONG on an EA line: 2 EA (2 × 10,000 = 20,000) and 4 PK (no rule → value unknown).
+    const line = firstLine({ shipments: [ship(1, 2, { part: 'WRONG' }), ship(1, 4, { part: 'WRONG', uom: 'PK' })] });
+    expect(line.holds.map(({ code, qty, unit, amountPaise }) => ({ code, qty, unit, amountPaise }))).toEqual([
+      { code: 'SUBSTITUTION_UNAPPROVED', qty: 2, unit: 'EA', amountPaise: 20_000 },
+      { code: 'SUBSTITUTION_UNAPPROVED', qty: 4, unit: 'PK', amountPaise: null },
+    ]);
+  });
+
+  it('keeps units apart for unknown units: 2 PK and 3 CS are two holds, not 5', () => {
+    // No PK or CS rule on an EA line → both held, each in its own unit, value unknown.
+    const line = firstLine({ shipments: [ship(1, 2, { uom: 'PK' }), ship(1, 3, { uom: 'CS' })] });
+    expect(line.holds.map(({ code, qty, unit, amountPaise }) => ({ code, qty, unit, amountPaise }))).toEqual([
+      { code: 'UNKNOWN_UOM', qty: 2, unit: 'PK', amountPaise: null },
+      { code: 'UNKNOWN_UOM', qty: 3, unit: 'CS', amountPaise: null },
+    ]);
+  });
+
+  it('marks a cancelled line that got only a wrong part as cancelled but shipped', () => {
+    // 2 of WRONG against a cancelled line: shipped (right part) = 0, but something was sent → row 1.
+    const line = firstLine({ lines: [soLine({ status: 'cancelled' })], shipments: [ship(1, 2, { part: 'WRONG' })] });
+    expect(line).toMatchObject({ status: 'CANCELLED_BUT_SHIPPED', shipped: 0 });
+    expect(holdOf(line, 'CANCELLED_BUT_SHIPPED')).toMatchObject({ qty: 2, unit: 'EA' });
+  });
+
+  it('keeps units apart on a cancelled line: 3 EA and 2 PK are two holds, not 5', () => {
+    // Cancelled EA line: 3 EA (3 × 10,000 = 30,000) and 2 PK (no rule → value unknown).
+    // shipped counts the SO unit only (design §7.1 step 4): 3.
     const line = firstLine({
       lines: [soLine({ status: 'cancelled' })],
       shipments: [ship(1, 3), ship(1, 2, { uom: 'PK' })],
     });
-    expect(holdOf(line, 'CANCELLED_BUT_SHIPPED')).toMatchObject({ qty: 5, amountPaise: null });
+    expect(line).toMatchObject({ status: 'CANCELLED_BUT_SHIPPED', shipped: 3 });
+    expect(line.holds.map(({ code, qty, unit, amountPaise }) => ({ code, qty, unit, amountPaise }))).toEqual([
+      { code: 'CANCELLED_BUT_SHIPPED', qty: 3, unit: 'EA', amountPaise: 30_000 },
+      { code: 'CANCELLED_BUT_SHIPPED', qty: 2, unit: 'PK', amountPaise: null },
+    ]);
   });
 
   it('names the on-hold reason from known values, not from an unknown one', () => {
@@ -346,6 +376,12 @@ describe('rep-facing status', () => {
   it('shows a policy hold as on hold', () => {
     const result = compute({ lines: twoLines, shipments: [ship(1, 10)], allowPartialInvoices: false });
     expect(result.repStatus).toMatchObject({ code: 'ON_HOLD', reason: 'HELD_CUSTOMER_POLICY' });
+  });
+
+  it('shows an order whose lines are all cancelled as cancelled, not billed', () => {
+    // No active lines and nothing invoiced → not "Billed".
+    const result = compute({ lines: [soLine({ status: 'cancelled' })] });
+    expect(result.repStatus).toEqual({ code: 'CANCELLED', label: 'Cancelled' });
   });
 
   it('ignores a cancelled line once the rest is invoiced', () => {

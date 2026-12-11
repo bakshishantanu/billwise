@@ -92,7 +92,9 @@
  * Quantity on a line that is shipped but can't be invoiced.
  * @typedef {object} Hold
  * @property {HoldCode} code
- * @property {number} qty
+ * @property {number} qty in `unit`
+ * @property {string} unit the SO unit when the quantity converts, else the shipped unit;
+ *   quantities in different units are separate holds, never added up
  * @property {number | null} amountPaise the held quantity in the SO unit × SO unit price;
  *   null when it can't be put in the SO unit (no conversion rule), so its value is unknown
  * @property {Owner} owner who acts next
@@ -118,7 +120,7 @@
  * @property {number} soLine
  * @property {LineStatus} status
  * @property {number} ordered
- * @property {number} shipped counted quantity in the SO unit (for a cancelled line: everything shipped against it)
+ * @property {number} shipped counted quantity in the SO unit
  * @property {number} invoiced
  * @property {number} billable
  * @property {number} billablePaise
@@ -130,7 +132,7 @@
  */
 
 /**
- * @typedef {'WAITING_ON_SUPPLIER' | 'PARTLY_SHIPPED' | 'READY_TO_BILL' | 'BILLED' | 'ON_HOLD'} RepStatusCode
+ * @typedef {'WAITING_ON_SUPPLIER' | 'PARTLY_SHIPPED' | 'READY_TO_BILL' | 'BILLED' | 'ON_HOLD' | 'CANCELLED'} RepStatusCode
  */
 
 /**

@@ -286,7 +286,8 @@ describe('every row of the status-precedence table (design §7.1 step 7)', () =>
    */
   const rows = [
     [
-      // Cancelled: shipped = 1 right + 1 wrong + 1 unknown unit = 3 > 0 → row 1 (also invoiced 2 ≥ 2, row 3).
+      // Cancelled: shipped counts the right part in the SO unit only = 1; the wrong part and the
+      // PK are held too (holds 2 EA + 1 PK) → row 1 (also invoiced 2 ≥ 2, row 3).
       'row 1: cancelled and shipped',
       {
         lines: cancelledTwo,
@@ -294,7 +295,7 @@ describe('every row of the status-precedence table (design §7.1 step 7)', () =>
         invoices: [invoiced(1, 2)],
       },
       'CANCELLED_BUT_SHIPPED',
-      { shipped: 3, billable: 0 },
+      { shipped: 1, billable: 0 },
     ],
     [
       // Cancelled, shipped 0 → row 2 (invoiced 2 ≥ 2 would also be row 3).
@@ -336,15 +337,16 @@ describe('every row of the status-precedence table (design §7.1 step 7)', () =>
       { shipped: 0, billable: 0 },
     ],
     [
-      // billable 0; holds wrong 2, unknown 3 → 3 > 2 → UNKNOWN_UOM.
-      'row 5: larger unknown-unit hold wins',
+      // billable 0; holds wrong 2 EA, unknown 3 PK → different units, not compared →
+      // table order → SUBSTITUTION_UNAPPROVED.
+      'row 5: a wrong part wins over a larger unknown-unit hold',
       { shipments: [ship(1, 2, { part: 'WRONG' }), ship(1, 3, { uom: 'PK' })] },
-      'UNKNOWN_UOM',
+      'SUBSTITUTION_UNAPPROVED',
       { billable: 0 },
     ],
     [
-      // billable 0; holds unknown 3, wrong 3 → tie → table order → SUBSTITUTION_UNAPPROVED.
-      'row 5: a tie goes to SUBSTITUTION_UNAPPROVED',
+      // billable 0; holds unknown 3 PK, wrong 3 EA → table order → SUBSTITUTION_UNAPPROVED.
+      'row 5: equal quantities also go to SUBSTITUTION_UNAPPROVED',
       { shipments: [ship(1, 3, { uom: 'PK' }), ship(1, 3, { part: 'WRONG' })] },
       'SUBSTITUTION_UNAPPROVED',
       { billable: 0 },

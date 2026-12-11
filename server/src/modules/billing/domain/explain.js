@@ -17,9 +17,9 @@ import { formatInr } from './money.js';
  * @typedef {object} ExplainFacts
  * @property {{ customerName: string, heldQty: number, heldItem: string,
  *   missing: Array<{ soLine: number, qty: number, item: string }>, amountWhenCompletePaise: number }} HELD_CUSTOMER_POLICY
- * @property {{ qty: number, orderedPart: string, shippedParts: string[] }} SUBSTITUTION_UNAPPROVED
+ * @property {{ qty: number, unit: string | null, orderedPart: string, shippedParts: string[] }} SUBSTITUTION_UNAPPROVED unit null = the SO unit
  * @property {{ shipped: Array<{ unit: string, qty: number }>, unit: string, part: string }} UNKNOWN_UOM
- * @property {{ soLine: number, qty: number, item: string }} CANCELLED_BUT_SHIPPED
+ * @property {{ soLine: number, qty: number, unit: string | null, item: string }} CANCELLED_BUT_SHIPPED unit null = the SO unit
  * @property {{ shippedQty: number, shippedUnit: string, qty: number, unit: string,
  *   rule: { fromUnit: string, toUnit: string, factor: number } }} UOM_CONVERTED
  * @property {{ qty: number, orderedPart: string, substitutePart: string }} SUBSTITUTION_APPROVED
@@ -57,6 +57,13 @@ function listOf(parts) {
   return parts.length <= 1 ? (parts[0] ?? '') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
 }
 
+/**
+ * "4 ×" in the SO unit, "4 PK of" in any other unit.
+ * @param {number} qty
+ * @param {string | null} unit null for the SO unit
+ */
+const quantityOf = (qty, unit) => (unit ? `${qty} ${unit} of` : `${qty} ×`);
+
 /** @type {{ [K in keyof ExplainFacts]: (facts: ExplainFacts[K]) => string }} */
 const TEMPLATES = {
   HELD_CUSTOMER_POLICY: ({ customerName, heldQty, heldItem, missing, amountWhenCompletePaise }) => {
@@ -71,8 +78,8 @@ const TEMPLATES = {
       `${several ? 'lines' : 'line'} ${numbers} ship${several ? '' : 's'}.`
     );
   },
-  SUBSTITUTION_UNAPPROVED: ({ qty, orderedPart, shippedParts }) =>
-    `${qty} × ${listOf(shippedParts)} shipped instead of the ordered ${orderedPart}, ` +
+  SUBSTITUTION_UNAPPROVED: ({ qty, unit, orderedPart, shippedParts }) =>
+    `${quantityOf(qty, unit)} ${listOf(shippedParts)} shipped instead of the ordered ${orderedPart}, ` +
     "and no substitution approval is on record. Record the customer's approval to bill it, or arrange a return.",
   UNKNOWN_UOM: ({ shipped, unit, part }) => {
     const units = [...new Set(shipped.map((entry) => entry.unit))];
@@ -82,8 +89,8 @@ const TEMPLATES = {
       'Add a unit conversion to bill it.'
     );
   },
-  CANCELLED_BUT_SHIPPED: ({ soLine, qty, item }) =>
-    `Line ${soLine} was cancelled, but the supplier shipped ${qty} × ${item}. ` +
+  CANCELLED_BUT_SHIPPED: ({ soLine, qty, unit, item }) =>
+    `Line ${soLine} was cancelled, but the supplier shipped ${quantityOf(qty, unit)} ${item}. ` +
     'It must never be billed; purchasing should arrange a return.',
   UOM_CONVERTED: ({ shippedQty, shippedUnit, qty, unit, rule }) =>
     `Shipped ${shippedQty} ${shippedUnit}, counted as ${qty} ${unit} (1 ${rule.fromUnit} = ${rule.factor} ${rule.toUnit}).`,
@@ -115,6 +122,7 @@ const REP_LABELS = {
   READY_TO_BILL: 'Ready to bill',
   BILLED: 'Billed',
   ON_HOLD: 'On hold',
+  CANCELLED: 'Cancelled',
 };
 
 /** @type {Partial<Record<LineStatus, string>>} */

@@ -2,6 +2,7 @@ import { countLineShipments } from './countShipments.js';
 import { explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 import { lineStatus } from './lineStatus.js';
 import { multiplyPaise, sumPaise } from './money.js';
+import { unitKey } from './unitConversion.js';
 
 /**
  * The rules engine (design §7.1): what on one sales order can be invoiced
@@ -38,28 +39,43 @@ const sumQty = (items) => items.reduce((total, item) => total + item.qty, 0);
 
 /**
  * @param {HoldCode} code
- * @param {number} qty
+ * @param {number} qty in `unit`
+ * @param {string} unit
  * @param {number | null} amountPaise null when the value is unknown
  * @param {string} explanation
  * @returns {Hold}
  */
-function hold(code, qty, amountPaise, explanation) {
-  return { code, qty, amountPaise, owner: HOLD_OWNER[code], explanation };
+function hold(code, qty, unit, amountPaise, explanation) {
+  return { code, qty, unit, amountPaise, owner: HOLD_OWNER[code], explanation };
 }
 
 /**
- * A hold over several held items: their quantities and values added up; the
- * value is unknown if any item's value is.
+ * One hold per unit for the held items, so quantities in different units are
+ * never added up. Within a unit, quantities and values add up; the value is
+ * unknown if any item's value is. Units keep the order they are first seen in.
+ * @template {{ qty: number, unit: string, amountPaise: number | null }} I
  * @param {HoldCode} code
- * @param {Array<{ qty: number, amountPaise: number | null }>} items
- * @param {string} explanation
- * @returns {Hold}
+ * @param {string} soUnit
+ * @param {I[]} items
+ * @param {(qty: number, otherUnit: string | null, unitItems: I[]) => string} explanationFor
+ *   otherUnit is null when the items are in the SO unit
+ * @returns {Hold[]}
  */
-function holdItems(code, items, explanation) {
-  const amounts = items.map((item) => item.amountPaise);
-  /** @type {number[]} */
-  const known = amounts.filter((amount) => amount !== null);
-  return hold(code, sumQty(items), known.length === amounts.length ? sumPaise(known) : null, explanation);
+function holdsByUnit(code, soUnit, items, explanationFor) {
+  /** @type {Map<string, I[]>} */
+  const byUnit = new Map();
+  for (const item of items.filter((held) => held.qty > 0)) {
+    const unit = unitKey(item.unit);
+    byUnit.set(unit, [...(byUnit.get(unit) ?? []), item]);
+  }
+  return [...byUnit].map(([unit, unitItems]) => {
+    const qty = sumQty(unitItems);
+    /** @type {number[]} */
+    const known = unitItems.map((item) => item.amountPaise).filter((amount) => amount !== null);
+    const amountPaise = known.length === unitItems.length ? sumPaise(known) : null;
+    const otherUnit = unit === unitKey(soUnit) ? null : unit;
+    return hold(code, qty, unit, amountPaise, explanationFor(qty, otherUnit, unitItems));
+  });
 }
 
 /**
@@ -109,29 +125,31 @@ function draftLine(line, input) {
   if (line.status === 'cancelled') {
     // R3: everything shipped against a cancelled line goes back, whatever its part or unit.
     const items = [
-      { qty: counted.shipped, amountPaise: multiplyPaise(line.unitPricePaise, counted.shipped) },
+      { qty: counted.shipped, unit: line.unit, amountPaise: multiplyPaise(line.unitPricePaise, counted.shipped) },
       ...counted.wrongParts,
       ...counted.unknownUnits,
     ];
-    const shipped = sumQty(items);
-    const explanation = explain('CANCELLED_BUT_SHIPPED', { soLine: line.soLine, qty: shipped, item: itemName(line.description) });
-    const holds = shipped > 0 ? [holdItems('CANCELLED_BUT_SHIPPED', items, explanation)] : [];
-    return { line, shipped, invoiced, billable: 0, holds, flags, notes: [] };
+    const item = itemName(line.description);
+    const holds = holdsByUnit('CANCELLED_BUT_SHIPPED', line.unit, items, (qty, unit) =>
+      explain('CANCELLED_BUT_SHIPPED', { soLine: line.soLine, qty, unit, item }),
+    );
+    return { line, shipped: counted.shipped, invoiced, billable: 0, holds, flags, notes: [] };
   }
 
   const { shipped } = counted;
-  /** @type {Hold[]} */
-  const holds = [];
-  if (counted.wrongParts.length > 0) {
-    const qty = sumQty(counted.wrongParts);
-    const shippedParts = [...new Set(counted.wrongParts.map((wrong) => wrong.partShipped))];
-    const explanation = explain('SUBSTITUTION_UNAPPROVED', { qty, orderedPart: line.part, shippedParts });
-    holds.push(holdItems('SUBSTITUTION_UNAPPROVED', counted.wrongParts, explanation));
-  }
-  if (counted.unknownUnits.length > 0) {
-    const explanation = explain('UNKNOWN_UOM', { shipped: counted.unknownUnits, unit: line.unit, part: line.part });
-    holds.push(holdItems('UNKNOWN_UOM', counted.unknownUnits, explanation));
-  }
+  const holds = [
+    ...holdsByUnit('SUBSTITUTION_UNAPPROVED', line.unit, counted.wrongParts, (qty, unit, wrongParts) =>
+      explain('SUBSTITUTION_UNAPPROVED', {
+        qty,
+        unit,
+        orderedPart: line.part,
+        shippedParts: [...new Set(wrongParts.map((wrong) => wrong.partShipped))],
+      }),
+    ),
+    ...holdsByUnit('UNKNOWN_UOM', line.unit, counted.unknownUnits, (_qty, _unit, unknownUnits) =>
+      explain('UNKNOWN_UOM', { shipped: unknownUnits, unit: line.unit, part: line.part }),
+    ),
+  ];
   const substitutes = substitutesByPart(counted.substitutes);
   for (const { part, qty } of substitutes) {
     const explanation = explain('SUBSTITUTION_APPROVED', { qty, orderedPart: line.part, substitutePart: part });
@@ -164,7 +182,7 @@ function finishLine(draft, policyHold) {
       heldQty: billable,
       heldItem: itemName(line.description),
     });
-    holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, multiplyPaise(line.unitPricePaise, billable), explanation));
+    holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, line.unit, multiplyPaise(line.unitPricePaise, billable), explanation));
     billable = 0;
   }
   const cancelled = line.status === 'cancelled';
@@ -214,13 +232,16 @@ const CANCELLED_STATUSES = new Set(['CANCELLED', 'CANCELLED_BUT_SHIPPED']);
 const REP_HOLD_STATUSES = new Set(['HELD_CUSTOMER_POLICY', 'SUBSTITUTION_UNAPPROVED', 'UNKNOWN_UOM']);
 
 /**
- * First match wins: anything billable → ready; a line held → on hold (the
+ * First match wins: no active lines → cancelled; anything billable → ready; a line held → on hold (the
  * line with the largest held amount names the reason); all active lines
  * invoiced → billed; nothing shipped → waiting; otherwise partly shipped.
  * @param {LineResult[]} activeLines
  * @returns {Omit<RepStatus, 'label'>}
  */
 function repStatus(activeLines) {
+  if (activeLines.length === 0) {
+    return { code: 'CANCELLED' };
+  }
   if (activeLines.some((line) => line.billable > 0)) {
     return { code: 'READY_TO_BILL' };
   }

@@ -51,13 +51,9 @@ describe('line status precedence', () => {
     expect(computeOrderBillability(input).lines[0].status).toBe('UNKNOWN_UOM');
   });
 
-  it('row 5: the larger held quantity wins', () => {
+  it('row 5: a wrong part wins over an unknown unit, whatever the quantities', () => {
+    // 2 EA against 3 PK can't be compared (different units), so the table order decides.
     const input = inputs({ shipments: [ship(1, 2, { part: 'WRONG' }), ship(1, 3, { uom: 'PK' })] });
-    expect(computeOrderBillability(input).lines[0].status).toBe('UNKNOWN_UOM');
-  });
-
-  it('row 5: a tie goes to SUBSTITUTION_UNAPPROVED', () => {
-    const input = inputs({ shipments: [ship(1, 3, { uom: 'PK' }), ship(1, 3, { part: 'WRONG' })] });
     expect(computeOrderBillability(input).lines[0].status).toBe('SUBSTITUTION_UNAPPROVED');
   });
 
