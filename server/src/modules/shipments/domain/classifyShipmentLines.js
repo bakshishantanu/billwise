@@ -1,4 +1,4 @@
-import { dedupeKey, normalisePart } from './shipmentLine.js';
+import { dedupeKey, normalisePart, trackingKey } from './shipmentLine.js';
 
 /**
  * The one place that decides which shipment lines of a file count (PRD §6.1,
@@ -28,9 +28,6 @@ import { dedupeKey, normalisePart } from './shipmentLine.js';
  * @property {boolean} duplicateWarning the warning sign for the import report:
  *   shipped before the file date, with a tracking number seen in an earlier file
  */
-
-/** @param {{ supplier: string, tracking: string }} line */
-const trackingKey = (line) => `${line.supplier.trim().toUpperCase()}|${line.tracking.trim().toUpperCase()}`;
 
 /**
  * @template {ParsedShipmentLine} L

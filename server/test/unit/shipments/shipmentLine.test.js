@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dedupeKey, normalisePart } from '../../../src/modules/shipments/domain/shipmentLine.js';
+import { dedupeKey, normalisePart, trackingKey } from '../../../src/modules/shipments/domain/shipmentLine.js';
 
 const original = {
   supplier: 'ARAVALI',
@@ -36,6 +36,13 @@ describe('dedupeKey', () => {
   it('is not fooled by stray spaces or letter case', () => {
     const messy = { ...original, supplier: 'aravali ', tracking: ' ad4410287', partShipped: 'mon-24' };
     expect(dedupeKey(messy)).toBe(dedupeKey(original));
+  });
+});
+
+describe('trackingKey', () => {
+  it('is the supplier and tracking number, cleaned the same way as the dedupe key', () => {
+    expect(trackingKey(original)).toBe('ARAVALI|AD4410287');
+    expect(trackingKey({ supplier: ' aravali ', tracking: 'ad4410287 ' })).toBe('ARAVALI|AD4410287');
   });
 });
 

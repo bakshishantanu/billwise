@@ -1,6 +1,6 @@
 /**
- * Pure rules about one shipment line: how to recognise a resent row and how
- * to read a supplier's part number (PRD §6.1, design §7.1 step 2).
+ * Pure rules about one shipment line: how to recognise a duplicate shipment
+ * line and how to read a supplier's part number (PRD §6.1, design §7.1 step 2).
  */
 
 /**
@@ -37,6 +37,16 @@ export function dedupeKey(line) {
     line.qty,
     line.shipDate.trim(),
   ].join('|');
+}
+
+/**
+ * The supplier and tracking number of a line, cleaned like the dedupe key.
+ * Used for the duplicate warning sign: a tracking number already seen.
+ * @param {{ supplier: string, tracking: string }} line
+ * @returns {string}
+ */
+export function trackingKey(line) {
+  return `${canonical(line.supplier)}|${canonical(line.tracking)}`;
 }
 
 /**
