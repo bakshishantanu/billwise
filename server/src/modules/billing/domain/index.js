@@ -1,0 +1,14 @@
+/**
+ * Public surface of the billing domain. Application code imports from here.
+ * @typedef {import('./types.js').BillabilityInput} BillabilityInput
+ * @typedef {import('./types.js').OrderBillability} OrderBillability
+ * @typedef {import('./types.js').LineResult} LineResult
+ * @typedef {import('./types.js').SoLine} SoLine
+ * @typedef {import('./types.js').Hold} Hold
+ * @typedef {import('./types.js').Flag} Flag
+ * @typedef {import('./unitConversion.js').UnitConversion} UnitConversion
+ */
+
+export { computeOrderBillability } from './computeOrderBillability.js';
+export { convertQuantity } from './unitConversion.js';
+export { addPaise, formatInr, multiplyPaise, parsePaise, sumPaise } from './money.js';
