@@ -2,11 +2,8 @@ import { FIELD, heightAt, RIBBONS } from './chequePattern.js';
 
 /** Pixels from one point of a thread to the next. */
 const STEP = 10;
-/** Milliseconds between two pictures: threads this slow look the same at 60 a second, for twice the work. */
-const PAUSE = 1000 / 30;
-/** How far around the pointer the threads make room for it, in pixels, and how much. */
-const ROOM = 110;
-const GIVE = 0.55;
+/** Milliseconds between two pictures. At 30 a second the threads visibly hop; a fast screen asks for more than anyone sees. */
+const PAUSE = 1000 / 60;
 
 const lessMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -27,15 +24,12 @@ export function keepDrawing(canvas) {
   let frame = 0;
   let drawnAt = 0;
   let inSight = true;
-  // Where the pointer is, and how much the threads mind it by now: 0 to 1.
-  const pointer = { x: 0, y: 0, near: false, felt: 0 };
 
   function draw() {
     const seconds = lessMotion.matches ? 0 : performance.now() / 1000;
     const scale = Math.max(width / FIELD.width, height / FIELD.height);
     const left = (width - FIELD.width * scale) / 2;
     const top = (height - FIELD.height * scale) / 2;
-    pointer.felt += ((pointer.near ? 1 : 0) - pointer.felt) * 0.12;
 
     context.clearRect(0, 0, width, height);
     for (const ribbon of RIBBONS) {
@@ -43,10 +37,7 @@ export function keepDrawing(canvas) {
       for (let strand = 0; strand < ribbon.strands; strand += 1) {
         context.beginPath();
         for (let x = 0; x <= width + STEP; x += STEP) {
-          const y = top + heightAt(ribbon, strand, (x - left) / scale, seconds) * scale;
-          const away = y - pointer.y;
-          const give = pointer.felt * GIVE * Math.exp(-((x - pointer.x) ** 2 + away ** 2) / ROOM ** 2);
-          context.lineTo(x, y + away * give);
+          context.lineTo(x, top + heightAt(ribbon, strand, (x - left) / scale, seconds) * scale);
         }
         context.stroke();
       }
@@ -91,14 +82,6 @@ export function keepDrawing(canvas) {
     draw();
   }
 
-  /** @param {PointerEvent} event */
-  function feel({ clientX, clientY }) {
-    const box = canvas.getBoundingClientRect();
-    pointer.x = clientX - box.left;
-    pointer.y = clientY - box.top;
-    pointer.near = pointer.x > 0 && pointer.x < box.width && pointer.y > 0 && pointer.y < box.height;
-  }
-
   const size = new ResizeObserver(fit);
   const sight = new IntersectionObserver(([{ isIntersecting }]) => {
     inSight = isIntersecting;
@@ -107,12 +90,10 @@ export function keepDrawing(canvas) {
   size.observe(canvas);
   sight.observe(canvas);
   lessMotion.addEventListener('change', keepGoing);
-  addEventListener('pointermove', feel, { passive: true });
   return () => {
     cancelAnimationFrame(frame);
     size.disconnect();
     sight.disconnect();
     lessMotion.removeEventListener('change', keepGoing);
-    removeEventListener('pointermove', feel);
   };
 }
