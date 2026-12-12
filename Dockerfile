@@ -20,6 +20,9 @@ FROM manifests AS runtime
 ENV NODE_ENV=production
 RUN npm ci --omit=dev -w server && npm cache clean --force
 COPY server/src server/src
+# The demo data and the command that loads it on first start (docker-compose.yml).
+COPY server/seed server/seed
+COPY data data
 COPY --from=build /app/client/dist client/dist
 USER node
 EXPOSE 4000

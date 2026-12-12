@@ -19,10 +19,12 @@ npm run dev          # API on :4000 and web client on :5173 (needs MongoDB, see 
 npm test             # server and client tests
 npm run test:e2e     # Playwright flows in Chromium (run `npx playwright install chromium` once)
 npm run lint         # oxlint
-docker compose up    # MongoDB replica set + the built app on http://localhost:4000
+npm run seed         # load the demo data into an empty database
+npm run seed:reset   # delete all Billwise data and load the demo data again
+docker compose up    # MongoDB replica set + the built app on http://localhost:4000, with demo data
 ```
 
-For `npm run dev`, copy `.env.example` to `.env` and start a database with `docker compose up mongo`.
+For `npm run dev`, copy `.env.example` to `.env` and start a database with `docker compose up mongo`, then run `npm run seed` once. In Docker, start over with `docker compose run --rm app npm run seed:reset`.
 
 ## Docs
 
