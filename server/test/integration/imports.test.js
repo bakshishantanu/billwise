@@ -36,6 +36,7 @@ describe('/api/imports', () => {
         errors: [],
       },
       error: null,
+      lineWarnings: [],
     });
     expect(await api.shipmentLines()).toHaveLength(7);
   });
