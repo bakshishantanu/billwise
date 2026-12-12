@@ -7,11 +7,12 @@ import { memoryDbUri, silentLogger, testConfig } from '../support/testEnv.js';
 /** @param {import('mongoose').Connection} connection */
 function appOn(connection) {
   const logger = silentLogger();
+  const config = testConfig();
   return createApp({
-    config: testConfig(),
+    config,
     logger,
     isDbUp: () => isDbUp(connection),
-    useCases: wireUseCases({ connection, logger }),
+    useCases: wireUseCases({ connection, logger, jwtSecret: config.jwtSecret }),
   });
 }
 

@@ -27,11 +27,12 @@ function offlineApp() {
   connection.set('autoIndex', false);
   connection.set('autoCreate', false);
   const logger = silentLogger();
+  const config = testConfig();
   return createApp({
-    config: testConfig(),
+    config,
     logger,
     isDbUp: async () => true,
-    useCases: wireUseCases({ connection, logger }),
+    useCases: wireUseCases({ connection, logger, jwtSecret: config.jwtSecret }),
   });
 }
 

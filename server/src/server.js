@@ -10,7 +10,7 @@ const logger = createLogger(config.logLevel);
 const connection = await connectDb(config.mongoUri);
 logger.info('Connected to MongoDB');
 
-const useCases = wireUseCases({ connection, logger });
+const useCases = wireUseCases({ connection, logger, jwtSecret: config.jwtSecret });
 await prepareCollections(connection);
 const stuckImports = await useCases.imports.failStuckImports();
 if (stuckImports > 0) {

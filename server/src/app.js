@@ -2,6 +2,11 @@ import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { loginRoutes, meRoutes } from './modules/auth/adapters/authRoutes.js';
+import { passwordMatches } from './modules/auth/adapters/bcryptPasswords.js';
+import { createJwtTokens } from './modules/auth/adapters/jwtTokens.js';
+import { createMongoUsers } from './modules/auth/adapters/mongoUsers.js';
+import { createLogin } from './modules/auth/application/login.js';
 import { createMongoSuppliers } from './modules/catalog/adapters/mongoSuppliers.js';
 import { createFindSupplier } from './modules/catalog/application/findSupplier.js';
 import { createMongoPurchaseOrders } from './modules/orders/adapters/mongoPurchaseOrders.js';
@@ -16,6 +21,7 @@ import { createSerialQueue } from './modules/shipments/application/serialQueue.j
 import { systemClock } from './shared/clock.js';
 import { withTransaction } from './shared/db/withTransaction.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/errorHandler.js';
+import { createGuards } from './shared/http/guards.js';
 import { healthRouter } from './shared/http/health.js';
 
 /** @typedef {ReturnType<typeof wireUseCases>} UseCases */
@@ -26,10 +32,14 @@ import { healthRouter } from './shared/http/health.js';
  * @param {{
  *   connection: import('mongoose').Connection,
  *   logger: import('./shared/logger.js').Logger,
+ *   jwtSecret: string,
  *   clock?: import('./shared/clock.js').Clock
  * }} deps
  */
-export function wireUseCases({ connection, logger, clock = systemClock }) {
+export function wireUseCases({ connection, logger, jwtSecret, clock = systemClock }) {
+  const tokens = createJwtTokens({ secret: jwtSecret, clock });
+  const users = createMongoUsers(connection);
+
   const findSupplier = createFindSupplier({ suppliers: createMongoSuppliers(connection) });
   const findPoLines = createFindPoLines({ purchaseOrders: createMongoPurchaseOrders(connection) });
 
@@ -39,6 +49,11 @@ export function wireUseCases({ connection, logger, clock = systemClock }) {
   });
 
   return {
+    auth: {
+      login: createLogin({ users, passwordMatches, tokens }),
+      getUser: users.findById,
+      readToken: tokens.read,
+    },
     imports: {
       importShipmentFile: createImportShipmentFile({
         files: shipmentFiles,
@@ -78,7 +93,11 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json({ limit: '100kb' }));
 
+  const { requireSignIn } = createGuards({ readToken: useCases.auth.readToken });
+
   app.use('/api', healthRouter(isDbUp));
+  app.use('/api/auth/login', loginRoutes(useCases.auth));
+  app.use('/api/auth/me', requireSignIn, meRoutes(useCases.auth));
   app.use('/api/imports', importRoutes(useCases.imports));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);

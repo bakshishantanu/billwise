@@ -16,3 +16,6 @@ export class AppError extends Error {
     this.details = details;
   }
 }
+
+/** The caller isn't signed in, or their sign-in is no longer good. */
+export const unauthenticated = () => new AppError('UNAUTHENTICATED', 'Please sign in.', { status: 401 });

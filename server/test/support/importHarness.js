@@ -1,13 +1,10 @@
 import path from 'node:path';
 import request from 'supertest';
-import { createApp, wireUseCases } from '../../src/app.js';
 import { parsePaise } from '../../src/modules/billing/domain/money.js';
-import { fixedClock } from '../../src/shared/clock.js';
-import { connectDb, prepareCollections } from '../../src/shared/db/connection.js';
 import { DATA_DIR, SEED_DIR, readCsv, readJson } from './seedScenario.js';
-import { memoryDbUri, silentLogger, testConfig } from './testEnv.js';
+import { startTestApp } from './testApp.js';
 
-export const NOW = '2026-12-12T09:00:00.000Z';
+export { NOW } from './testApp.js';
 
 /** @param {string} name e.g. "seed/aravali_2026-12-01.csv" */
 export const dataFile = (name) => path.join(DATA_DIR, name);
@@ -17,11 +14,7 @@ export const dataFile = (name) => path.join(DATA_DIR, name);
  * @param {string} dbName
  */
 export async function startImportApp(dbName) {
-  const connection = await connectDb(memoryDbUri(dbName));
-  const logger = silentLogger();
-  const useCases = wireUseCases({ connection, logger, clock: fixedClock(NOW) });
-  await prepareCollections(connection);
-  const app = createApp({ config: testConfig(), logger, isDbUp: async () => true, useCases });
+  const { app, connection, useCases, clearDatabase } = await startTestApp(dbName);
 
   return {
     app,
@@ -31,7 +24,7 @@ export async function startImportApp(dbName) {
 
     /** Empties the database, then loads the seed suppliers and purchase orders. */
     async reset() {
-      await Promise.all(Object.values(connection.models).map((model) => model.deleteMany({})));
+      await clearDatabase();
       await connection.model('Supplier').insertMany(readJson('suppliers.json'));
       await connection.model('PurchaseOrder').insertMany(seedPurchaseOrders());
     },
