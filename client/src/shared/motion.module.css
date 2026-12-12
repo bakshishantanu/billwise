@@ -53,6 +53,22 @@
     }
   }
 
+  /* A list on its way to another one, see `Changing`: all but the headings. */
+  .changes tbody,
+  .changes > :not(:has(thead)) {
+    transition: opacity var(--bw-fade) var(--bw-ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .changes[data-leaving] tbody,
+  .changes[data-leaving] > :not(:has(thead)) {
+    opacity: 0;
+    transition: opacity var(--bw-leave) linear;
+  }
+
   /* Cheque lines, printed from left to right as they appear. */
   .printed {
     clip-path: inset(0);

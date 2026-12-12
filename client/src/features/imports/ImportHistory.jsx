@@ -16,8 +16,8 @@ import { ImportFindings } from './ImportReport.jsx';
 
 const COLUMNS = [
   { label: 'File', width: 11.5 },
-  { label: 'File date', width: 5 },
-  { label: 'Uploaded', width: 9.5 },
+  { label: 'File date', width: 6 },
+  { label: 'Uploaded', width: 11 },
   { label: 'Status', width: 5 },
   { label: 'Rows read', width: 4.5, amount: true },
   { label: 'Counted', width: 3.5, amount: true },
@@ -38,7 +38,7 @@ export function ImportHistory() {
         label="All files"
         result={useQuery(importsQuery(page))}
         columns={COLUMNS}
-        minWidth={820}
+        minWidth={920}
         empty={
           <Nothing title="No supplier files yet">
             <Text size="sm">Upload the first one above. What it did to the orders shows up here.</Text>

@@ -1,6 +1,7 @@
 import { Button, Group, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
+import { Changing } from '../../shared/components/Changing.jsx';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { NoSuchPage } from '../../shared/components/NoSuchPage.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
@@ -18,28 +19,32 @@ export function OrderList() {
   const result = useQuery(ordersQuery(readSearch(params)));
 
   /** @type {ChangeSearch} */
-  const change = (changes, options) => setParams((current) => changeSearch(current, changes), options);
+  const change = (changes, options) =>
+    setParams((current) => changeSearch(current, changes), { preventScrollReset: true, ...options });
 
   return (
     <section aria-label="Sales orders">
       <OrderFilters params={params} onChange={change} total={result.data?.total} />
-      <FoundOrders result={result} params={params} onChange={change} onShowAll={() => setParams({})} />
+      {result.error ? (
+        <LoadError error={result.error} onRetry={result.refetch} />
+      ) : (
+        <Changing value={result.data}>
+          {(data) => <FoundOrders data={data} params={params} onChange={change} onShowAll={() => setParams({}, { preventScrollReset: true })} />}
+        </Changing>
+      )}
     </section>
   );
 }
 
 /**
  * @param {{
- *   result: import('@tanstack/react-query').UseQueryResult<import('../../shared/queries.js').OrderListView>,
+ *   data: import('../../shared/queries.js').OrderListView | undefined,
  *   params: URLSearchParams,
  *   onChange: ChangeSearch,
  *   onShowAll: () => void,
- * }} props
+ * }} props no `data` while it loads
  */
-function FoundOrders({ result: { data, error, refetch }, params, onChange, onShowAll }) {
-  if (error) {
-    return <LoadError error={error} onRetry={refetch} />;
-  }
+function FoundOrders({ data, params, onChange, onShowAll }) {
   if (data?.total === 0) {
     return <NoOrders filtered={hasFilters(params)} onShowAll={onShowAll} />;
   }

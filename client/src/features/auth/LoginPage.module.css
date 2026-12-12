@@ -10,8 +10,9 @@
   background: var(--mantine-color-gray-0);
 }
 
-/* The security lines run across the whole page, like the paper of a cheque book. */
+/* The security lines run across the whole window, like the paper of a cheque book, however long the page gets. */
 .lines {
+  position: fixed;
   inset: auto 0 0;
   height: 72vh;
 }

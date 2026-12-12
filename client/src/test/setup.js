@@ -26,3 +26,6 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+
+// Nor does it draw.
+HTMLCanvasElement.prototype.getContext = () => null;

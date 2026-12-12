@@ -32,6 +32,45 @@ body {
   overflow-wrap: break-word;
 }
 
+/*
+ * A page that makes way for the next one fades where it stood; the next one
+ * comes up by itself, in `AppFrame.module.css`. The menu takes no part: what
+ * fades can't be clicked.
+ */
+:root {
+  view-transition-name: none;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(page) {
+  animation-duration: var(--bw-leave);
+  animation-timing-function: step-end;
+}
+
+::view-transition-old(page) {
+  animation: var(--bw-leave) var(--bw-ease-out) both fade-out;
+}
+
+::view-transition-new(page) {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(page),
+  ::view-transition-old(page) {
+    animation: none;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
 p {
   text-wrap: pretty;
 }

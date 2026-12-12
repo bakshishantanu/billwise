@@ -1,8 +1,8 @@
 import { Anchor } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
 import { LoadError } from './LoadError.jsx';
 import { Nothing } from './Nothing.jsx';
+import { PageLink } from './PageLink.jsx';
 
 /**
  * A page about one thing with a number, in each of its states: loading, failed,
@@ -23,7 +23,7 @@ export function RecordPage({ query, skeleton, back, children }) {
   if (error?.status === 404) {
     return (
       <Nothing title={error.message} order={1}>
-        <Anchor component={Link} to={back.to}>
+        <Anchor component={PageLink} to={back.to}>
           {back.label}
         </Anchor>
       </Nothing>

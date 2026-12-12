@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Combobox, createTheme, Input, Modal, Paper, Skeleton, Table } from '@mantine/core';
+import { Alert, Button, Checkbox, Combobox, createTheme, Input, Modal, Paper, Select, Skeleton, Table } from '@mantine/core';
 import controlClasses from './controls.module.css';
 import skeletonClasses from './skeleton.module.css';
 import tableClasses from './table.module.css';
@@ -47,7 +47,7 @@ const LIST_MOTION = {
     transitionProperty: 'clip-path, transform',
   },
   duration: 280,
-  exitDuration: 160,
+  exitDuration: 220,
   timingFunction: EASE_SETTLE,
 };
 
@@ -88,6 +88,8 @@ export const theme = createTheme({
       styles: { title: { fontSize: '1.125rem', fontWeight: 650 } },
     }),
     Paper: Paper.extend({ defaultProps: { withBorder: true } }),
+    // The tick has its place before something is chosen: the words never make room for it.
+    Select: Select.extend({ defaultProps: { checkIconPosition: 'right', withAlignedLabels: true } }),
     Skeleton: Skeleton.extend({ defaultProps: { radius: 'sm', classNames: skeletonClasses } }),
     Table: Table.extend({ defaultProps: { classNames: tableClasses } }),
   },
@@ -118,6 +120,8 @@ export const cssVariablesResolver = () => ({
     '--bw-release': '300ms',
     '--bw-open': '400ms',
     '--bw-appear': '400ms',
+    '--bw-fade': '320ms',
+    '--bw-leave': '120ms',
     '--bw-print': '1400ms',
   },
   light: {
