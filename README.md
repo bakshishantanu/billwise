@@ -53,9 +53,9 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 
 | Where a figure comes from | Spreadsheet check |
 |---|---|
-| ![SO-5002: the resent shipment is marked as a duplicate and ignored](docs/images/order-trace.png) | ![The old spreadsheet and Billwise side by side, with the causes of the difference](docs/images/spreadsheet-check.png) |
-| **An order on hold** | **An invoice, created** |
-| ![SO-5001: the customer does not accept partial invoices, so the shipped goods are held](docs/images/order-on-hold.png) | ![Invoice INV-1003 over ₹11,77,200.00 is created](docs/images/invoice-created.png) |
+| ![SO-5002: the resent shipment is marked as a duplicate and ignored](docs/images/order-trace.png) | ![The old spreadsheet and Billwise side by side](docs/images/spreadsheet-check.png) |
+| <p align="center"><strong>An order on hold</strong></p> | <p align="center"><strong>An invoice, created</strong></p> |
+| ![SO-5001: the customer does not accept partial invoices](docs/images/order-on-hold.png) | ![Invoice INV-1003](docs/images/invoice-created.png) |
 
 ### The billing rules
 
