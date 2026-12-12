@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { computeOrderBillability, formatInr } from '../../../src/modules/billing/domain/index.js';
-import { DATA_DIR, loadSeedScenario } from '../../support/seedScenario.js';
+import { DATA_DIR } from '../../../seed/seedFiles.js';
+import { loadSeedScenario } from '../../support/seedScenario.js';
 
 /**
  * The engine and the data/seed files must agree with design §9 before any
