@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
+import { endSession } from '../shared/session.js';
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
+  endSession();
 });
 
 // jsdom lacks the browser APIs Mantine reads at render time.

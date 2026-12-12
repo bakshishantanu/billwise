@@ -1,0 +1,48 @@
+.amount {
+  text-align: right;
+
+  /* The arrow stands before the word, so the heading ends where the figures do. */
+  & .sort {
+    flex-direction: row-reverse;
+  }
+}
+
+.rep {
+  white-space: nowrap;
+}
+
+.second {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-gray-6);
+  overflow-wrap: anywhere;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.125rem;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  vertical-align: bottom;
+  font: inherit;
+  color: inherit;
+  border-radius: var(--mantine-radius-xs);
+
+  & svg {
+    opacity: 0.55;
+  }
+
+  &:hover,
+  &[data-sorted] {
+    color: var(--mantine-color-ink-9);
+
+    & svg {
+      opacity: 1;
+    }
+  }
+}

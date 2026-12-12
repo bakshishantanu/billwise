@@ -1,0 +1,4 @@
+/* Quieter than what it stands in for. */
+.root::after {
+  background: var(--mantine-color-gray-1);
+}

@@ -1,0 +1,9 @@
+.filter {
+  width: 9.25rem;
+}
+
+/* "All customers" is a choice, not a hint: it reads like one. */
+.input::placeholder {
+  color: var(--mantine-color-gray-7);
+  opacity: 1;
+}

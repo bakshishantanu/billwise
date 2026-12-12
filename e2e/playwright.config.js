@@ -14,7 +14,16 @@ export default defineConfig({
     baseURL: `http://localhost:${WEB_PORT}`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    // One token per role: signing in through the form every time would hit the sign-in limit.
+    { name: 'sign-in', testMatch: 'signIn.setup.js' },
+    {
+      name: 'read-only',
+      testDir: './tests/read-only',
+      dependencies: ['sign-in'],
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
+  ],
   webServer: [
     {
       // The real API on an in-memory replica set (no Docker needed).

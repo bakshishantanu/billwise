@@ -1,0 +1,49 @@
+import { Skeleton } from '@mantine/core';
+import { amountInWords } from '../amountInWords.js';
+import { formatMoney } from '../format.js';
+import classes from './ChequeAmount.module.css';
+import { ChequeLines } from './ChequeLines.jsx';
+
+/**
+ * An amount that can be invoiced, set the way a cheque sets it: in figures and
+ * in words, on fine security lines.
+ * @param {{ label: import('react').ReactNode, paise: number | undefined, children?: import('react').ReactNode }} props
+ *   no `paise` while it loads; `children` go under the words
+ */
+export function ChequeAmount({ label, paise, children }) {
+  return (
+    <div className={classes.cheque}>
+      <ChequeLines className={classes.lines} />
+      <div className={classes.content}>
+        <p className={classes.label}>{label}</p>
+        {paise === undefined ? <AmountSkeleton /> : <Amount paise={paise} />}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** @param {{ paise: number }} props */
+function Amount({ paise }) {
+  const text = formatMoney(paise);
+  return (
+    <>
+      <p className={classes.amount}>
+        {text.slice(0, -3)}
+        <small>{text.slice(-3)}</small>
+      </p>
+      <p className={classes.words}>{amountInWords(paise)}</p>
+    </>
+  );
+}
+
+const AmountSkeleton = () => (
+  <>
+    <div className={classes.amount}>
+      <Skeleton width="6.2em" height="1em" maw="100%" />
+    </div>
+    <div className={classes.words}>
+      <Skeleton width="24em" height="1em" maw="100%" />
+    </div>
+  </>
+);

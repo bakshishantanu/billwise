@@ -1,0 +1,45 @@
+.status {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.mark {
+  flex: none;
+  width: 0.5625rem;
+  height: 0.5625rem;
+  border-radius: 50%;
+  border: 2px solid var(--mark);
+  background: var(--mark);
+
+  &[data-code='WAITING_ON_SUPPLIER'] {
+    --mark: var(--bw-warning);
+    background: none;
+  }
+
+  &[data-code='PARTLY_SHIPPED'] {
+    --mark: var(--bw-moving);
+    background: linear-gradient(90deg, var(--mark) 50%, transparent 50%);
+  }
+
+  &[data-code='READY_TO_BILL'] {
+    --mark: var(--bw-ready);
+  }
+
+  &[data-code='ON_HOLD'] {
+    --mark: var(--bw-hold);
+    border-radius: 1px;
+  }
+
+  &[data-code='BILLED'] {
+    --mark: var(--bw-quiet);
+  }
+
+  &[data-code='CANCELLED'] {
+    --mark: var(--bw-quiet);
+    height: 0;
+    align-self: center;
+    border-width: 1px;
+    border-radius: 0;
+  }
+}

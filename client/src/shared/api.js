@@ -1,3 +1,8 @@
+import { expireSession, getSession } from './session.js';
+
+/** The code of an ApiError when no answer came: the request may or may not have arrived. */
+export const NETWORK_ERROR = 'NETWORK_ERROR';
+
 /**
  * A failed API call, carrying the server's error format:
  * `{ "error": { "code", "message", "details" } }`.
@@ -50,25 +55,47 @@ function toApiError(status, body) {
 }
 
 /**
- * Calls the Billwise API. Resolves with the parsed JSON body; rejects with an
- * ApiError for any non-2xx answer.
- * @param {string} path e.g. `/api/health`
- * @param {{ method?: string, body?: unknown }} [options]
- * @returns {Promise<unknown>}
+ * @param {string} path
+ * @param {RequestInit} init
+ * @returns {Promise<Response>}
  */
-export async function apiFetch(path, { method = 'GET', body } = {}) {
+async function send(path, init) {
+  try {
+    return await fetch(path, init);
+  } catch {
+    throw new ApiError(0, NETWORK_ERROR, "Billwise can't be reached. Check your connection and try again.", []);
+  }
+}
+
+/**
+ * Calls the Billwise API as the signed-in user. Resolves with the parsed JSON
+ * body; rejects with an ApiError for any non-2xx answer, or when there is no
+ * answer at all. A refused token ends the session.
+ * @param {string} path e.g. `/api/health`
+ * @param {{ method?: string, headers?: Record<string, string>, body?: unknown, form?: FormData }} [options]
+ *   `body` is sent as JSON, `form` (for files) as it is
+ * @returns {Promise<any>}
+ */
+export async function apiFetch(path, { method = 'GET', headers: extraHeaders, body, form } = {}) {
+  const { token } = getSession();
   /** @type {Record<string, string>} */
-  const headers = { Accept: 'application/json' };
+  const headers = { Accept: 'application/json', ...extraHeaders };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
   /** @type {RequestInit} */
-  const init = { method, headers };
+  const init = { method, headers, ...(form && { body: form }) };
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
-  const response = await fetch(path, init);
+  const response = await send(path, init);
   const data = await readJson(response);
-  if (!response.ok) {
-    throw toApiError(response.status, data);
+  if (response.ok) {
+    return data;
   }
-  return data;
+  if (response.status === 401 && token) {
+    expireSession(token);
+  }
+  throw toApiError(response.status, data);
 }
