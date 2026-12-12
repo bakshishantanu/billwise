@@ -123,10 +123,9 @@ describe('loading billability', () => {
     await expect(load()).rejects.toThrow('SO-1 names customer ACME, which does not exist');
   });
 
-  it('leaves out shipment files dated after the as-of date', async () => {
-    const { load } = loaderFor(
-      inputs({ shipments: [shipped(1, 3, { fileDate: '2026-12-10' }), shipped(1, 4, { fileDate: '2026-12-11' })] }),
-    );
+  it('asks for the shipment lines that counted on the as-of date', async () => {
+    const { ports, load } = loaderFor(inputs({ shipments: [shipped(1, 7)] }));
+    ports.findShipmentLines.mockImplementation(async (_poLines, { asOf }) => [shipped(1, asOf === '2026-12-10' ? 3 : 7)]);
 
     expect((await load({ asOf: '2026-12-10' }))[0].result.lines[0].shipped).toBe(3);
     expect((await load())[0].result.lines[0].shipped).toBe(7);

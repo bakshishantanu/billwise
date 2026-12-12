@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { dataFile } from '../support/importHarness.js';
 import { startSeededApp } from '../support/seededApp.js';
 
 describe('GET /api/spreadsheet-check', () => {
@@ -6,6 +8,19 @@ describe('GET /api/spreadsheet-check', () => {
   let api;
   const check = async () => (await api.signedIn('vikram').get('/api/spreadsheet-check')).body;
   const row = async (soNumber) => (await check()).orders.find((order) => order.soNumber === soNumber);
+
+  /**
+   * Uploads the demo file that ships SO-5001's docks, as a file of this date.
+   * @param {string} fileDate
+   */
+  const uploadDocks = async (fileDate) => {
+    const docks = readFileSync(dataFile('demo/vega_2026-12-11.csv'), 'utf8').replace('2026-12-11', fileDate);
+    await api
+      .signedIn('neha')
+      .post('/api/imports')
+      .attach('files', Buffer.from(docks), `vega_${fileDate}.csv`);
+    await api.useCases.imports.waitForImports();
+  };
 
   beforeAll(async () => {
     api = await startSeededApp('spreadsheet-check');
@@ -56,5 +71,14 @@ describe('GET /api/spreadsheet-check', () => {
     const { netPaise, missedRevenuePaise, overBillingPaise, unexplainedPaise } = await check();
     expect(unexplainedPaise).toBe(14_389_999);
     expect(netPaise).toBe(missedRevenuePaise - overBillingPaise + unexplainedPaise);
+  });
+
+  it("counts a shipment in a file of that day, though a newer file with it was uploaded first", async () => {
+    await uploadDocks('2026-12-11');
+    expect(await row('SO-5001')).toMatchObject({ billwisePaise: 0 });
+    await uploadDocks('2026-12-10');
+
+    // 40 Chromebooks and the 6 docks: the order is complete, so all of it is billable.
+    expect(await row('SO-5001')).toMatchObject({ billwisePaise: 117_720_000 });
   });
 });

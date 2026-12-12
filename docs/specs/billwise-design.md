@@ -216,7 +216,7 @@ Each difference is attributed using the engine's line results:
 - **Over-billing risk** (the sheet bills what can't be billed): duplicate counted, cancelled line billed, unapproved substitute billed.
 - **Missed revenue** (the sheet leaves out what can be billed): unit not converted, approved substitute missed.
 
-The legacy sheet has an **as-of date** (`asOf = 2026-12-10`). Billwise's side of the comparison is computed from shipment files with `fileDate ≤ asOf` and invoices with `invoiceDate ≤ asOf` only, so demo uploads (dated 2026-12-11) and invoices created during the demo fall out naturally. The live dashboard total is shown alongside it. (ADR-0007; replaces the earlier `source: 'seed'` flag.)
+The legacy sheet has an **as-of date** (`asOf = 2026-12-10`). Billwise's side of the comparison is computed from shipment files with `fileDate ≤ asOf` and invoices with `invoiceDate ≤ asOf` only, so demo uploads (dated 2026-12-11) and invoices created during the demo fall out naturally. The shipments module applies the date to shipment lines (`countAsOf`): when the line that counts today is in a later-dated file, the first of its duplicates dated on or before `asOf` counts instead, so a shipment is never lost because files were uploaded out of order. The live dashboard total is shown alongside it. (ADR-0007; replaces the earlier `source: 'seed'` flag.)
 
 Customer policy and substitution approvals are read live. No extra reason codes exist for live edits: revoking the SO-5003 approval makes Billwise equal the sheet, so the row disappears; policy-held qty is already a candidate component; any other effect falls into "Unexplained difference", which is shown.
 
