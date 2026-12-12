@@ -10,9 +10,12 @@ import { createFindUserNames } from './modules/auth/application/findUserNames.js
 import { createLogin } from './modules/auth/application/login.js';
 import { can } from './modules/auth/domain/permissions.js';
 import { dashboardRoutes, orderRoutes } from './modules/billing/adapters/billingRoutes.js';
+import { invoicePreviewRoutes } from './modules/billing/adapters/invoiceRoutes.js';
 import { createMongoInvoices } from './modules/billing/adapters/mongoInvoices.js';
 import { createGetDashboard } from './modules/billing/application/dashboard.js';
 import { createLoadBillability } from './modules/billing/application/loadBillability.js';
+import { createLoadOrder } from './modules/billing/application/loadOrder.js';
+import { createReadInvoices } from './modules/billing/application/readInvoices.js';
 import { createReadOrders } from './modules/billing/application/readOrders.js';
 import { createMongoCustomers } from './modules/catalog/adapters/mongoCustomers.js';
 import { createMongoSuppliers } from './modules/catalog/adapters/mongoSuppliers.js';
@@ -75,6 +78,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     listUnitConversions: createListUnitConversions({ unitConversions: createMongoUnitConversions(connection) }),
     invoices: createMongoInvoices(connection),
   });
+  const loadOrder = createLoadOrder({ getSalesOrder, loadBillability });
 
   return {
     orders: { listSalesOrders, getSalesOrder },
@@ -82,11 +86,12 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
       getDashboard: createGetDashboard({ listSalesOrders, loadBillability, clock }),
       ...createReadOrders({
         listSalesOrders,
-        getSalesOrder,
         loadBillability,
+        loadOrder,
         findSupplierNames: createFindSupplierNames({ suppliers }),
         findUserNames: createFindUserNames({ users }),
       }),
+      ...createReadInvoices({ loadOrder }),
     },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
@@ -140,6 +145,7 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.post('/api/imports', limitPerMinute(30));
   app.use('/api/imports', requirePermission('shipments:import'), importRoutes(useCases.imports));
   app.use('/api/dashboard', requirePermission('dashboard:read'), dashboardRoutes(useCases.billing));
+  app.use('/api/orders/:so/invoice-preview', requirePermission('invoice:create'), invoicePreviewRoutes(useCases.billing));
   app.use('/api/orders', requirePermission('orders:read'), orderRoutes(useCases.billing));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
