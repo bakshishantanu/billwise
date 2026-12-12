@@ -1,0 +1,4 @@
+/* Takes focus only to be read out; there is nothing to press on it. */
+.created:focus-visible {
+  outline: none;
+}

@@ -5,6 +5,7 @@ import { Money } from '../../shared/components/Money.jsx';
 import { OrderNumber } from '../../shared/components/OrderNumber.jsx';
 import { SkeletonRows } from '../../shared/components/SkeletonRows.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
+import { WideTable } from '../../shared/components/WideTable.jsx';
 import classes from './OrderTable.module.css';
 
 /** @typedef {import('./orderSearch.js').OrderListItem} OrderListItem */
@@ -28,7 +29,7 @@ const COLUMNS = [
  */
 export function OrderTable({ orders, sort, onSort }) {
   return (
-    <Table.ScrollContainer minWidth={920} type="native">
+    <WideTable label="Sales orders" minWidth={920}>
       <Table highlightOnHover>
         <Table.Thead>
           <Table.Tr>
@@ -45,7 +46,7 @@ export function OrderTable({ orders, sort, onSort }) {
           )}
         </Table.Tbody>
       </Table>
-    </Table.ScrollContainer>
+    </WideTable>
   );
 }
 
@@ -74,12 +75,12 @@ const OrderRow = ({ order }) => (
     <Table.Td>
       <OrderNumber soNumber={order.soNumber} />
     </Table.Td>
-    <Table.Td>
+    <Table.Td className={classes.customer}>
       {order.customer.name}
       <div className={classes.second}>{order.customerPo}</div>
     </Table.Td>
     <Table.Td className={classes.rep}>{order.rep.name}</Table.Td>
-    <Table.Td>
+    <Table.Td className={classes.suppliers}>
       {order.suppliers.map(({ code, name }) => (
         <div key={code}>{name}</div>
       ))}
@@ -91,8 +92,8 @@ const OrderRow = ({ order }) => (
           {order.holdCodes.map((code) => (
             <ReasonChip key={code} code={code} />
           ))}
-          {order.warnings.map((warning) => (
-            <WarningChip key={warning.code} warning={warning} />
+          {order.warnings.map(({ code }) => (
+            <WarningChip key={code} code={code} />
           ))}
         </div>
       )}

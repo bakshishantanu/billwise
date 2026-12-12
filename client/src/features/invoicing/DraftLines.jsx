@@ -1,5 +1,7 @@
 import { Checkbox, NumberInput, Table, Text } from '@mantine/core';
 import { Money } from '../../shared/components/Money.jsx';
+import { WideTable } from '../../shared/components/WideTable.jsx';
+import { formatCount } from '../../shared/format.js';
 import { linePaise } from './draft.js';
 
 /** @typedef {import('./draft.js').DraftLine} DraftLine */
@@ -16,7 +18,7 @@ import { linePaise } from './draft.js';
 export function DraftLines({ draft, disabled, onChange }) {
   const editable = draft.preview.allowPartialInvoices;
   return (
-    <Table.ScrollContainer minWidth={600} type="native">
+    <WideTable label="Lines to invoice" minWidth={600}>
       <Table>
         <Table.Thead>
           <Table.Tr>
@@ -42,11 +44,11 @@ export function DraftLines({ draft, disabled, onChange }) {
                   <LineName line={line} />
                 )}
               </Table.Td>
-              <Table.Td ta="right">
+              <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
                 {editable ? (
                   <Quantity line={line} disabled={disabled} onChange={(qty) => onChange(line.soLine, { qty })} />
                 ) : (
-                  `${line.qty} ${line.unit}`
+                  `${formatCount(line.qty)} ${line.unit}`
                 )}
               </Table.Td>
               <Table.Td ta="right">
@@ -59,7 +61,7 @@ export function DraftLines({ draft, disabled, onChange }) {
           ))}
         </Table.Tbody>
       </Table>
-    </Table.ScrollContainer>
+    </WideTable>
   );
 }
 
@@ -87,13 +89,15 @@ const Quantity = ({ line, disabled, onChange }) => (
       clampBehavior="strict"
       allowDecimal={false}
       allowNegative={false}
+      thousandSeparator=","
+      thousandsGroupStyle="lakh"
       disabled={disabled || !line.included}
       size="xs"
       w="5.5rem"
       ml="auto"
     />
     <Text size="xs" c="dimmed">
-      of {line.maxQty} {line.unit}
+      of {formatCount(line.maxQty)} {line.unit}
     </Text>
   </>
 );

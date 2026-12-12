@@ -1,0 +1,14 @@
+/* What can be filled in has an edge that stands out from the paper (3:1). */
+.field[data-variant='default']:not([data-error]) {
+  --input-bd: var(--bw-control);
+}
+
+.checkbox:not([data-checked], [data-indeterminate]) {
+  border-color: var(--bw-control);
+}
+
+/* The edge itself thickens: a ring apart from it would frame every field twice. */
+.input:focus-visible {
+  outline: 1px solid var(--input-bd-focus);
+  outline-offset: 0;
+}

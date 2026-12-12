@@ -26,6 +26,6 @@ test('the invoices are listed newest first, and each opens', async ({ page, sign
 test('a sales rep has no invoice pages', async ({ page, signInAs }) => {
   await signInAs(USERS.salesRep);
   await page.goto('/invoices');
-  await expect(page.getByRole('heading', { level: 1, name: "You can't open this page" })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'You can’t open this page' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Invoices' })).toHaveCount(0);
 });

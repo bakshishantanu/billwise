@@ -3,7 +3,8 @@ import { amountInWords } from '../../shared/amountInWords.js';
 import { Fact, Facts } from '../../shared/components/Facts.jsx';
 import { Money } from '../../shared/components/Money.jsx';
 import { OrderNumber } from '../../shared/components/OrderNumber.jsx';
-import { formatDate, formatMoney } from '../../shared/format.js';
+import { WideTable } from '../../shared/components/WideTable.jsx';
+import { formatCount, formatDate, formatMoney } from '../../shared/format.js';
 import classes from './Invoice.module.css';
 
 /** Laid out like the invoice a customer gets. @param {{ invoice: import('../../shared/queries.js').InvoiceView }} props */
@@ -19,7 +20,7 @@ export const Invoice = ({ invoice }) => (
       </Fact>
     </Facts>
     <div>
-      <Table.ScrollContainer minWidth={600} type="native">
+      <WideTable label="Lines" minWidth={600}>
         <Table>
           <Table.Thead>
             <Table.Tr>
@@ -36,7 +37,7 @@ export const Invoice = ({ invoice }) => (
             ))}
           </Table.Tbody>
         </Table>
-      </Table.ScrollContainer>
+      </WideTable>
       <section aria-label="Total" className={classes.total}>
         <p className={classes.words}>{amountInWords(invoice.totalPaise)}</p>
         <p className={classes.amount}>{formatMoney(invoice.totalPaise)}</p>
@@ -54,7 +55,7 @@ const InvoiceLine = ({ line }) => (
       {line.note && <div className={classes.note}>{line.note}</div>}
     </Table.Td>
     <Table.Td ta="right">
-      {line.qty} {line.unit}
+      {formatCount(line.qty)} {line.unit}
     </Table.Td>
     <Table.Td ta="right">
       <Money paise={line.unitPricePaise} />

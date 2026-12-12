@@ -14,6 +14,7 @@ export function MyOrdersPage() {
     <Stack>
       <Title order={1}>My orders</Title>
       <PagedTable
+        label="My orders"
         result={useQuery(ordersQuery(new URLSearchParams({ page })))}
         columns={['Order', 'Customer', 'Customer PO', 'Status']}
         amounts={['Billed', 'Billable', 'Outstanding']}

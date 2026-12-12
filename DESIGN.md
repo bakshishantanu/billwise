@@ -9,6 +9,7 @@ colors:
   paper: "#ffffff"
   rule: "#c3d2cd"
   hairline: "#eaf0ee"
+  control: "#7c918c"
   quiet-text: "#567069"
   tint-rose: "#f0c4bc"
   tint-gold: "#e9d7a3"
@@ -83,6 +84,11 @@ components:
     textColor: "{colors.warning-text}"
     typography: "{typography.label}"
     rounded: "{rounded.pill}"
+  input:
+    backgroundColor: "{colors.paper}"
+    textColor: "{colors.ink-strong}"
+    rounded: "{rounded.md}"
+    height: "36px"
   menu-link-active:
     backgroundColor: "{colors.ink-tint}"
     textColor: "{colors.cheque-ink}"
@@ -126,7 +132,8 @@ Ink on paper, with a trace of green in every grey, and three print tints that ap
 ### Neutral
 - **Paper** (#ffffff) for the page; **Ground** (#f5f8f7) for the menu and the sign-in page.
 - **Strong ink** (#10292e) for text; **Quiet text** (#567069) for second lines, headings of columns and zero amounts (5.3:1 on paper).
-- **Rule** (#c3d2cd) under table headings and around inputs; **Hairline** (#eaf0ee) between rows.
+- **Rule** (#c3d2cd) under table headings and around the cheque; **Hairline** (#eaf0ee) between rows.
+- **Control** (#7c918c): the edge of everything people fill in: inputs, checkboxes, the place to drop files. Darker than a rule, because the edge is all that shows where to click (3.3:1 on paper).
 
 ### Named Rules
 **The Vouched Amount Rule.** Cheque lines appear only behind an amount Billwise says can be invoiced, and once as the watermark of the sign-in page. An amount that is held, or the old spreadsheet's, never gets them.
@@ -151,7 +158,9 @@ Ink on paper, with a trace of green in every grey, and three print tints that ap
 
 A menu of 220 px on the left, the page on white beside it with 24 px of padding. The leading amount takes the free width; the ruled list beside it is 360 px wide with a 32 px gap. Tables use the full width; amounts sit in right-hand columns, aligned right. Vertical rhythm is 20 px between blocks and 10 px inside table rows.
 
-Below 1120 px the ruled list moves under the leading amount. Below 992 px the menu folds behind a button in a 52 px bar. Wide tables scroll inside their own box; the page itself never scrolls sideways.
+Below 1120 px the ruled list moves under the leading amount. Below 992 px the menu folds behind a button in a 52 px bar. Wide tables scroll inside their own box; the page itself never scrolls sideways. A sentence that belongs to a row stays in view while its table scrolls, and wraps to what is visible.
+
+Long values wrap: a customer's name, a purchase order number, a part. Amounts, dates and counts never break or get cut; the table scrolls first.
 
 ## Elevation & Depth
 
@@ -159,18 +168,21 @@ Flat. Depth comes from rules and from the ground against paper. Only things that
 
 ## Shapes
 
-Corners of 8 px on inputs, buttons, the cheque and windows; 4 px on small parts; chips are pills. Borders are always 1 px and go all the way round. Status marks differ in shape as well as colour: a filled dot (ready, billed), a ring (waiting), a half-filled ring (partly shipped), a square (on hold), a dash (cancelled).
+Corners of 8 px on inputs, buttons, the cheque and windows; 4 px on small parts; chips are pills. Borders are always 1 px and go all the way round. Status marks differ in shape as well as colour: a filled dot (ready, billed), a ring (waiting), a half-filled ring (partly shipped), a square (on hold), a dash (cancelled), a tilted red square (a file that failed).
 
 ## Components
 
 ### Cheque amount (signature)
 The leading amount of a page: a label, the amount, the amount in words. Cheque lines at 12–18% strength under the text and full strength at the right edge, where nothing is written.
 
+### Plain amount
+The same figures and words, without the lines, for an amount nobody vouches for: the old spreadsheet's total beside Billwise's.
+
 ### Buttons
 Cheque ink with white text for the one main action; white with a rule for the others; text only for quiet actions such as Sign out. 36 px high. Focus is a 2 px ink outline, 2 px away.
 
 ### Chips
-Why goods are held (rust) or what to know (gold, with a triangle). Two or three words; the full sentence is on the order page. Chips are not buttons.
+Why goods are held (rust) or what to know (gold, with a triangle). Two or three words; the full sentence is on the order page. Also used for a row of a file: pale red when it was refused, grey when it was a copy and left out. Chips are not buttons.
 
 ### Tables
 No box, no stripes. Quiet headings over a rule, hairlines between rows, a light ground under the pointer. A second fact about the same thing goes on a second, quiet line in the same cell. Sortable headings are buttons with an arrow; on amount columns the arrow stands on the left, so that the word ends where the figures do.
@@ -178,21 +190,36 @@ No box, no stripes. Quiet headings over a rule, hairlines between rows, a light 
 ### Ruled list
 Pairs of words and amounts, one per line, split by hairlines. Used where other products would use cards.
 
+### Facts
+Short facts side by side, each under its quiet name, such as the customer's PO, the rep and the contact. They wrap; they are never put in boxes.
+
+### Hold box
+The one filled box inside a table: pale rust under the line it holds back. The reason, how much is held and who acts next on the first line; the server's sentence below.
+
+### Trace
+Where a line's figures come from, opened under the line: purchase order, shipments, invoices, joined by a thin thread with a ring for each step, on the ground colour. A shipment that was not counted is grey, with its quantity struck through.
+
+### Notice
+Something to know before going on: an icon and a sentence, on the ink tint, or on pale gold when it is a warning.
+
 ### Inputs
-White, 1 px rule, 8 px corners, 36 px high. A filter that is not set reads as a choice ("All customers"), not as a hint.
+White, 1 px control edge, 8 px corners, 36 px high. In focus the edge turns to ink and is 2 px thick. A filter that is not set reads as a choice ("All customers"), not as a hint; a set one grows with the name that was chosen.
+
+### Drop zone
+A dashed control edge on the ground colour. Under the pointer or a dragged file it turns to the ink tint; the edge is solid while a file is over it.
 
 ### Navigation
-Icon and word on the ground colour; the current page in ink on the ink tint.
+Icon and word on the ground colour; the current page in ink on the ink tint. Each page names itself in the browser's tab ("Imports – Billwise"), and opening one moves the focus to its content. The first stop of the Tab key is a link past the menu.
 
 ### States
-Loading: pale bars on the lines where the text will be, at the height of real rows. Empty: what is missing and what would fill it. Error: the server's own words and a Try again button, on pale red.
+Loading: pale bars on the lines where the text will be, at the height of real rows. Empty: what is missing and what would fill it. Error: the server's own words and a Try again button, on pale red. A page past the end of a list says so and leads back to the first. People who ask their computer for less motion get none.
 
 ## Do's and Don'ts
 
 ### Do:
 - **Do** lead a page with one amount, and put the money held back beside it.
 - **Do** show the server's explanations word for word.
-- **Do** write every amount with two decimals in Indian grouping, aligned right in tables.
+- **Do** write every amount with two decimals in Indian grouping, aligned right in tables, and group large counts the same way.
 - **Do** use rules and space before reaching for a box.
 
 ### Don't:

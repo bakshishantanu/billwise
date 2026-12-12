@@ -47,4 +47,8 @@ describe('countOf', () => {
     expect(countOf(7, 'sales order')).toBe('7 sales orders');
     expect(countOf(0, 'entry', 'entries')).toBe('0 entries');
   });
+
+  it('groups large counts the Indian way', () => {
+    expect(countOf(128_400, 'sales order')).toBe('1,28,400 sales orders');
+  });
 });

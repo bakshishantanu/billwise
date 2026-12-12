@@ -34,4 +34,26 @@
 
 .page {
   background: var(--mantine-color-white);
+
+  /* Takes focus only so that Tab goes on from here. */
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+/* Out of sight until the keyboard reaches it. */
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1000;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--mantine-radius-md);
+  font-weight: 600;
+  color: var(--mantine-color-white);
+  background: var(--mantine-color-ink-8);
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
 }

@@ -20,7 +20,7 @@ export function SignedIn() {
     );
   }
   return (
-    <Center mih="100vh">
+    <Center mih="100dvh">
       {me.error ? <LoadError error={me.error} onRetry={me.refetch} /> : <Loader aria-label="Opening Billwise" />}
     </Center>
   );

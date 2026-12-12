@@ -7,6 +7,7 @@ import { Nothing } from '../../shared/components/Nothing.jsx';
 import { PagedTable, usePageNumber } from '../../shared/components/PagedTable.jsx';
 import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
+import { StaysInView } from '../../shared/components/WideTable.jsx';
 import { formatDate, formatMoment } from '../../shared/format.js';
 import { importQuery, importsQuery, isUnfinished } from '../../shared/queries.js';
 import classes from './ImportHistory.module.css';
@@ -24,6 +25,7 @@ export function ImportHistory() {
         All files
       </Title>
       <PagedTable
+        label="All files"
         result={useQuery(importsQuery(page))}
         columns={COLUMNS}
         amounts={AMOUNTS}
@@ -68,9 +70,11 @@ function ImportRow({ job: { fileId, fileName, fileDate, uploadedAt, status, repo
       {open && (
         <Table.Tr className={classes.report}>
           <Table.Td colSpan={COLUMNS.length + AMOUNTS.length}>
-            <section id={reportId} aria-label={`Report of ${fileName}`}>
-              <LoadedReport fileId={fileId} />
-            </section>
+            <StaysInView>
+              <section id={reportId} aria-label={`Report of ${fileName}`}>
+                <LoadedReport fileId={fileId} />
+              </section>
+            </StaysInView>
           </Table.Td>
         </Table.Tr>
       )}

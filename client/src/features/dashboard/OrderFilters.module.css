@@ -1,5 +1,17 @@
+/* As wide as what is chosen, within reason. */
 .filter {
-  width: 9.25rem;
+  flex: none;
+  min-width: 9.25rem;
+
+  @supports not (field-sizing: content) {
+    width: 9.25rem;
+  }
+}
+
+.input {
+  field-sizing: content;
+  min-width: 9.25rem;
+  max-width: 19rem;
 }
 
 /* "All customers" is a choice, not a hint: it reads like one. */

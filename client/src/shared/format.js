@@ -42,10 +42,15 @@ export function formatMoment(instant) {
   return `${formatDate(officeDay.format(date))}, ${officeTime.format(date)}`;
 }
 
+const counts = new Intl.NumberFormat('en-IN');
+
+/** @param {number} count @returns {string} e.g. "1,284" */
+export const formatCount = (count) => counts.format(count);
+
 /**
  * @param {number} count
  * @param {string} one
  * @param {string} [many]
  * @returns {string} e.g. "1 sales order", "7 sales orders"
  */
-export const countOf = (count, one, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+export const countOf = (count, one, many = `${one}s`) => `${formatCount(count)} ${count === 1 ? one : many}`;

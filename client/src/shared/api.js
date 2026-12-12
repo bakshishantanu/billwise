@@ -63,7 +63,7 @@ async function send(path, init) {
   try {
     return await fetch(path, init);
   } catch {
-    throw new ApiError(0, NETWORK_ERROR, "Billwise can't be reached. Check your connection and try again.", []);
+    throw new ApiError(0, NETWORK_ERROR, 'Billwise can’t be reached. Check your connection and try again.', []);
   }
 }
 

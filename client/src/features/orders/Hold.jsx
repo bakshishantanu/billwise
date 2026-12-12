@@ -1,4 +1,4 @@
-import { formatMoney } from '../../shared/format.js';
+import { formatCount, formatMoney } from '../../shared/format.js';
 import { HOLD_LABELS, ROLE_LABELS } from '../../shared/labels.js';
 import classes from './Hold.module.css';
 
@@ -14,7 +14,7 @@ export function Hold({ hold }) {
       <div className={classes.head}>
         <strong>{label}</strong>
         <span>
-          {hold.qty} {hold.unit} held, {hold.amountPaise === null ? 'value not known' : formatMoney(hold.amountPaise)}
+          {formatCount(hold.qty)} {hold.unit} held, {hold.amountPaise === null ? 'value not known' : formatMoney(hold.amountPaise)}
         </span>
         <span className={classes.owner}>
           Next to act: <strong>{ROLE_LABELS[hold.owner]}</strong>

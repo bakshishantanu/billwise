@@ -53,6 +53,17 @@ describe('dashboard', () => {
     expect(router.state.location.search).toBe('');
   });
 
+  it('leads back from a page after the last one', async () => {
+    const { router } = renderApp('/?sort=-held&page=9', {
+      as: 'billing',
+      replies: { ...dashboardReplies, 'GET /api/orders': { body: { ...orderList([]), page: 9, total: 11 } } },
+    });
+    expect(await screen.findByText('There is no page 9')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Show the first page' }));
+
+    expect(router.state.location.search).toBe('?sort=-held');
+  });
+
   it('shows the error and tries again when asked', async () => {
     let broken = true;
     renderApp('/', {

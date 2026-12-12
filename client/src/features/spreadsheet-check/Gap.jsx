@@ -30,7 +30,7 @@ export const Gap = ({ check }) => (
       )}
       <Text size="sm" mt="md" c="dimmed">
         Ready to invoice today: <strong>{formatMoney(check.liveBillablePaise)}</strong>, as on the{' '}
-        <Anchor component={Link} to="/" inherit>
+        <Anchor component={Link} to="/" inherit underline="always">
           dashboard
         </Anchor>
       </Text>

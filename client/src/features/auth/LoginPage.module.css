@@ -2,7 +2,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 100vh;
+  min-height: 100dvh;
   padding: 1.5rem 1rem;
   overflow: hidden;
   background: var(--mantine-color-gray-0);
@@ -46,7 +46,9 @@
     color: var(--mantine-color-gray-6);
   }
 
-  &:hover {
-    background: var(--mantine-color-gray-1);
+  @media (hover: hover) {
+    &:hover {
+      background: var(--mantine-color-gray-1);
+    }
   }
 }
