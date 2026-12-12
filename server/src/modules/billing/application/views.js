@@ -146,7 +146,8 @@
  * @property {number} qty
  * @property {number} unitPricePaise
  * @property {number} amountPaise
- * @property {string} note "" when there is nothing to say
+ * @property {string} note "" when there is nothing to say, else e.g.
+ *   "ordered PH-MTR, shipped approved substitute PH-MTR-B"
  */
 
 /**

@@ -38,15 +38,16 @@ describe('loading the seed data', () => {
     ]);
   });
 
-  it("adds up each invoice, and keeps the order's customer PO on it", async () => {
+  it("adds up each invoice, and keeps the order's details on it", async () => {
     const invoice = await api.connection.model('Invoice').findOne({ invoiceNumber: 'INV-1002' }).lean();
     const order = await api.useCases.orders.getSalesOrder(api.user('neha'), 'SO-5007');
 
     expect(invoice).toMatchObject({ soNumber: 'SO-5007', invoiceDate: '2026-12-05', totalPaise: 29_670_300 });
     expect(invoice.customerPo).toBe(order.customerPo);
+    expect(invoice.customer).toEqual({ code: 'INDRAYANI', name: 'Indrayani Public School Board' });
     expect(invoice.lines).toMatchObject([
-      { soLine: 1, qty: 1, amountPaise: 24_000_000 },
-      { soLine: 2, qty: 6, amountPaise: 5_670_300 },
+      { soLine: 1, part: 'SPC-UV', description: 'UV-Vis spectrophotometer', unit: 'EA', qty: 1, amountPaise: 24_000_000 },
+      { soLine: 2, part: 'PIP-200', unit: 'EA', qty: 6, amountPaise: 5_670_300 },
     ]);
   });
 

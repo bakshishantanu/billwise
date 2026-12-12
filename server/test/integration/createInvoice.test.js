@@ -52,6 +52,25 @@ describe('POST /api/invoices', () => {
     expect(events[0].actorId.toString()).toBe(api.user('neha').id);
   });
 
+  it('keeps who created it and when on the invoice', async () => {
+    await invoicing.create('SO-5002', [[1, 12]]);
+
+    const stored = await api.connection.model('Invoice').findOne({ invoiceNumber: 'INV-1003' }).lean();
+    expect(stored.createdAt).toEqual(new Date('2026-12-12T09:00:00.000Z'));
+    expect(stored.createdBy.toString()).toBe(api.user('neha').id);
+  });
+
+  it.each([
+    ['the invoice', (invoice) => ({ ...invoice, colour: 'red' })],
+    ['a line', (invoice) => ({ ...invoice, lines: [{ ...invoice.lines[0], colour: 'red' }] })],
+  ])('refuses to store %s with a detail it has no place for, rather than dropping it', async (_what, change) => {
+    const { body } = await invoicing.create('SO-5002', [[1, 12]]);
+    const unknown = change({ ...body, invoiceNumber: 'INV-1004' });
+
+    await expect(api.connection.model('Invoice').create(unknown)).rejects.toThrow(/not in schema|StrictModeError/);
+    expect(await invoicing.created()).toEqual(['INV-1003']);
+  });
+
   it('shows everywhere at once: on the order, its trace and the dashboard', async () => {
     await invoicing.create('SO-5002', [[1, 12], [2, 10]]);
 

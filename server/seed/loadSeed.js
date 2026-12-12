@@ -111,24 +111,41 @@ async function loadSalesOrders(connection, userIds) {
   );
 }
 
-/** @param {Connection} connection */
+/**
+ * The invoices sent before Billwise. Like every invoice they are stored whole,
+ * so what `invoices.csv` leaves out comes from the sales order.
+ * @param {Connection} connection
+ */
 async function loadInvoices(connection) {
-  const customerPos = new Map(readSeedCsv('sales-orders.csv').map((row) => [row.so_number, row.customer_po]));
+  const orders = Map.groupBy(readSeedCsv('sales-orders.csv'), (row) => row.so_number);
+  const customerNames = new Map(readSeedJson('customers.json').map(({ code, name }) => [code, name]));
   const invoices = Map.groupBy(readSeedCsv('invoices.csv'), (row) => row.invoice_no);
   await invoiceModel(connection).insertMany(
-    [...invoices].map(([invoiceNumber, rows]) => ({
-      invoiceNumber,
-      soNumber: rows[0].so_number,
-      customerPo: customerPos.get(rows[0].so_number),
-      invoiceDate: rows[0].invoice_date,
-      lines: rows.map((row) => ({
-        soLine: Number(row.so_line),
-        qty: Number(row.qty),
-        unitPricePaise: parsePaise(row.unit_price),
-        amountPaise: parsePaise(row.amount),
-      })),
-      totalPaise: sumPaise(rows.map((row) => parsePaise(row.amount))),
-    })),
+    [...invoices].map(([invoiceNumber, rows]) => {
+      const [{ so_number: soNumber, invoice_date: invoiceDate }] = rows;
+      const order = orders.get(soNumber);
+      const [{ customer_po: customerPo, customer_code: code }] = order;
+      return {
+        invoiceNumber,
+        soNumber,
+        customerPo,
+        customer: { code, name: customerNames.get(code) },
+        invoiceDate,
+        lines: rows.map((row) => {
+          const { part, description, unit } = order.find((line) => line.so_line === row.so_line);
+          return {
+            soLine: Number(row.so_line),
+            part,
+            description,
+            unit,
+            qty: Number(row.qty),
+            unitPricePaise: parsePaise(row.unit_price),
+            amountPaise: parsePaise(row.amount),
+          };
+        }),
+        totalPaise: sumPaise(rows.map((row) => parsePaise(row.amount))),
+      };
+    }),
   );
 }
 

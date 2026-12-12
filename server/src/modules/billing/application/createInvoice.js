@@ -1,7 +1,7 @@
 import { isoDayInIndia } from '../../../shared/clock.js';
 import { AppError } from '../../../shared/errors.js';
 import { checkInvoiceRequest } from '../domain/index.js';
-import { billableQuantities, invoiceLines, invoicePreview, invoiceView, totalOf } from './invoiceViews.js';
+import { billableQuantities, invoiceLines, invoicePreview, totalOf } from './invoiceViews.js';
 
 /**
  * @typedef {object} InvoiceRequest
@@ -22,11 +22,10 @@ import { billableQuantities, invoiceLines, invoicePreview, invoiceView, totalOf 
 export function createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inTransaction, clock }) {
   /**
    * The answer when this key already has an invoice, or null when it has none.
-   * @param {import('./ports.js').Viewer} viewer
    * @param {string} key
    * @param {InvoiceRequest} request
    */
-  async function earlierAnswer(viewer, key, request) {
+  async function earlierAnswer(key, request) {
     const earlier = await invoices.findByKey(key);
     if (!earlier) {
       return null;
@@ -36,7 +35,7 @@ export function createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inT
         status: 409,
       });
     }
-    return { invoice: invoiceView(earlier, await loadOrder(viewer, earlier.soNumber)), created: false };
+    return { invoice: earlier, created: false };
   }
 
   /**
@@ -55,17 +54,20 @@ export function createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inT
       const loaded = await loadOrder(viewer, request.soNumber);
       assertInvoiceable(loaded, request);
       const { soNumber, customerPo } = loaded.order;
+      const { code, name } = loaded.customer;
       const lines = invoiceLines(loaded, request.lines);
       const totalPaise = totalOf(lines);
+      const createdAt = clock.now();
       const invoice = {
         invoiceNumber,
         soNumber,
         customerPo,
-        invoiceDate: isoDayInIndia(clock.now()),
+        customer: { code, name },
+        invoiceDate: isoDayInIndia(createdAt),
         lines,
         totalPaise,
       };
-      await invoices.insert(invoice, key, session);
+      await invoices.insert(invoice, { idempotencyKey: key, createdBy: viewer.id, createdAt }, session);
       await recordAuditEvent(
         {
           actorId: viewer.id,
@@ -77,7 +79,7 @@ export function createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inT
         },
         session,
       );
-      return invoiceView(invoice, loaded);
+      return invoice;
     });
 
   /**
@@ -87,7 +89,7 @@ export function createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inT
    * @returns {Promise<{ invoice: import('./views.js').InvoiceView, created: boolean }>}
    */
   return async (viewer, key, request) => {
-    const earlier = await earlierAnswer(viewer, key, request);
+    const earlier = await earlierAnswer(key, request);
     if (earlier) {
       return earlier;
     }
@@ -96,7 +98,7 @@ export function createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inT
     } catch (error) {
       // A request with the same key may have won the race. Then this one failed on
       // the key, or on quantities the winner used up; either way it gets that invoice.
-      const winner = await earlierAnswer(viewer, key, request);
+      const winner = await earlierAnswer(key, request);
       if (winner) {
         return winner;
       }

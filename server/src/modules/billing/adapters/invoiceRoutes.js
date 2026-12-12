@@ -46,10 +46,10 @@ export function invoiceRoutes({ createInvoice, getInvoice, listInvoices }) {
     res.status(created ? 201 : 200).json(invoice);
   });
   router.get('/', validate({ query: PageQuery }), async (req, res) => {
-    res.json(await listInvoices(req.user, req.valid.query));
+    res.json(await listInvoices(req.valid.query));
   });
   router.get('/:number', validate({ params: InvoiceNumber }), async (req, res) => {
-    res.json(await getInvoice(req.user, req.valid.params.number));
+    res.json(await getInvoice(req.valid.params.number));
   });
   return router;
 }

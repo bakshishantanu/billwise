@@ -3,22 +3,17 @@
  */
 
 /**
- * @typedef {object} InvoiceLine
- * @property {number} soLine
- * @property {number} qty in the SO unit
- * @property {number} unitPricePaise
- * @property {number} amountPaise
- * @property {string} note e.g. "ordered PH-MTR, shipped approved substitute PH-MTR-B"
+ * An invoice is stored whole, as it was sent: later changes to its sales order
+ * or customer don't reach it, and reading it needs nothing else.
+ * @typedef {import('./views.js').InvoiceView} Invoice
  */
 
 /**
- * @typedef {object} Invoice
- * @property {string} invoiceNumber
- * @property {string} soNumber
- * @property {string} customerPo
- * @property {string} invoiceDate ISO day
- * @property {InvoiceLine[]} lines
- * @property {number} totalPaise
+ * Where an invoice came from: kept with it, not part of what it says.
+ * @typedef {object} InvoiceOrigin
+ * @property {string} idempotencyKey
+ * @property {string} createdBy user id
+ * @property {Date} createdAt
  */
 
 /**
@@ -26,11 +21,11 @@
  * @property {(soNumbers: string[]) => Promise<Invoice[]>} findBySalesOrders by invoice number
  * @property {(invoiceNumber: string) => Promise<Invoice | null>} findByNumber
  * @property {(idempotencyKey: string) => Promise<Invoice | null>} findByKey
- * @property {(page: { page: number, pageSize: number }) => Promise<{ items: Invoice[], total: number }>} list
+ * @property {(page: { page: number, pageSize: number }) => Promise<{ items: import('./views.js').InvoiceListItem[], total: number }>} list
  *   newest first: by date, then by number
  * @property {(session: Session) => Promise<string>} takeNumber
  *   the next invoice number. Until the transaction ends, every other one that takes a number has to wait.
- * @property {(invoice: Invoice, idempotencyKey: string, session: Session) => Promise<void>} insert
+ * @property {(invoice: Invoice, origin: InvoiceOrigin, session: Session) => Promise<void>} insert
  */
 
 /**
