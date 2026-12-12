@@ -3,6 +3,7 @@ import { CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { ChequeLines } from '../../shared/components/ChequeLines.jsx';
 import { Notice } from '../../shared/components/Notice.jsx';
+import motion from '../../shared/motion.module.css';
 import { DemoAccounts } from './DemoAccounts.jsx';
 import classes from './LoginPage.module.css';
 import { useSignIn } from './useSignIn.js';
@@ -31,7 +32,7 @@ export function LoginPage({ expired }) {
 
   return (
     <main className={classes.page}>
-      <ChequeLines className={classes.lines} />
+      <ChequeLines className={`${classes.lines} ${motion.printed}`} />
       <Paper className={classes.card}>
         <form onSubmit={handleSubmit}>
           <Stack>

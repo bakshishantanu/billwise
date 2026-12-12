@@ -5,11 +5,11 @@ import { useId } from 'react';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
 import { PagedTable, usePageNumber } from '../../shared/components/PagedTable.jsx';
+import { RowDetails } from '../../shared/components/RowDetails.jsx';
 import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { StaysInView } from '../../shared/components/WideTable.jsx';
 import { formatDate, formatMoment } from '../../shared/format.js';
-import motion from '../../shared/motion.module.css';
 import { importQuery, importsQuery, isUnfinished } from '../../shared/queries.js';
 import classes from './ImportHistory.module.css';
 import { ImportFindings } from './ImportReport.jsx';
@@ -76,17 +76,11 @@ function ImportRow({ job: { fileId, fileName, fileDate, uploadedAt, status, repo
           </Table.Td>
         ))}
       </Table.Tr>
-      {open && (
-        <Table.Tr className={classes.report}>
-          <Table.Td colSpan={COLUMNS.length}>
-            <StaysInView>
-              <section id={reportId} aria-label={`Report of ${fileName}`} className={motion.opens}>
-                <LoadedReport fileId={fileId} />
-              </section>
-            </StaysInView>
-          </Table.Td>
-        </Table.Tr>
-      )}
+      <RowDetails id={reportId} label={`Report of ${fileName}`} open={open} columns={COLUMNS.length}>
+        <StaysInView>
+          <LoadedReport fileId={fileId} />
+        </StaysInView>
+      </RowDetails>
     </>
   );
 }

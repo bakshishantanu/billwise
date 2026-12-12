@@ -13,13 +13,14 @@
   outline-offset: 0;
 }
 
-/* A button gives a little under the pointer. */
+/* A button gives under the pointer at once, and comes back slowly enough to be seen after a quick click. */
 @media (prefers-reduced-motion: no-preference) {
   .button {
-    transition: transform var(--bw-press) var(--bw-ease-out);
+    transition: transform var(--bw-release) var(--bw-ease-out);
 
     &:active:not(:focus-visible, :disabled, [data-disabled], [data-loading]) {
-      transform: scale(0.97);
+      transform: scale(0.96);
+      transition-duration: var(--bw-press);
     }
   }
 }

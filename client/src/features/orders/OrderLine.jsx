@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { Info } from 'lucide-react';
 import { useId } from 'react';
 import { Money } from '../../shared/components/Money.jsx';
+import { RowDetails } from '../../shared/components/RowDetails.jsx';
 import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { StaysInView } from '../../shared/components/WideTable.jsx';
@@ -64,13 +65,9 @@ export function OrderLine({ line, columns }) {
           </Table.Td>
         </Table.Tr>
       )}
-      {open && (
-        <Table.Tr>
-          <Table.Td colSpan={columns} className={classes.trace}>
-            <LineTrace id={traceId} line={line} />
-          </Table.Td>
-        </Table.Tr>
-      )}
+      <RowDetails id={traceId} label={`Where line ${line.soLine} comes from`} open={open} columns={columns}>
+        <LineTrace line={line} />
+      </RowDetails>
     </Table.Tbody>
   );
 }

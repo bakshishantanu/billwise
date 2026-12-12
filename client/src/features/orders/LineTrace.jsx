@@ -3,7 +3,6 @@ import { Chip } from '../../shared/components/Chip.jsx';
 import { InvoiceNumber } from '../../shared/components/InvoiceNumber.jsx';
 import { Money } from '../../shared/components/Money.jsx';
 import { formatCount, formatDate } from '../../shared/format.js';
-import motion from '../../shared/motion.module.css';
 import classes from './LineTrace.module.css';
 
 /** @typedef {import('../../shared/queries.js').OrderView['lines'][number]} OrderLine */
@@ -11,28 +10,26 @@ import classes from './LineTrace.module.css';
 /**
  * Where a line's figures come from, in the order it happened: what was ordered
  * from the supplier, every row the supplier sent about it, and the invoices.
- * @param {{ id: string, line: OrderLine }} props
+ * @param {{ line: OrderLine }} props
  */
-export const LineTrace = ({ id, line: { soLine, unit, trace } }) => (
-  <section id={id} aria-label={`Where line ${soLine} comes from`} className={motion.opens}>
-    <ol className={classes.steps}>
-      {trace.poLines.length === 0 && (
-        <Step title="Purchase order">
-          <p>Not ordered from a supplier yet.</p>
-        </Step>
-      )}
-      {trace.poLines.map((poLine) => (
-        <PurchaseOrderSteps key={`${poLine.poNumber} ${poLine.poLine}`} poLine={poLine} />
-      ))}
-      <Step title="Invoices">
-        {trace.invoiceLines.length === 0 ? (
-          <p>Not invoiced yet.</p>
-        ) : (
-          <InvoiceRows invoiceLines={trace.invoiceLines} unit={unit} />
-        )}
+export const LineTrace = ({ line: { unit, trace } }) => (
+  <ol className={classes.steps}>
+    {trace.poLines.length === 0 && (
+      <Step title="Purchase order">
+        <p>Not ordered from a supplier yet.</p>
       </Step>
-    </ol>
-  </section>
+    )}
+    {trace.poLines.map((poLine) => (
+      <PurchaseOrderSteps key={`${poLine.poNumber} ${poLine.poLine}`} poLine={poLine} />
+    ))}
+    <Step title="Invoices">
+      {trace.invoiceLines.length === 0 ? (
+        <p>Not invoiced yet.</p>
+      ) : (
+        <InvoiceRows invoiceLines={trace.invoiceLines} unit={unit} />
+      )}
+    </Step>
+  </ol>
 );
 
 /** @param {{ title: string, children: import('react').ReactNode }} props */

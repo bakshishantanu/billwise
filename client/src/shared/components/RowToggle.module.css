@@ -25,7 +25,7 @@
 
   @media (prefers-reduced-motion: no-preference) {
     &:not(:focus-visible) svg {
-      transition: rotate var(--bw-appear) var(--bw-ease-out);
+      transition: rotate var(--bw-open) var(--bw-ease-settle);
     }
   }
 

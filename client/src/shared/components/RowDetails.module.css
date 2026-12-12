@@ -1,0 +1,8 @@
+.details {
+  --table-hover-color: transparent;
+}
+
+/* 1.875rem: under the name in the row above, past its arrow. */
+.content {
+  padding: 0.25rem 0.5rem 1.25rem 1.875rem;
+}

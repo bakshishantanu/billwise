@@ -168,21 +168,21 @@ Flat. Depth comes from rules and from the ground against paper. Only things that
 
 ## Motion
 
-Few things move, all of them small and quick, and only `opacity`, `transform` and the edge of a clip. The speeds and curves are `--bw-` variables in the theme file.
+Few things move, but each is slow enough to be seen: a movement nobody notices is only code. What moves is `opacity`, `transform`, the edge of a clip, and the height of a row that opens. The speeds and curves are `--bw-` variables in the theme file.
 
 | What | How | Why |
 | --- | --- | --- |
-| A button under the pointer | gives to 97%, 150 ms | it was pressed |
-| The invoice window | from 98% and clear, 250 ms; leaves in 150 ms | it comes to the front |
-| What opens under a table row | fades in over the last 4 px, 180 ms, while the arrow turns | it belongs to that row |
-| The report of a file just read | fades in where it stands, 180 ms | the wait is over |
-| The cheque lines of an invoice just created | printed from left to right, 700 ms | the one moment worth marking |
+| A button under the pointer | gives to 96% in 60 ms, comes back in 300 ms | it was pressed, however quick the click |
+| The invoice window | rises 2rem from 96% and clear, 400 ms; leaves in 200 ms | it comes to the front |
+| What opens under a table row | unrolls from the row and rolls back, 400 ms; the rows below slide along and the arrow turns | it belongs to that row |
+| The card of a file just brought in | unrolls where the list begins, 400 ms; its report fades in, 400 ms | the file was taken, then the wait is over |
+| The cheque lines | printed from left to right, 1.4 s, when an amount arrives that was waited for, when an invoice is created, and on the sign-in page | the mark of money that can be invoiced |
 
-**The Still Figures Rule.** An amount, date or count never counts up, slides or waits for a movement. The amount of a new invoice is there before its lines are.
+**The Still Figures Rule.** An amount, date or count never counts up, slides or waits for a movement. The amount is there, whole, before its lines are. An amount that was known already comes with its lines: nothing is printed twice on the way back to a page.
 
-**The Still Hands Rule.** What is opened with the keyboard is simply there. So are rows, sorting, filters, pages, menus and their lists.
+**The Still Hands Rule.** What is opened with the keyboard is simply there. So are sorted and filtered rows, pages, menus and their lists.
 
-Every movement can be turned round halfway: a window that is closed while it opens goes back from where it is. People who ask their computer for less motion get none of this.
+Every movement can be turned round halfway: a window that is closed while it opens goes back from where it is. People who ask their computer for less motion get none of this; only the loading bars go on fading.
 
 Nothing else moves either. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
 
