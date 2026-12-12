@@ -1,4 +1,5 @@
-.figures {
+/* The leading amount of a page, with a ruled list of what stands beside it. */
+.band {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 22.5rem;
   gap: 2rem;
@@ -10,21 +11,17 @@
   }
 }
 
-.failed {
-  grid-column: 1 / -1;
-}
-
 .list {
   margin: 0;
   font-size: var(--mantine-font-size-sm);
+}
 
-  & > div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.5625rem 0;
-    border-bottom: 1px solid var(--mantine-color-gray-1);
-  }
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5625rem 0;
+  border-bottom: 1px solid var(--mantine-color-gray-1);
 
   & dt {
     color: var(--mantine-color-gray-7);
@@ -32,9 +29,10 @@
 
   & dd {
     margin: 0;
+    text-align: right;
   }
 
-  & > .total {
+  &[data-kind='total'] {
     padding-top: 0.125rem;
     border-color: var(--mantine-color-gray-4);
     font-size: var(--mantine-font-size-md);
@@ -45,17 +43,17 @@
     }
   }
 
-  & > .unvalued dt {
+  &[data-kind='warning'] dt {
     color: var(--bw-warning-text);
   }
 
-  & > .invoiced {
+  &[data-kind='apart'] {
     padding-top: 0.875rem;
     border: 0;
   }
 }
 
-.orders {
+.note {
   margin-left: 0.25rem;
   color: var(--mantine-color-gray-6);
   font-size: var(--mantine-font-size-xs);

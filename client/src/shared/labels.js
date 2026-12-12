@@ -6,6 +6,7 @@
 /**
  * @typedef {import('../../../server/src/modules/billing/domain/types.js').HoldCode} HoldCode
  * @typedef {import('../../../server/src/modules/billing/domain/types.js').RepStatusCode} RepStatusCode
+ * @typedef {import('../../../server/src/modules/billing/domain/types.js').LineStatus} LineStatus
  */
 
 /** @typedef {'owner' | 'billing' | 'purchasing' | 'sales_rep'} Role */
@@ -31,6 +32,19 @@ export const ORDER_STATUS_LABELS = {
   ON_HOLD: 'On hold',
   BILLED: 'Billed',
   CANCELLED: 'Cancelled',
+};
+
+/** @type {Record<LineStatus, string>} */
+export const LINE_STATUS_LABELS = {
+  BILLABLE: 'Ready to bill',
+  INVOICED: 'Billed',
+  NOT_SHIPPED: 'Not shipped yet',
+  PARTIALLY_SHIPPED: 'Partly shipped',
+  HELD_CUSTOMER_POLICY: 'On hold',
+  SUBSTITUTION_UNAPPROVED: 'On hold',
+  UNKNOWN_UOM: 'On hold',
+  CANCELLED: 'Cancelled',
+  CANCELLED_BUT_SHIPPED: 'Cancelled but shipped',
 };
 
 /** @type {Record<Role, string>} also names the owner of a hold: who acts next */
