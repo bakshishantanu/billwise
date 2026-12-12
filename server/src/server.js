@@ -1,7 +1,7 @@
 import path from 'node:path';
-import { createApp } from './app.js';
+import { createApp, wireUseCases } from './app.js';
 import { loadConfig } from './shared/config.js';
-import { connectDb, isDbUp } from './shared/db/connection.js';
+import { connectDb, isDbUp, prepareCollections } from './shared/db/connection.js';
 import { createLogger } from './shared/logger.js';
 
 const config = loadConfig(process.env);
@@ -10,10 +10,18 @@ const logger = createLogger(config.logLevel);
 const connection = await connectDb(config.mongoUri);
 logger.info('Connected to MongoDB');
 
+const useCases = wireUseCases({ connection, logger });
+await prepareCollections(connection);
+const stuckImports = await useCases.imports.failStuckImports();
+if (stuckImports > 0) {
+  logger.warn({ stuckImports }, 'Failed the imports cut off by the last shutdown');
+}
+
 const app = createApp({
   config,
   logger,
   isDbUp: () => isDbUp(connection),
+  useCases,
   clientDist:
     config.nodeEnv === 'production' ? path.resolve(import.meta.dirname, '../../client/dist') : undefined,
 });
@@ -29,6 +37,8 @@ async function shutdown(signal) {
   await new Promise((resolve) => {
     server.close(resolve);
   });
+  // Uploads already accepted live only in memory: finish them before leaving.
+  await useCases.imports.waitForImports();
   await connection.close();
   process.exit(0);
 }
