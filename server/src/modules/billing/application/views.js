@@ -1,0 +1,125 @@
+/**
+ * What the billing API answers. The client is built against these shapes.
+ * Money is integer paise; dates are ISO days (YYYY-MM-DD). What Meridian pays
+ * suppliers (the PO unit cost) is never part of an answer.
+ */
+
+/**
+ * @typedef {import('../domain/types.js').HoldCode} HoldCode
+ * @typedef {import('../domain/types.js').LineResult} LineResult
+ * @typedef {import('../domain/types.js').OrderTotals} OrderTotals
+ * @typedef {import('../domain/types.js').RepStatus} RepStatus
+ * @typedef {import('../domain/types.js').Warning} Warning
+ */
+
+/** @typedef {{ code: string, name: string }} Party a customer or supplier */
+/** @typedef {{ id: string, name: string }} Rep */
+
+/**
+ * `GET /api/dashboard`
+ * @typedef {object} DashboardView
+ * @property {number} billablePaise
+ * @property {number} readyOrders orders with anything billable
+ * @property {number} heldPaise
+ * @property {number} unvaluedHolds holds whose value is unknown, left out of the amounts
+ * @property {HeldReason[]} heldByReason largest first
+ * @property {number} invoicedThisMonthPaise by invoice date, in the current month in India
+ */
+
+/**
+ * @typedef {object} HeldReason
+ * @property {HoldCode} code
+ * @property {number} amountPaise 0 when the value of every hold with this code is unknown
+ * @property {number} orders orders with a hold of this code
+ */
+
+/**
+ * `GET /api/orders`
+ * @typedef {object} OrderListView
+ * @property {OrderListItem[]} items
+ * @property {number} page
+ * @property {number} pageSize
+ * @property {number} total orders that match, on all pages
+ */
+
+/**
+ * @typedef {object} OrderListItem
+ * @property {string} soNumber
+ * @property {string} customerPo the customer's own reference
+ * @property {Party} customer
+ * @property {Rep} rep
+ * @property {Party[]} suppliers by code
+ * @property {RepStatus} status
+ * @property {HoldCode[]} holdCodes distinct codes on the order's lines
+ * @property {Warning[]} warnings
+ * @property {OrderTotals} totals
+ */
+
+/**
+ * `GET /api/orders/:so`
+ * @typedef {object} OrderView
+ * @property {string} soNumber
+ * @property {string} customerPo
+ * @property {Rep} rep
+ * @property {Party & {
+ *   billingContact: { name: string, email: string } | null,
+ *   policy: { allowPartialInvoices: boolean, paymentTermsDays: number }
+ * }} customer
+ * @property {RepStatus} status
+ * @property {boolean} complete every active line has shipped at least its ordered quantity
+ * @property {Warning[]} warnings
+ * @property {OrderTotals} totals
+ * @property {OrderLineView[]} lines in SO-line order
+ */
+
+/**
+ * The engine's figures for a line, what was ordered, and where the figures
+ * come from. `flags` also holds one `DUPLICATE_SHIPMENT_IGNORED` for each
+ * duplicate shipment line.
+ * @typedef {LineResult & {
+ *   part: string,
+ *   description: string,
+ *   unit: string,
+ *   unitPricePaise: number,
+ *   lineNote: string,
+ *   trace: { poLines: TracePoLine[], invoiceLines: TraceInvoiceLine[] }
+ * }} OrderLineView
+ */
+
+/**
+ * @typedef {object} TracePoLine
+ * @property {string} poNumber
+ * @property {number} poLine
+ * @property {Party} supplier
+ * @property {string} supplierPart
+ * @property {number} qty in `uom`
+ * @property {string} uom
+ * @property {TraceShipmentLine[]} shipmentLines by file date, then row
+ */
+
+/**
+ * @typedef {object} TraceShipmentLine
+ * @property {string} id
+ * @property {string} fileName
+ * @property {number} rowNumber
+ * @property {string} shipmentId
+ * @property {string} shipDate
+ * @property {string} carrier
+ * @property {string} tracking
+ * @property {string} partShipped as the supplier wrote it
+ * @property {number} qty in `uom`
+ * @property {string} uom
+ * @property {boolean} counted false when it must not be billed, e.g. a duplicate
+ * @property {{ fileName: string, rowNumber: number, shipmentId: string } | null} duplicateOf the line it repeats
+ */
+
+/**
+ * @typedef {object} TraceInvoiceLine
+ * @property {string} invoiceNumber
+ * @property {string} invoiceDate
+ * @property {number} qty in the SO unit
+ * @property {number} amountPaise
+ * @property {string} note
+ */
+
+export {};

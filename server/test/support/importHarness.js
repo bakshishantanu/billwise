@@ -1,6 +1,6 @@
 import path from 'node:path';
-import { parsePaise } from '../../src/modules/billing/domain/money.js';
-import { DATA_DIR, SEED_DIR, readCsv, readJson } from './seedScenario.js';
+import { loadSuppliersAndPurchaseOrders } from '../../seed/loadSeed.js';
+import { DATA_DIR } from '../../seed/seedFiles.js';
 import { startTestApp } from './testApp.js';
 
 export { NOW } from './testApp.js';
@@ -22,8 +22,7 @@ export async function startImportApp(dbName) {
     /** Empties the database, then loads the seed suppliers and purchase orders. */
     async reset() {
       await api.clearDatabase();
-      await api.connection.model('Supplier').insertMany(readJson('suppliers.json'));
-      await api.connection.model('PurchaseOrder').insertMany(seedPurchaseOrders());
+      await loadSuppliersAndPurchaseOrders(api.connection);
     },
 
     /**
@@ -46,22 +45,4 @@ export async function startImportApp(dbName) {
       return res.body;
     },
   };
-}
-
-function seedPurchaseOrders() {
-  const rows = readCsv(path.join(SEED_DIR, 'purchase-orders.csv'));
-  return [...Map.groupBy(rows, (row) => row.po_number)].map(([poNumber, lines]) => ({
-    poNumber,
-    supplier: lines[0]?.supplier,
-    lines: lines.map((line) => ({
-      poLine: Number(line.po_line),
-      soNumber: line.so_number,
-      soLine: Number(line.so_line),
-      supplierPart: line.supplier_part,
-      part: line.part,
-      qty: Number(line.qty),
-      uom: line.uom,
-      unitCostPaise: parsePaise(line.unit_cost),
-    })),
-  }));
 }

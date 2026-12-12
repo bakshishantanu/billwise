@@ -13,6 +13,7 @@
  * @property {(email: string) => Promise<{ user: User, passwordHash: string } | null>} findCredentials
  *   by lowercase email; only the login use case may ask for this
  * @property {(id: string) => Promise<User | null>} findById
+ * @property {(ids: string[]) => Promise<User[]>} findByIds
  */
 
 /**

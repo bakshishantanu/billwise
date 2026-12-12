@@ -3,50 +3,26 @@
  * disk and builds the rules engine's inputs, with no database. Shipment lines
  * go through the shipments domain's classifier, as the import pipeline's do.
  */
-import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { parse } from 'csv-parse/sync';
+import { readCsv, readSeedCsv, readSeedJson, seedShipmentFiles, shipmentFileDate } from '../../seed/seedFiles.js';
 import { parsePaise } from '../../src/modules/billing/domain/money.js';
 import { classifyShipmentLines } from '../../src/modules/shipments/domain/classifyShipmentLines.js';
 
-export const DATA_DIR = path.resolve(import.meta.dirname, '../../../data');
-export const SEED_DIR = path.join(DATA_DIR, 'seed');
-const SHIPMENT_FILE = /^[a-z]+_(\d{4}-\d{2}-\d{2})\.csv$/;
-
 /** @typedef {import('../../src/modules/billing/domain/index.js').BillabilityInput} BillabilityInput */
-
-/**
- * @param {string} file
- * @returns {Array<Record<string, string>>}
- */
-export function readCsv(file) {
-  return parse(readFileSync(file, 'utf8'), { columns: true, skip_empty_lines: true, trim: true });
-}
-
-/**
- * @param {string} name
- * @returns {any}
- */
-export function readJson(name) {
-  return JSON.parse(readFileSync(path.join(SEED_DIR, name), 'utf8'));
-}
-
-/** @param {string} file */
-const fileDate = (file) => SHIPMENT_FILE.exec(path.basename(file))?.[1] ?? '';
 
 /**
  * @param {string[]} [extraShipmentFiles] absolute paths imported after the seed files (e.g. demo uploads)
  */
 export function loadSeedScenario(extraShipmentFiles = []) {
   /** @type {Array<{ code: string, name: string, billingContact: { name: string, email: string } | null, policy: { allowPartialInvoices: boolean } }>} */
-  const customers = readJson('customers.json');
+  const customers = readSeedJson('customers.json');
   /** @type {Array<{ code: string, partPrefix: string }>} */
-  const suppliers = readJson('suppliers.json');
+  const suppliers = readSeedJson('suppliers.json');
   const prefixOf = new Map(suppliers.map((supplier) => [supplier.code, supplier.partPrefix]));
 
   /** @type {Map<string, BillabilityInput['order']>} */
   const orders = new Map();
-  for (const row of readCsv(path.join(SEED_DIR, 'sales-orders.csv'))) {
+  for (const row of readSeedCsv('sales-orders.csv')) {
     const order = orders.get(row.so_number) ?? { soNumber: row.so_number, customerCode: row.customer_code, lines: [] };
     order.lines.push({
       soLine: Number(row.so_line),
@@ -60,7 +36,7 @@ export function loadSeedScenario(extraShipmentFiles = []) {
     orders.set(row.so_number, order);
   }
 
-  const poLines = readCsv(path.join(SEED_DIR, 'purchase-orders.csv')).map((row) => ({
+  const poLines = readSeedCsv('purchase-orders.csv').map((row) => ({
     poNumber: row.po_number,
     poLine: Number(row.po_line),
     soNumber: row.so_number,
@@ -75,18 +51,13 @@ export function loadSeedScenario(extraShipmentFiles = []) {
    */
   const isKnownPoLine = (poNumber, poLine) => poLineKeys.has(`${poNumber}|${poLine}`);
 
-  const seedShipmentFiles = readdirSync(SEED_DIR)
-    .filter((name) => SHIPMENT_FILE.test(name))
-    .map((name) => path.join(SEED_DIR, name))
-    .toSorted((a, b) => fileDate(a).localeCompare(fileDate(b)) || a.localeCompare(b));
-
   /** @type {ReturnType<typeof classifyShipmentLines>} */
   const counted = [];
   /** @type {Array<{ id: string, shipmentId: string | undefined, duplicateOf: string | null }>} */
   const duplicates = [];
   /** @type {Array<{ id: string, poNumber: string, poLine: number }>} */
   const unmatched = [];
-  for (const file of [...seedShipmentFiles, ...extraShipmentFiles]) {
+  for (const file of [...seedShipmentFiles(), ...extraShipmentFiles]) {
     const name = path.basename(file);
     const fileLines = readCsv(file).map((row, index) => ({
       id: `${name}#${index + 2}`,
@@ -102,7 +73,7 @@ export function loadSeedScenario(extraShipmentFiles = []) {
       shipDate: row.ship_date,
     }));
     const lines = classifyShipmentLines({
-      fileDate: fileDate(file),
+      fileDate: shipmentFileDate(file),
       partPrefix: prefixOf.get(fileLines[0]?.supplier ?? '') ?? '',
       lines: fileLines,
       previous: counted,
@@ -119,16 +90,16 @@ export function loadSeedScenario(extraShipmentFiles = []) {
     }
   }
 
-  const invoiceLines = readCsv(path.join(SEED_DIR, 'invoices.csv')).map((row) => ({
+  const invoiceLines = readSeedCsv('invoices.csv').map((row) => ({
     soNumber: row.so_number,
     soLine: Number(row.so_line),
     qty: Number(row.qty),
   }));
   /** @type {BillabilityInput['approvals']} */
-  const approvals = readJson('substitution-approvals.json');
+  const approvals = readSeedJson('substitution-approvals.json');
   /** @type {BillabilityInput['conversions']} */
-  const conversions = readJson('unit-conversions.json');
-  const legacySheet = readCsv(path.join(SEED_DIR, 'legacy-sheet.csv')).map((row) => ({
+  const conversions = readSeedJson('unit-conversions.json');
+  const legacySheet = readSeedCsv('legacy-sheet.csv').map((row) => ({
     soNumber: row.so_number,
     billablePaise: parsePaise(row.billable_now),
   }));
