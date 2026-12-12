@@ -6,21 +6,34 @@ import { loginRoutes, meRoutes } from './modules/auth/adapters/authRoutes.js';
 import { passwordMatches } from './modules/auth/adapters/bcryptPasswords.js';
 import { createJwtTokens } from './modules/auth/adapters/jwtTokens.js';
 import { createMongoUsers } from './modules/auth/adapters/mongoUsers.js';
+import { createFindUserNames } from './modules/auth/application/findUserNames.js';
 import { createLogin } from './modules/auth/application/login.js';
 import { can } from './modules/auth/domain/permissions.js';
+import { createMongoInvoices } from './modules/billing/adapters/mongoInvoices.js';
+import { dashboardRoutes, orderRoutes } from './modules/billing/adapters/billingRoutes.js';
+import { createGetDashboard } from './modules/billing/application/dashboard.js';
+import { createLoadBillability } from './modules/billing/application/loadBillability.js';
+import { createReadOrders } from './modules/billing/application/readOrders.js';
+import { createMongoCustomers } from './modules/catalog/adapters/mongoCustomers.js';
 import { createMongoSuppliers } from './modules/catalog/adapters/mongoSuppliers.js';
-import { createFindSupplier } from './modules/catalog/application/findSupplier.js';
+import { createMongoUnitConversions } from './modules/catalog/adapters/mongoUnitConversions.js';
+import { createFindCustomers } from './modules/catalog/application/findCustomers.js';
+import { createFindSupplier, createFindSupplierNames } from './modules/catalog/application/findSupplier.js';
+import { createListUnitConversions } from './modules/catalog/application/listUnitConversions.js';
 import { createMongoPurchaseOrders } from './modules/orders/adapters/mongoPurchaseOrders.js';
 import { createMongoSalesOrders } from './modules/orders/adapters/mongoSalesOrders.js';
-import { createFindPoLines } from './modules/orders/application/findPoLines.js';
+import { createFindPoLines, createFindPoLinesOfSalesOrders } from './modules/orders/application/findPoLines.js';
 import { createReadSalesOrders } from './modules/orders/application/readSalesOrders.js';
 import { parseShipmentCsv } from './modules/shipments/adapters/csvShipmentFile.js';
 import { importRoutes } from './modules/shipments/adapters/importRoutes.js';
 import { createMongoShipmentFiles } from './modules/shipments/adapters/mongoShipmentFiles.js';
 import { createMongoShipmentLines } from './modules/shipments/adapters/mongoShipmentLines.js';
+import { createFindShipmentLines } from './modules/shipments/application/findShipmentLines.js';
 import { createImportJobs } from './modules/shipments/application/importJobs.js';
 import { createImportShipmentFile } from './modules/shipments/application/importShipmentFile.js';
 import { createSerialQueue } from './modules/shipments/application/serialQueue.js';
+import { createMongoApprovals } from './modules/substitutions/adapters/mongoApprovals.js';
+import { createFindApprovals } from './modules/substitutions/application/findApprovals.js';
 import { systemClock } from './shared/clock.js';
 import { withTransaction } from './shared/db/withTransaction.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/errorHandler.js';
@@ -44,18 +57,37 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
   const tokens = createJwtTokens({ secret: jwtSecret, clock });
   const users = createMongoUsers(connection);
 
-  const findSupplier = createFindSupplier({ suppliers: createMongoSuppliers(connection) });
-  const findPoLines = createFindPoLines({ purchaseOrders: createMongoPurchaseOrders(connection) });
+  const suppliers = createMongoSuppliers(connection);
+  const purchaseOrders = createMongoPurchaseOrders(connection);
 
   const shipmentFiles = createMongoShipmentFiles(connection);
+  const shipmentLines = createMongoShipmentLines(connection);
   const importQueue = createSerialQueue({
     onError: (error) => logger.error({ err: error }, 'An import job could not record its result'),
   });
 
   const { listSalesOrders, getSalesOrder } = createReadSalesOrders({ salesOrders: createMongoSalesOrders(connection) });
+  const loadBillability = createLoadBillability({
+    findCustomers: createFindCustomers({ customers: createMongoCustomers(connection) }),
+    findPoLines: createFindPoLinesOfSalesOrders({ purchaseOrders }),
+    findShipmentLines: createFindShipmentLines({ lines: shipmentLines }),
+    findApprovals: createFindApprovals({ approvals: createMongoApprovals(connection) }),
+    listUnitConversions: createListUnitConversions({ unitConversions: createMongoUnitConversions(connection) }),
+    invoices: createMongoInvoices(connection),
+  });
 
   return {
     orders: { listSalesOrders, getSalesOrder },
+    billing: {
+      getDashboard: createGetDashboard({ listSalesOrders, loadBillability, clock }),
+      ...createReadOrders({
+        listSalesOrders,
+        getSalesOrder,
+        loadBillability,
+        findSupplierNames: createFindSupplierNames({ suppliers }),
+        findUserNames: createFindUserNames({ users }),
+      }),
+    },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
       getUser: users.findById,
@@ -64,10 +96,10 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     imports: {
       importShipmentFile: createImportShipmentFile({
         files: shipmentFiles,
-        lines: createMongoShipmentLines(connection),
+        lines: shipmentLines,
         parseFile: parseShipmentCsv,
-        findSupplier,
-        findPoLines,
+        findSupplier: createFindSupplier({ suppliers }),
+        findPoLines: createFindPoLines({ purchaseOrders }),
         inTransaction: (work) => withTransaction(connection, work),
         queue: importQueue,
         clock,
@@ -107,6 +139,8 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.use('/api/auth/me', requireSignIn, meRoutes(useCases.auth));
   app.post('/api/imports', limitPerMinute(30));
   app.use('/api/imports', requirePermission('shipments:import'), importRoutes(useCases.imports));
+  app.use('/api/dashboard', requirePermission('dashboard:read'), dashboardRoutes(useCases.billing));
+  app.use('/api/orders', requirePermission('orders:read'), orderRoutes(useCases.billing));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 

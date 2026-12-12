@@ -2,6 +2,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { computeOrderBillability, formatInr } from '../../../src/modules/billing/domain/index.js';
 import { DATA_DIR } from '../../../seed/seedFiles.js';
+import { GOLDEN_FIGURES } from '../../support/goldenFigures.js';
 import { loadSeedScenario } from '../../support/seedScenario.js';
 
 /**
@@ -9,21 +10,6 @@ import { loadSeedScenario } from '../../support/seedScenario.js';
  * database is involved. (The golden test later repeats this through the real
  * import pipeline and a memory replica set.)
  */
-
-/** Design §9, "Billwise billable" and the held amounts, in paise. */
-const EXPECTED = {
-  'SO-5001': { billable: 0, held: { HELD_CUSTOMER_POLICY: 114_000_000 } },
-  'SO-5002': { billable: 24_300_000, held: {} },
-  'SO-5003': { billable: 16_660_400, held: {} },
-  'SO-5004': { billable: 9_960_000, held: { CANCELLED_BUT_SHIPPED: 2_260_000 } },
-  'SO-5005': { billable: 27_000_000, held: {} },
-  'SO-5006': { billable: 54_090_000, held: {} },
-  'SO-5007': { billable: 27_780_200, held: {} },
-  'SO-5008': { billable: 14_390_000, held: {} },
-  'SO-5009': { billable: 0, held: {} },
-  'SO-5010': { billable: 0, held: {} },
-  'SO-5011': { billable: 0, held: { SUBSTITUTION_UNAPPROVED: 3_120_000 } },
-};
 
 /** @param {ReturnType<typeof loadSeedScenario>} scenario */
 const computeAll = (scenario) =>
@@ -34,7 +20,7 @@ describe('seed scenarios (design §9)', () => {
   const results = computeAll(scenario);
 
   it('loads the 11 sales orders', () => {
-    expect(scenario.soNumbers).toEqual(Object.keys(EXPECTED));
+    expect(scenario.soNumbers).toEqual(Object.keys(GOLDEN_FIGURES));
   });
 
   it('finds exactly one duplicate: the outage resend of tracking AD4410287', () => {
@@ -44,7 +30,7 @@ describe('seed scenarios (design §9)', () => {
     expect(scenario.unmatched).toEqual([]);
   });
 
-  it.each(Object.entries(EXPECTED))('%s: billable and held amounts match', (so, expected) => {
+  it.each(Object.entries(GOLDEN_FIGURES))('%s: billable and held amounts match', (so, expected) => {
     const totals = results.get(so)?.totals;
     expect({ billable: totals?.billablePaise, held: totals?.heldByReason }).toEqual(expected);
   });

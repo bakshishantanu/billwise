@@ -8,6 +8,9 @@ const PROTECTED = [
   ['POST', '/api/imports'],
   ['GET', '/api/imports'],
   ['GET', '/api/imports/507f1f77bcf86cd799439011'],
+  ['GET', '/api/dashboard'],
+  ['GET', '/api/orders'],
+  ['GET', '/api/orders/SO-5001'],
 ];
 
 describe('who can reach what', () => {

@@ -17,3 +17,17 @@ export function fixedClock(instant) {
   const time = new Date(instant).getTime();
   return { now: () => new Date(time) };
 }
+
+const INDIA_DAY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+/**
+ * The calendar day in India at an instant, as an ISO day (YYYY-MM-DD).
+ * Invoices are dated in India time, wherever the server runs.
+ * @param {Date} instant
+ */
+export const isoDayInIndia = (instant) => INDIA_DAY.format(instant);

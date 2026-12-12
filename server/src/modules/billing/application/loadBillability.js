@@ -26,6 +26,8 @@ import { computeOrderBillability, explain } from '../domain/index.js';
  * @property {OrderBillability} result
  */
 
+/** @typedef {ReturnType<typeof createLoadBillability>} LoadBillability */
+
 /**
  * The only path from the database to billable figures. Reads everything the
  * rules engine needs for a set of sales orders in a fixed number of queries,

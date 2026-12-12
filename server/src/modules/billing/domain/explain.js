@@ -125,6 +125,9 @@ const REP_LABELS = {
   CANCELLED: 'Cancelled',
 };
 
+/** Every rep status code there is. */
+export const REP_STATUS_CODES = Object.keys(REP_LABELS);
+
 /** @type {Partial<Record<LineStatus, string>>} */
 const HOLD_REASONS = {
   HELD_CUSTOMER_POLICY: 'waiting for the whole order',

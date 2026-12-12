@@ -26,4 +26,13 @@
  * @property {(soNumbers: string[]) => Promise<Invoice[]>} findBySalesOrders by invoice number
  */
 
+/**
+ * @typedef {import('../../orders/application/readSalesOrders.js').Viewer} Viewer
+ * @typedef {import('../../orders/application/readSalesOrders.js').SalesOrder} SalesOrder
+ */
+
+/** @typedef {(viewer: Viewer) => Promise<SalesOrder[]>} ListSalesOrders only the orders the viewer may see */
+/** @typedef {(viewer: Viewer, soNumber: string) => Promise<SalesOrder | null>} GetSalesOrder null when the viewer may not see it */
+/** @typedef {(ids: string[]) => Promise<Map<string, string>>} FindNames names by id or code */
+
 export {};
