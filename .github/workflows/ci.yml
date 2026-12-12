@@ -56,3 +56,26 @@ jobs:
             e2e/screenshots/
             e2e/playwright-report/
           retention-days: 7
+
+  docker:
+    name: Docker start with demo data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start from nothing
+        run: docker compose up --build --wait
+      - name: The demo data is loaded
+        run: &check-dashboard |
+          token=$(curl -sSf http://localhost:4000/api/auth/login -H 'Content-Type: application/json' \
+            -d '{"email":"neha@meridianlab.example","password":"Billwise@2026"}' | jq -er .token)
+          billable=$(curl -sSf http://localhost:4000/api/dashboard -H "Authorization: Bearer $token" | jq .billablePaise)
+          echo "Billable: $billable paise"
+          test "$billable" = 174180600
+      - name: Restart
+        run: docker compose restart app && docker compose up --wait
+      - name: The demo data is not loaded twice
+        run: *check-dashboard
+      - name: Show logs
+        if: failure()
+        run: docker compose logs

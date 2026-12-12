@@ -7,6 +7,8 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=../.env src/server.js | pino-pretty",
     "start": "node src/server.js",
+    "seed": "node --env-file-if-exists=../.env seed/seed.js --if-empty",
+    "seed:reset": "node --env-file-if-exists=../.env seed/seed.js --reset",
     "test": "vitest run",
     "e2e-server": "node scripts/e2e-server.js"
   },
