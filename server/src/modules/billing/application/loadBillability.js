@@ -44,9 +44,13 @@ import { computeOrderBillability, explain } from '../domain/index.js';
 export function createLoadBillability(ports) {
   /**
    * @param {SalesOrder[]} orders
+   * @param {{ asOf?: string }} [options] with `asOf` (ISO day), leaves out shipment files
+   *   and invoices dated after it; customer policy and approvals are always today's (ADR-0007)
    * @returns {Promise<OrderWithBillability[]>} in the order given
    */
-  return async (orders) => {
+  return async (orders, { asOf } = {}) => {
+    /** @param {string} day */
+    const isInPeriod = (day) => asOf === undefined || day <= asOf;
     const soNumbers = orders.map((order) => order.soNumber);
     const [customers, poLines, approvals, conversions, invoices] = await Promise.all([
       ports.findCustomers([...new Set(orders.map((order) => order.customerCode))]),
@@ -55,13 +59,20 @@ export function createLoadBillability(ports) {
       ports.listUnitConversions(),
       ports.invoices.findBySalesOrders(soNumbers),
     ]);
-    const shipmentLinesByPoLine = Map.groupBy(await ports.findShipmentLines(poLines), poLineKey);
+    const shipmentLines = await ports.findShipmentLines(poLines);
+    const shipmentLinesByPoLine = Map.groupBy(
+      shipmentLines.filter((line) => isInPeriod(line.fileDate)),
+      poLineKey,
+    );
     const poLinesByOrder = Map.groupBy(
       poLines.map((line) => ({ ...line, shipmentLines: shipmentLinesByPoLine.get(poLineKey(line)) ?? [] })),
       bySoNumber,
     );
     const approvalsByOrder = Map.groupBy(approvals, bySoNumber);
-    const invoicesByOrder = Map.groupBy(invoices, bySoNumber);
+    const invoicesByOrder = Map.groupBy(
+      invoices.filter((invoice) => isInPeriod(invoice.invoiceDate)),
+      bySoNumber,
+    );
 
     return orders.map((order) => {
       const { soNumber } = order;

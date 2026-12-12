@@ -40,6 +40,7 @@ export function createMongoShipmentLines(connection) {
       return lines.map((line) => ({
         id: line._id.toString(),
         fileName: fileNames.get(line.fileId.toString()) ?? '',
+        fileDate: line.fileDate,
         rowNumber: line.rowNumber,
         shipmentId: line.shipmentId,
         poNumber: line.poNumber,

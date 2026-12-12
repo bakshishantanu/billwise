@@ -6,11 +6,13 @@
  * @typedef {import('./types.js').SoLine} SoLine
  * @typedef {import('./types.js').Hold} Hold
  * @typedef {import('./types.js').Flag} Flag
+ * @typedef {import('./types.js').Cause} Cause
  * @typedef {import('./unitConversion.js').UnitConversion} UnitConversion
  */
 
 export { checkInvoiceRequest } from './checkInvoiceRequest.js';
 export { computeOrderBillability } from './computeOrderBillability.js';
+export { findCauses } from './findCauses.js';
 export { REP_STATUS_CODES, explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 export { convertQuantity } from './unitConversion.js';
 export { addPaise, formatInr, multiplyPaise, parsePaise, sumPaise } from './money.js';

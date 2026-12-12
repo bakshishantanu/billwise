@@ -4,6 +4,7 @@ import { hashPassword } from '../src/modules/auth/adapters/bcryptPasswords.js';
 import { userModel } from '../src/modules/auth/adapters/userModel.js';
 import { counterModel } from '../src/modules/billing/adapters/counterModel.js';
 import { invoiceModel } from '../src/modules/billing/adapters/invoiceModel.js';
+import { legacySheetModel, legacySheetRowModel } from '../src/modules/billing/adapters/legacySheetModel.js';
 import { parsePaise, sumPaise } from '../src/modules/billing/domain/index.js';
 import { customerModel } from '../src/modules/catalog/adapters/customerModel.js';
 import { supplierModel } from '../src/modules/catalog/adapters/supplierModel.js';
@@ -32,6 +33,7 @@ export async function loadSeed({ connection, useCases }) {
   await loadInvoices(connection);
   await loadApprovals(connection, userIds);
   await importShipmentFiles(useCases.imports);
+  await loadLegacySheet(connection);
   // Keep this last: the counter is the sign that everything before it was loaded.
   await counterModel(connection).create({ _id: 'invoice', seq: readSeedJson('counters.json').invoice });
 }
@@ -126,6 +128,18 @@ async function loadInvoices(connection) {
         amountPaise: parsePaise(row.amount),
       })),
       totalPaise: sumPaise(rows.map((row) => parsePaise(row.amount))),
+    })),
+  );
+}
+
+/** @param {Connection} connection */
+async function loadLegacySheet(connection) {
+  await legacySheetModel(connection).create({ _id: 'sheet', asOf: readSeedJson('legacy-sheet-meta.json').asOf });
+  await legacySheetRowModel(connection).insertMany(
+    readSeedCsv('legacy-sheet.csv').map((row) => ({
+      soNumber: row.so_number,
+      billablePaise: parsePaise(row.billable_now),
+      note: row.note,
     })),
   );
 }

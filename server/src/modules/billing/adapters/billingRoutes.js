@@ -29,6 +29,18 @@ export function dashboardRoutes({ getDashboard }) {
 }
 
 /**
+ * Routes under /api/spreadsheet-check.
+ * @param {{ checkSpreadsheet: ReturnType<typeof import('../application/checkSpreadsheet.js').createCheckSpreadsheet> }} billing
+ */
+export function spreadsheetCheckRoutes({ checkSpreadsheet }) {
+  const router = Router();
+  router.get('/', async (req, res) => {
+    res.json(await checkSpreadsheet(req.user));
+  });
+  return router;
+}
+
+/**
  * Routes under /api/orders.
  * @param {ReturnType<typeof import('../application/readOrders.js').createReadOrders>} billing
  */

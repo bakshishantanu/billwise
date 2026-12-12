@@ -26,6 +26,12 @@ import { formatInr } from './money.js';
  * @property {{ shipped: number, ordered: number }} OVER_SHIPPED
  * @property {{ qty: number, tracking: string }} DUPLICATE_SHIPMENT_IGNORED
  * @property {{ customerName: string }} MISSING_BILLING_CONTACT
+ * @property {{ qty: number }} DUPLICATE_COUNTED
+ * @property {{ qty: number, soLine: number }} CANCELLED_BILLED
+ * @property {{ qty: number, orderedPart: string }} UNAPPROVED_SUBSTITUTE_BILLED
+ * @property {{ qty: number }} POLICY_HOLD_BILLED
+ * @property {{ qty: number, orderedPart: string }} SUBSTITUTE_MISSED
+ * @property {{ shippedQty: number, convertedQty: number, unit: string }} UNIT_NOT_CONVERTED
  */
 
 /**
@@ -63,6 +69,9 @@ function listOf(parts) {
  * @param {string | null} unit null for the SO unit
  */
 const quantityOf = (qty, unit) => (unit ? `${qty} ${unit} of` : `${qty} ×`);
+
+/** @param {number} qty */
+const unitsWord = (qty) => (qty === 1 ? 'unit' : 'units');
 
 /** @type {{ [K in keyof ExplainFacts]: (facts: ExplainFacts[K]) => string }} */
 const TEMPLATES = {
@@ -103,6 +112,19 @@ const TEMPLATES = {
     `A resent row for ${qty} units with tracking ${tracking} repeats a shipment already counted, so it was ignored.`,
   MISSING_BILLING_CONTACT: ({ customerName }) =>
     `${customerName} has no billing contact on file. Invoicing is allowed, but find out who should receive the invoice.`,
+  // Why the legacy sheet differs, in the sheet's terms.
+  DUPLICATE_COUNTED: ({ qty }) => `The sheet counted ${qty} resent ${unitsWord(qty)} again.`,
+  CANCELLED_BILLED: ({ qty, soLine }) =>
+    `The sheet bills ${qty} ${unitsWord(qty)} on line ${soLine}, which was cancelled.`,
+  UNAPPROVED_SUBSTITUTE_BILLED: ({ qty, orderedPart }) =>
+    `The sheet bills ${qty} ${unitsWord(qty)} of a part shipped instead of ${orderedPart} without an approval.`,
+  POLICY_HOLD_BILLED: ({ qty }) =>
+    `The sheet bills ${qty} ${unitsWord(qty)} that ${qty === 1 ? 'is' : 'are'} held until the whole order ships.`,
+  SUBSTITUTE_MISSED: ({ qty, orderedPart }) =>
+    `The sheet left out ${qty} ${unitsWord(qty)} of an approved substitute for ${orderedPart}.`,
+  UNIT_NOT_CONVERTED: ({ shippedQty, convertedQty, unit }) =>
+    `The sheet counted ${shippedQty} ${unit}, but the ${shippedQty} ${shippedQty === 1 ? 'pack' : 'packs'} shipped ` +
+    `${shippedQty === 1 ? 'holds' : 'hold'} ${convertedQty} ${unit}.`,
 };
 
 /**

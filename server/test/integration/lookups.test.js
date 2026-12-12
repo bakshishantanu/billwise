@@ -210,6 +210,7 @@ describe('lookups', () => {
       expect(lines[0]).toEqual({
         id: ORIGINAL,
         fileName: 'vega_2026-12-01.csv',
+        fileDate: '2026-12-01',
         rowNumber: 4,
         shipmentId: 'S-1',
         poNumber: 'PO-1',
