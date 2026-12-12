@@ -6,6 +6,7 @@ import { Money } from '../../shared/components/Money.jsx';
 import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { StaysInView } from '../../shared/components/WideTable.jsx';
+import { formatCount } from '../../shared/format.js';
 import { Hold } from './Hold.jsx';
 import { LineTrace } from './LineTrace.jsx';
 import classes from './OrderLine.module.css';
@@ -30,11 +31,11 @@ export function OrderLine({ line, columns }) {
         </Table.Td>
         <Table.Td>{line.description}</Table.Td>
         <Table.Td ta="right" className={classes.quantity}>
-          {line.ordered} {line.unit}
+          {formatCount(line.ordered)} {line.unit}
         </Table.Td>
-        <Table.Td ta="right">{line.shipped}</Table.Td>
-        <Table.Td ta="right">{line.invoiced}</Table.Td>
-        <Table.Td ta="right">{line.billable}</Table.Td>
+        <Table.Td ta="right">{formatCount(line.shipped)}</Table.Td>
+        <Table.Td ta="right">{formatCount(line.invoiced)}</Table.Td>
+        <Table.Td ta="right">{formatCount(line.billable)}</Table.Td>
         <Table.Td ta="right">
           <Money paise={line.unitPricePaise} />
         </Table.Td>

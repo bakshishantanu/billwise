@@ -13,6 +13,9 @@ body {
   font-variant-numeric: tabular-nums lining-nums;
   accent-color: var(--mantine-color-ink-8);
   caret-color: var(--mantine-color-ink-8);
+
+  /* A long order number or address breaks before it leaves its box. */
+  overflow-wrap: break-word;
 }
 
 p {

@@ -4,7 +4,7 @@ import { Fact, Facts } from '../../shared/components/Facts.jsx';
 import { Money } from '../../shared/components/Money.jsx';
 import { OrderNumber } from '../../shared/components/OrderNumber.jsx';
 import { WideTable } from '../../shared/components/WideTable.jsx';
-import { formatDate, formatMoney } from '../../shared/format.js';
+import { formatCount, formatDate, formatMoney } from '../../shared/format.js';
 import classes from './Invoice.module.css';
 
 /** Laid out like the invoice a customer gets. @param {{ invoice: import('../../shared/queries.js').InvoiceView }} props */
@@ -55,7 +55,7 @@ const InvoiceLine = ({ line }) => (
       {line.note && <div className={classes.note}>{line.note}</div>}
     </Table.Td>
     <Table.Td ta="right">
-      {line.qty} {line.unit}
+      {formatCount(line.qty)} {line.unit}
     </Table.Td>
     <Table.Td ta="right">
       <Money paise={line.unitPricePaise} />

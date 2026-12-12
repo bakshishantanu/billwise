@@ -7,8 +7,21 @@
   }
 }
 
+/* Enough for most names; a longer one wraps before it pushes the amounts out. */
+.customer {
+  min-width: 12.5rem;
+}
+
 .rep {
-  white-space: nowrap;
+  min-width: 6.25rem;
+}
+
+.suppliers {
+  min-width: 7.5rem;
+
+  & div + div {
+    margin-top: 0.25rem;
+  }
 }
 
 .second {

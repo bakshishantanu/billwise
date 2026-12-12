@@ -2,7 +2,7 @@ import { Table } from '@mantine/core';
 import { Chip } from '../../shared/components/Chip.jsx';
 import { InvoiceNumber } from '../../shared/components/InvoiceNumber.jsx';
 import { Money } from '../../shared/components/Money.jsx';
-import { formatDate } from '../../shared/format.js';
+import { formatCount, formatDate } from '../../shared/format.js';
 import classes from './LineTrace.module.css';
 
 /** @typedef {import('../../shared/queries.js').OrderView['lines'][number]} OrderLine */
@@ -50,7 +50,7 @@ const PurchaseOrderSteps = ({ poLine }) => (
         <strong>
           {poLine.poNumber}, line {poLine.poLine}
         </strong>{' '}
-        to {poLine.supplier.name}: {poLine.qty} {poLine.uom} of their part {poLine.supplierPart}
+        to {poLine.supplier.name}: {formatCount(poLine.qty)} {poLine.uom} of their part {poLine.supplierPart}
       </p>
     </Step>
     <Step title="Shipments">
@@ -87,7 +87,7 @@ const ShipmentRows = ({ shipmentLines }) => (
           </Table.Td>
           <Table.Td>{shipment.partShipped}</Table.Td>
           <Table.Td ta="right" className={classes.quantity}>
-            {shipment.qty} {shipment.uom}
+            {formatCount(shipment.qty)} {shipment.uom}
           </Table.Td>
           <Table.Td>
             {shipment.fileName}, row {shipment.rowNumber}
@@ -132,7 +132,7 @@ const InvoiceRows = ({ invoiceLines, unit }) => (
             <InvoiceNumber invoiceNumber={invoiceNumber} />
           </Table.Td>
           <Table.Td ta="right">
-            {qty} {unit}
+            {formatCount(qty)} {unit}
           </Table.Td>
           <Table.Td ta="right">
             <Money paise={amountPaise} />

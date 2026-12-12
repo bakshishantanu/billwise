@@ -4,13 +4,13 @@
   align-items: center;
   gap: 1rem;
   padding: 1.5rem 1.75rem;
-  border: 1px dashed var(--mantine-color-gray-5);
+  border: 1px dashed var(--bw-control);
   border-radius: var(--mantine-radius-md);
   background: var(--mantine-color-gray-0);
   cursor: pointer;
 
   &[data-over] {
-    border-color: var(--mantine-color-ink-6);
+    border: 1px solid var(--mantine-color-ink-6);
     background: var(--mantine-color-ink-0);
   }
 
@@ -19,10 +19,6 @@
       border-color: var(--mantine-color-ink-6);
       background: var(--mantine-color-ink-0);
     }
-  }
-
-  &[data-over] {
-    border-style: solid;
   }
 
   &:has(:focus-visible) {

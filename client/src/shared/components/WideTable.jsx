@@ -1,18 +1,32 @@
 import { Table } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
+import { useEffect, useRef, useState } from 'react';
 import classes from './WideTable.module.css';
 
+/** Whether a box holds more than it can show at once, sideways. */
+function useScrollsSideways() {
+  const box = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const { current } = box;
+    const observer = new ResizeObserver(() => setScrolls(current.scrollWidth > current.clientWidth));
+    observer.observe(current);
+    observer.observe(current.querySelector('table'));
+    return () => observer.disconnect();
+  }, []);
+  return { box, scrolls };
+}
+
 /**
- * A table that scrolls inside its own box when the screen is too narrow for
- * it. The box then takes focus, so that the arrow keys scroll it too.
- * @param {{ label: string, minWidth: number, children: import('react').ReactNode }} props `label` says what is listed
+ * A table that scrolls inside its own box when there is no room for all of it.
+ * The box then takes focus, so that the arrow keys scroll it too.
+ * @param {{ label: string, minWidth: number, children: import('react').ReactNode }} props
+ *   `label` says what is listed; `children` is the `Table`
  */
 export function WideTable({ label, minWidth, children }) {
-  const { ref, width } = useElementSize();
-  const scrolls = width > 0 && width < minWidth;
+  const { box, scrolls } = useScrollsSideways();
   return (
     <Table.ScrollContainer
-      ref={ref}
+      ref={box}
       minWidth={minWidth}
       type="native"
       className={classes.box}

@@ -75,12 +75,12 @@ const OrderRow = ({ order }) => (
     <Table.Td>
       <OrderNumber soNumber={order.soNumber} />
     </Table.Td>
-    <Table.Td>
+    <Table.Td className={classes.customer}>
       {order.customer.name}
       <div className={classes.second}>{order.customerPo}</div>
     </Table.Td>
     <Table.Td className={classes.rep}>{order.rep.name}</Table.Td>
-    <Table.Td>
+    <Table.Td className={classes.suppliers}>
       {order.suppliers.map(({ code, name }) => (
         <div key={code}>{name}</div>
       ))}

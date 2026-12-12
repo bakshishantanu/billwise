@@ -1,4 +1,5 @@
 import { Group, Pagination, Text } from '@mantine/core';
+import { formatCount } from '../format.js';
 
 /**
  * Pages of a long list; nothing when everything fits on one.
@@ -12,7 +13,7 @@ export function TablePager({ page, pageSize, total, onChange }) {
   return (
     <Group justify="space-between" mt="md">
       <Text size="sm" c="dimmed">
-        {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} of {total}
+        {formatCount((page - 1) * pageSize + 1)}–{formatCount(Math.min(page * pageSize, total))} of {formatCount(total)}
       </Text>
       <Pagination
         value={page}
