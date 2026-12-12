@@ -1,6 +1,7 @@
 import { Button, Code, Text, UnstyledButton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ChevronDown } from 'lucide-react';
+import { useRef } from 'react';
 import { ROLE_LABELS } from '../../shared/labels.js';
 import motion from '../../shared/motion.module.css';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from './demoAccounts.js';
@@ -11,10 +12,20 @@ import classes from './LoginPage.module.css';
  * @param {{ onChoose: (email: string, password: string) => void }} props
  */
 export function DemoAccounts({ onChoose }) {
-  const [open, { toggle }] = useDisclosure(false);
+  const [open, { toggle, close }] = useDisclosure(false);
+  const button = useRef(/** @type {HTMLButtonElement | null} */ (null));
+
+  /** @param {string} email */
+  function choose(email) {
+    onChoose(email, DEMO_PASSWORD);
+    close();
+    button.current?.focus();
+  }
+
   return (
     <div className={classes.demo}>
       <Button
+        ref={button}
         variant="subtle"
         fullWidth
         justify="space-between"
@@ -32,7 +43,7 @@ export function DemoAccounts({ onChoose }) {
             <ul className={classes.accounts}>
               {DEMO_ACCOUNTS.map(({ name, email, role }) => (
                 <li key={email}>
-                  <UnstyledButton className={classes.account} onClick={() => onChoose(email, DEMO_PASSWORD)}>
+                  <UnstyledButton className={classes.account} onClick={() => choose(email)}>
                     <span>{name}</span> <span>{ROLE_LABELS[role]}</span>
                   </UnstyledButton>
                 </li>

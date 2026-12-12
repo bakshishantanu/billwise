@@ -23,3 +23,11 @@ export const SkeletonRows = ({ rows, columns, height = '1.3125rem' }) =>
       ))}
     </Table.Tr>
   ));
+
+/**
+ * How much of a table a column takes. Said outright, so that the columns stay
+ * where they are when the rows become others.
+ * @param {number} width
+ * @param {TableColumn[]} columns
+ */
+export const shareOf = (width, columns) => `${(100 * width) / columns.reduce((sum, column) => sum + column.width, 0)}%`;

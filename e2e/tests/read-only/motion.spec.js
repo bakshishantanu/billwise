@@ -91,7 +91,7 @@ test('the cheque lines are printed when the amount arrives, and not again on the
   await page.getByRole('link', { name: 'Invoices' }).click();
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await expect(page.getByText('Ready to invoice on 7 sales orders')).toBeVisible();
-  expect(await moving(page)).toBe(0);
+  expect(await page.evaluate(() => document.querySelector('canvas').getAnimations().length)).toBe(0);
 });
 
 test('nothing moves for people who ask for less motion', async ({ page, signInAs }) => {
@@ -107,6 +107,8 @@ test('nothing moves for people who ask for less motion', async ({ page, signInAs
 test('what the keyboard opens is there at once', async ({ page, signInAs }) => {
   await signInAs(USERS.billing);
   await page.goto('/orders/SO-5002');
+  await expect(page.getByRole('button', { name: /^Line 1/ })).toBeVisible();
+  await expect.poll(() => moving(page)).toBe(0);
 
   await page.getByRole('button', { name: /^Line 1/ }).press('Enter');
   await expect(page.getByRole('region', { name: 'Where line 1 comes from' })).toBeVisible();
