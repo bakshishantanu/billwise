@@ -10,10 +10,11 @@ const ImportId = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/i, 'must be an 
 /**
  * Routes under /api/imports.
  * @param {{
- *   importShipmentFile: ReturnType<typeof import('../application/importShipmentFile.js').createImportShipmentFile>
- * } & Pick<ReturnType<typeof import('../application/importJobs.js').createImportJobs>, 'getImportJob' | 'listImportJobs'>} imports
+ *   importShipmentFile: ReturnType<typeof import('../application/importShipmentFile.js').createImportShipmentFile>,
+ *   readImport: ReturnType<typeof import('../application/readImport.js').createReadImport>
+ * } & Pick<ReturnType<typeof import('../application/importJobs.js').createImportJobs>, 'listImportJobs'>} imports
  */
-export function importRoutes({ importShipmentFile, getImportJob, listImportJobs }) {
+export function importRoutes({ importShipmentFile, readImport, listImportJobs }) {
   const router = Router();
 
   router.post('/', receiveCsvFiles, async (req, res) => {
@@ -32,7 +33,7 @@ export function importRoutes({ importShipmentFile, getImportJob, listImportJobs 
   });
 
   router.get('/:id', validate({ params: ImportId }), async (req, res) => {
-    const job = await getImportJob(req.valid.params.id);
+    const job = await readImport(req.user, req.valid.params.id);
     if (!job) {
       throw new AppError('NOT_FOUND', 'No import with this id.', { status: 404 });
     }

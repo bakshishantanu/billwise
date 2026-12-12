@@ -209,6 +209,7 @@ describe('lookups', () => {
       ]);
       expect(lines[0]).toEqual({
         id: ORIGINAL,
+        fileId: FILE_IDS[0].toString(),
         fileName: 'vega_2026-12-01.csv',
         fileDate: '2026-12-01',
         rowNumber: 4,

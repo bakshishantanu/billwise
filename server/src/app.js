@@ -18,6 +18,7 @@ import { createReadLegacySheet } from './modules/billing/adapters/mongoLegacyShe
 import { createCheckSpreadsheet } from './modules/billing/application/checkSpreadsheet.js';
 import { createCreateInvoice } from './modules/billing/application/createInvoice.js';
 import { createGetDashboard } from './modules/billing/application/dashboard.js';
+import { createFindLineWarnings } from './modules/billing/application/findLineWarnings.js';
 import { createLoadBillability } from './modules/billing/application/loadBillability.js';
 import { createLoadOrder } from './modules/billing/application/loadOrder.js';
 import { createReadInvoices } from './modules/billing/application/readInvoices.js';
@@ -39,6 +40,7 @@ import { createMongoShipmentLines } from './modules/shipments/adapters/mongoShip
 import { createFindShipmentLines } from './modules/shipments/application/findShipmentLines.js';
 import { createImportJobs } from './modules/shipments/application/importJobs.js';
 import { createImportShipmentFile } from './modules/shipments/application/importShipmentFile.js';
+import { createReadImport } from './modules/shipments/application/readImport.js';
 import { createSerialQueue } from './modules/shipments/application/serialQueue.js';
 import { createMongoApprovals } from './modules/substitutions/adapters/mongoApprovals.js';
 import { createFindApprovals } from './modules/substitutions/application/findApprovals.js';
@@ -128,6 +130,10 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         logger,
       }),
       waitForImports: importQueue.idle,
+      readImport: createReadImport({
+        files: shipmentFiles,
+        findLineWarnings: createFindLineWarnings({ listSalesOrders, loadBillability }),
+      }),
       ...createImportJobs({ files: shipmentFiles }),
     },
   };

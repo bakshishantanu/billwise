@@ -5,6 +5,7 @@
 /**
  * @typedef {'queued' | 'processing' | 'completed' | 'failed'} ImportStatus
  * @typedef {import('../domain/importReport.js').ImportReport} ImportReport
+ * @typedef {import('../domain/importReport.js').LineWarning} LineWarning
  */
 
 /**
@@ -19,6 +20,14 @@
  * @property {ImportStatus} status
  * @property {ImportReport | null} report
  * @property {string | null} error why the import failed, in one sentence
+ */
+
+/** @typedef {import('../../orders/application/readSalesOrders.js').Viewer} Viewer */
+
+/**
+ * What the rules engine says now about the SO lines a file shipped against, by
+ * SO number, then line.
+ * @typedef {(viewer: Viewer, fileId: string) => Promise<LineWarning[]>} FindLineWarnings
  */
 
 /** @typedef {Pick<ImportJob, 'fileName' | 'supplier' | 'fileDate' | 'uploadedBy' | 'uploadedAt'> & { contentHash: string }} Upload */
@@ -49,6 +58,7 @@
  * A shipment line as stored, with the name of its shipment file.
  * @typedef {object} StoredShipmentLine
  * @property {string} id
+ * @property {string} fileId
  * @property {string} fileName
  * @property {string} fileDate of its shipment file, ISO day
  * @property {number} rowNumber

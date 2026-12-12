@@ -39,6 +39,7 @@ export function createMongoShipmentLines(connection) {
       const fileNames = new Map(files.map((file) => [file._id.toString(), file.fileName]));
       return lines.map((line) => ({
         id: line._id.toString(),
+        fileId: line.fileId.toString(),
         fileName: fileNames.get(line.fileId.toString()) ?? '',
         fileDate: line.fileDate,
         rowNumber: line.rowNumber,

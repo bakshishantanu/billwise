@@ -11,6 +11,19 @@
  */
 
 /**
+ * Something the rules engine says about an SO line that this file shipped
+ * against. Not stored in the report: it depends on orders, approvals and later
+ * files, so it is worked out on every read (ADR-0006) and stands next to it, as
+ * `lineWarnings` on `GET /api/imports/:id`.
+ * @typedef {object} LineWarning
+ * @property {'UNKNOWN_UOM' | 'SUBSTITUTION_UNAPPROVED' | 'CANCELLED_BUT_SHIPPED' | 'OVER_SHIPPED'} code
+ * @property {string} soNumber
+ * @property {number} soLine
+ * @property {number[]} rowNumbers this file's counted rows for the SO line
+ * @property {string} explanation
+ */
+
+/**
  * The report of a file that was imported.
  * @param {Array<import('./classifyShipmentLines.js').ParsedShipmentLine & import('./classifyShipmentLines.js').Classification>} lines
  * @returns {ImportReport}
