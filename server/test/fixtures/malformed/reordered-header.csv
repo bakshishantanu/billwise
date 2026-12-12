@@ -1,0 +1,3 @@
+tracking,carrier,ship_date,uom, qty ,part_shipped,po_line,po_number,ship_line,shipment_id,supplier,file_date
+VS-88201-IN,Gati,2026-12-01,EA,4,VG-CEN-MINI,1,PO-7005,1,VS-SHP-88201,VEGA,2026-12-02
+VS-88201-IN,Gati,2026-12-01,EA,2,VG-LBL-PRN,2,PO-7005,2,VS-SHP-88201,VEGA,2026-12-02

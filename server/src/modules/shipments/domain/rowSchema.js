@@ -95,6 +95,13 @@ const OPTIONAL = new Set(['carrier']);
 const wholeNumberProblem = (value) =>
   /^\d+$/.test(value) && Number(value) > 0 ? null : `"${value}" is not a positive whole number.`;
 
+/** No real shipment line is this large; a bigger qty is a typo or a pasted id. */
+const MAX_QTY = 1_000_000;
+
+/** @param {string} value */
+const qtyProblem = (value) =>
+  wholeNumberProblem(value) ?? (Number(value) > MAX_QTY ? 'qty is more than 1,000,000; please check it.' : null);
+
 /**
  * What else a filled-in cell must satisfy, by column: the problem, or null.
  * @type {Record<string, (value: string, named: NamedFile | null) => string | null>}
@@ -110,7 +117,7 @@ const CELL_RULES = {
       : dateProblem(value),
   ship_line: wholeNumberProblem,
   po_line: wholeNumberProblem,
-  qty: wholeNumberProblem,
+  qty: qtyProblem,
   ship_date: dateProblem,
 };
 
