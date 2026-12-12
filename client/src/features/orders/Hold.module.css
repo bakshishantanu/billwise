@@ -1,0 +1,29 @@
+.hold {
+  padding: 0.75rem 1rem;
+  border-radius: var(--mantine-radius-md);
+  background: var(--bw-hold-soft);
+
+  & + & {
+    margin-top: 0.5rem;
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.25rem;
+  color: var(--bw-hold-text);
+
+  & strong {
+    font-weight: 650;
+  }
+}
+
+.owner {
+  margin-left: auto;
+}
+
+.why {
+  max-width: 82ch;
+  margin: 0.25rem 0 0;
+}

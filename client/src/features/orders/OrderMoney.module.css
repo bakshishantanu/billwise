@@ -1,0 +1,25 @@
+.nothing {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 8.25rem;
+  padding: 1.25rem 1.75rem;
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-gray-0);
+}
+
+.title {
+  margin: 0 0 0.25rem;
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.reason {
+  margin: 0;
+  max-width: 60ch;
+  font-size: var(--mantine-font-size-md);
+  color: var(--mantine-color-gray-8);
+}

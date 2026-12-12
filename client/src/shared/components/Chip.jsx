@@ -9,6 +9,13 @@ export const ReasonChip = ({ code }) => (
   </span>
 );
 
+/** A fact that changes nothing, e.g. a row that isn't counted. @param {{ children: import('react').ReactNode }} props */
+export const QuietChip = ({ children }) => (
+  <span className={classes.chip} data-kind="quiet">
+    {children}
+  </span>
+);
+
 /** @param {{ warning: import('../../../../server/src/modules/billing/domain/types.js').Warning }} props */
 export const WarningChip = ({ warning }) => (
   <span className={classes.chip} data-kind="warning" title={warning.explanation}>

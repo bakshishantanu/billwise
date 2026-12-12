@@ -1,7 +1,8 @@
 import { Alert, Button, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
-import { CircleAlert, Info } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { useState } from 'react';
 import { ChequeLines } from '../../shared/components/ChequeLines.jsx';
+import { Notice } from '../../shared/components/Notice.jsx';
 import { DemoAccounts } from './DemoAccounts.jsx';
 import classes from './LoginPage.module.css';
 import { useSignIn } from './useSignIn.js';
@@ -39,9 +40,7 @@ export function LoginPage({ expired }) {
               <Text c="dimmed">Sign in to see what can be invoiced today.</Text>
             </div>
             {expired && !signIn.error && (
-              <Alert color="ink" icon={<Info aria-hidden />} role="status">
-                Your session has ended. Sign in again to go on.
-              </Alert>
+              <Notice role="status">Your session has ended. Sign in again to go on.</Notice>
             )}
             {signIn.error && (
               <Alert color="red" icon={<CircleAlert aria-hidden />}>

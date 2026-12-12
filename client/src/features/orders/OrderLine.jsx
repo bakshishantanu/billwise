@@ -1,0 +1,72 @@
+import { Table, UnstyledButton, VisuallyHidden } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { ChevronRight, Info } from 'lucide-react';
+import { useId } from 'react';
+import { Money } from '../../shared/components/Money.jsx';
+import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
+import { Hold } from './Hold.jsx';
+import { LineTrace } from './LineTrace.jsx';
+import classes from './OrderLine.module.css';
+
+/**
+ * A line of the order: its figures, why anything is held, and on demand where
+ * the figures come from.
+ * @param {{ line: import('../../shared/queries.js').OrderView['lines'][number], columns: number }} props
+ */
+export function OrderLine({ line, columns }) {
+  const [open, { toggle }] = useDisclosure(false);
+  const traceId = useId();
+  const hasMore = line.holds.length > 0 || line.flags.length > 0 || line.lineNote !== '';
+  return (
+    <Table.Tbody className={classes.line}>
+      <Table.Tr>
+        <Table.Td>
+          <UnstyledButton className={classes.toggle} aria-expanded={open} aria-controls={open ? traceId : undefined} onClick={toggle}>
+            <ChevronRight size={16} aria-hidden />
+            <VisuallyHidden>Line </VisuallyHidden>
+            <span className={classes.number}>{line.soLine}</span> {line.part}
+          </UnstyledButton>
+        </Table.Td>
+        <Table.Td>{line.description}</Table.Td>
+        <Table.Td ta="right" className={classes.quantity}>
+          {line.ordered} {line.unit}
+        </Table.Td>
+        <Table.Td ta="right">{line.shipped}</Table.Td>
+        <Table.Td ta="right">{line.invoiced}</Table.Td>
+        <Table.Td ta="right">{line.billable}</Table.Td>
+        <Table.Td ta="right">
+          <Money paise={line.unitPricePaise} />
+        </Table.Td>
+        <Table.Td ta="right">
+          <Money paise={line.billablePaise} strong />
+        </Table.Td>
+        <Table.Td className={classes.quantity}>
+          <StatusBadge code={line.status} />
+        </Table.Td>
+      </Table.Tr>
+      {hasMore && (
+        <Table.Tr>
+          <Table.Td colSpan={columns} className={classes.more}>
+            {line.holds.map((hold) => (
+              <Hold key={`${hold.code} ${hold.unit}`} hold={hold} />
+            ))}
+            {line.flags.map(({ explanation }) => (
+              <p key={explanation} className={classes.flag}>
+                <Info size={15} aria-hidden />
+                {explanation}
+              </p>
+            ))}
+            {line.lineNote && <p className={classes.flag}>Note on the order: {line.lineNote}</p>}
+          </Table.Td>
+        </Table.Tr>
+      )}
+      {open && (
+        <Table.Tr>
+          <Table.Td colSpan={columns} className={classes.trace}>
+            <LineTrace id={traceId} line={line} />
+          </Table.Td>
+        </Table.Tr>
+      )}
+    </Table.Tbody>
+  );
+}

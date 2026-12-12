@@ -1,0 +1,67 @@
+/* A thread from the purchase order down to the invoices. */
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 1rem 1.25rem 0.25rem;
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-gray-0);
+
+  & > li {
+    position: relative;
+    padding: 0 0 1.125rem 1.5rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.375rem;
+      left: 0;
+      width: 0.5625rem;
+      height: 0.5625rem;
+      border: 2px solid var(--mantine-color-ink-5);
+      border-radius: 50%;
+      background: var(--mantine-color-gray-0);
+    }
+
+    &:not(:last-child)::after {
+      content: '';
+      position: absolute;
+      top: 1.0625rem;
+      bottom: -0.25rem;
+      left: 0.25rem;
+      width: 1px;
+      background: var(--mantine-color-gray-4);
+    }
+  }
+
+  & h3 {
+    margin: 0;
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+  }
+
+  & p {
+    margin: 0.125rem 0 0;
+  }
+}
+
+.rows {
+  --table-vertical-spacing: 0.375rem;
+  margin-top: 0.125rem;
+
+  & td {
+    white-space: nowrap;
+  }
+
+  & tr[data-ignored] td {
+    color: var(--mantine-color-gray-6);
+  }
+
+  & tr[data-ignored] .quantity {
+    text-decoration: line-through;
+  }
+}
+
+.repeats {
+  white-space: normal;
+  font-size: var(--mantine-font-size-xs);
+}

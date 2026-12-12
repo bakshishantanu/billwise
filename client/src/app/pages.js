@@ -2,6 +2,7 @@ import { LayoutDashboard, ListChecks } from 'lucide-react';
 import { matchPath } from 'react-router';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { MyOrdersPage } from '../features/my-orders/MyOrdersPage.jsx';
+import { OrderPage } from '../features/orders/OrderPage.jsx';
 
 /** @typedef {import('../shared/labels.js').Role} Role */
 
@@ -26,6 +27,12 @@ export const PAGES = [
     Component: DashboardPage,
   },
   { path: '/my-orders', label: 'My orders', icon: ListChecks, roles: ['sales_rep'], Component: MyOrdersPage },
+  {
+    path: '/orders/:so',
+    label: 'Sales order',
+    roles: ['owner', 'billing', 'purchasing', 'sales_rep'],
+    Component: OrderPage,
+  },
 ];
 
 /**
