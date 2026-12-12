@@ -8,7 +8,7 @@ test('the missing docks arrive, and SO-5001 is invoiced', async ({ page, signInA
   await expect(card).toContainText(/Imported.*Rows read1Counted1/);
   await expect(card).toContainText('Nothing in this file needs a look.');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('import-done') });
+  await page.screenshot(screenshot('import-done'));
 
   await page.goto('/orders/SO-5001');
   const money = page.getByRole('region', { name: 'Money on this order' });
@@ -22,7 +22,7 @@ test('the missing docks arrive, and SO-5001 is invoiced', async ({ page, signInA
 
   await expect(dialog).toContainText('Invoice INV-1003 is created');
   await expect(dialog).toContainText('Rupees eleven lakh seventy-seven thousand two hundred only');
-  await page.screenshot({ path: screenshot('invoice-created') });
+  await page.screenshot(screenshot('invoice-created'));
   await dialog.getByRole('button', { name: 'Done' }).click();
 
   await expect(money).toContainText('This order is fully invoiced.');

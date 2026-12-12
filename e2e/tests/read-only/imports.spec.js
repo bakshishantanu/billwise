@@ -15,7 +15,7 @@ test('every supplier file is listed, with what it did', async ({ page, signInAs 
   await expect(resent).toContainText('Row 3');
   await expect(resent).toContainText('AD4410287');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('imports'), fullPage: true });
+  await page.screenshot({ ...screenshot('imports'), fullPage: true });
 });
 
 test('a file that is not a .csv file never leaves the browser', async ({ page, signInAs }) => {

@@ -19,5 +19,5 @@ test('the gap between the old spreadsheet and Billwise is explained to the last 
   await expect(orders.getByRole('row', { name: /SO-5005/ })).toContainText('“50 tips shipped”');
   await expect(orders).toContainText('6 orders agree');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('spreadsheet-check'), fullPage: true });
+  await page.screenshot({ ...screenshot('spreadsheet-check'), fullPage: true });
 });
