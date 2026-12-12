@@ -45,6 +45,10 @@ export function createMongoInvoices(connection) {
       }
       return `INV-${counter.seq}`;
     },
+    async keepOut(session) {
+      // Two transactions that write the same document can't both commit.
+      await Counter.updateOne({ _id: 'invoice' }, { $inc: { locks: 1 } }, { session });
+    },
     async insert(invoice, origin, session) {
       await Invoice.create([{ ...invoice, ...origin }], { session });
     },

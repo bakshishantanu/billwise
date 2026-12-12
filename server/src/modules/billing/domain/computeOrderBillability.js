@@ -42,11 +42,11 @@ const sumQty = (items) => items.reduce((total, item) => total + item.qty, 0);
  * @param {number} qty in `unit`
  * @param {string} unit
  * @param {number | null} amountPaise null when the value is unknown
- * @param {string} explanation
+ * @param {Pick<Hold, 'explanation' | 'shippedParts'>} details
  * @returns {Hold}
  */
-function hold(code, qty, unit, amountPaise, explanation) {
-  return { code, qty, unit, amountPaise, owner: HOLD_OWNER[code], explanation };
+function hold(code, qty, unit, amountPaise, details) {
+  return { code, qty, unit, amountPaise, owner: HOLD_OWNER[code], ...details };
 }
 
 /**
@@ -57,11 +57,11 @@ function hold(code, qty, unit, amountPaise, explanation) {
  * @param {HoldCode} code
  * @param {string} soUnit
  * @param {I[]} items
- * @param {(qty: number, otherUnit: string | null, unitItems: I[]) => string} explanationFor
+ * @param {(qty: number, otherUnit: string | null, unitItems: I[]) => Pick<Hold, 'explanation' | 'shippedParts'>} detailsFor
  *   otherUnit is null when the items are in the SO unit
  * @returns {Hold[]}
  */
-function holdsByUnit(code, soUnit, items, explanationFor) {
+function holdsByUnit(code, soUnit, items, detailsFor) {
   /** @type {Map<string, I[]>} */
   const byUnit = new Map();
   for (const item of items.filter((held) => held.qty > 0)) {
@@ -74,7 +74,7 @@ function holdsByUnit(code, soUnit, items, explanationFor) {
     const known = unitItems.map((item) => item.amountPaise).filter((amount) => amount !== null);
     const amountPaise = known.length === unitItems.length ? sumPaise(known) : null;
     const otherUnit = unit === unitKey(soUnit) ? null : unit;
-    return hold(code, qty, unit, amountPaise, explanationFor(qty, otherUnit, unitItems));
+    return hold(code, qty, unit, amountPaise, detailsFor(qty, otherUnit, unitItems));
   });
 }
 
@@ -131,30 +131,29 @@ function draftLine(line, input) {
       ...counted.unknownUnits,
     ];
     const item = itemName(line.description);
-    const holds = holdsByUnit('CANCELLED_BUT_SHIPPED', line.unit, items, (qty, unit) =>
-      explain('CANCELLED_BUT_SHIPPED', { soLine: line.soLine, qty, unit, item }),
-    );
+    const holds = holdsByUnit('CANCELLED_BUT_SHIPPED', line.unit, items, (qty, unit) => ({
+      explanation: explain('CANCELLED_BUT_SHIPPED', { soLine: line.soLine, qty, unit, item }),
+    }));
     return { line, shipped: counted.shipped, invoiced, billable: 0, holds, flags, notes: [] };
   }
 
   const { shipped } = counted;
   const holds = [
-    ...holdsByUnit('SUBSTITUTION_UNAPPROVED', line.unit, counted.wrongParts, (qty, unit, wrongParts) =>
-      explain('SUBSTITUTION_UNAPPROVED', {
-        qty,
-        unit,
-        orderedPart: line.part,
-        shippedParts: [...new Set(wrongParts.map((wrong) => wrong.partShipped))],
-      }),
-    ),
-    ...holdsByUnit('UNKNOWN_UOM', line.unit, counted.unknownUnits, (_qty, _unit, unknownUnits) =>
-      explain('UNKNOWN_UOM', { shipped: unknownUnits, unit: line.unit, part: line.part }),
-    ),
+    ...holdsByUnit('SUBSTITUTION_UNAPPROVED', line.unit, counted.wrongParts, (qty, unit, wrongParts) => {
+      const shippedParts = [...new Set(wrongParts.map((wrong) => wrong.partShipped))];
+      return {
+        shippedParts,
+        explanation: explain('SUBSTITUTION_UNAPPROVED', { qty, unit, orderedPart: line.part, shippedParts }),
+      };
+    }),
+    ...holdsByUnit('UNKNOWN_UOM', line.unit, counted.unknownUnits, (_qty, _unit, unknownUnits) => ({
+      explanation: explain('UNKNOWN_UOM', { shipped: unknownUnits, unit: line.unit, part: line.part }),
+    })),
   ];
   const substitutes = substitutesByPart(counted.substitutes);
   for (const { part, qty } of substitutes) {
     const explanation = explain('SUBSTITUTION_APPROVED', { qty, orderedPart: line.part, substitutePart: part });
-    flags.push({ code: 'SUBSTITUTION_APPROVED', qty, explanation });
+    flags.push({ code: 'SUBSTITUTION_APPROVED', qty, substitutePart: part, explanation });
   }
   if (shipped > line.qty) {
     const explanation = explain('OVER_SHIPPED', { shipped, ordered: line.qty });
@@ -183,7 +182,7 @@ function finishLine(draft, policyHold) {
       heldQty: billable,
       heldItem: itemName(line.description),
     });
-    holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, line.unit, multiplyPaise(line.unitPricePaise, billable), explanation));
+    holds.unshift(hold('HELD_CUSTOMER_POLICY', billable, line.unit, multiplyPaise(line.unitPricePaise, billable), { explanation }));
     billable = 0;
   }
   const cancelled = line.status === 'cancelled';

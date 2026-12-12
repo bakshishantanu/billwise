@@ -1,6 +1,7 @@
-import { Button, Modal, Tooltip, VisuallyHidden } from '@mantine/core';
+import { Button, Tooltip, VisuallyHidden } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useId, useState } from 'react';
+import { ActionWindow, isByKeyboard } from '../../shared/components/ActionWindow.jsx';
 import { InvoiceWindow } from './InvoiceWindow.jsx';
 import { useIsCreating } from './useCreateInvoice.js';
 
@@ -19,8 +20,7 @@ export function CreateInvoice({ soNumber, blockedBy }) {
       {blockedBy === null ? (
         <Button
           onClick={(event) => {
-            // A press of Enter or Space counts no clicks: what the keyboard opens is simply there.
-            setStill(event.detail === 0);
+            setStill(isByKeyboard(event));
             open();
           }}
         >
@@ -34,18 +34,9 @@ export function CreateInvoice({ soNumber, blockedBy }) {
         </Tooltip>
       )}
       {blockedBy !== null && <VisuallyHidden id={reasonId}>{blockedBy}</VisuallyHidden>}
-      <Modal
-        opened={opened}
-        onClose={close}
-        title={`New invoice for ${soNumber}`}
-        size="50rem"
-        transitionProps={still ? { duration: 0 } : undefined}
-        closeOnClickOutside={false}
-        closeOnEscape={!sending}
-        closeButtonProps={{ 'aria-label': 'Close', disabled: sending }}
-      >
+      <ActionWindow opened={opened} onClose={close} title={`New invoice for ${soNumber}`} size="50rem" still={still} sending={sending}>
         <InvoiceWindow soNumber={soNumber} onClose={close} />
-      </Modal>
+      </ActionWindow>
     </>
   );
 }

@@ -98,6 +98,7 @@
  * @property {number | null} amountPaise the held quantity in the SO unit × SO unit price;
  *   null when it can't be put in the SO unit (no conversion rule), so its value is unknown
  * @property {Owner} owner who acts next
+ * @property {string[]} [shippedParts] on `SUBSTITUTION_UNAPPROVED`: what came instead, as on the supplier's papers
  * @property {string} explanation
  */
 
@@ -106,6 +107,7 @@
  * @typedef {object} Flag
  * @property {FlagCode} code
  * @property {number} [qty]
+ * @property {string} [substitutePart] on `SUBSTITUTION_APPROVED`: the part that counted, without supplier prefix
  * @property {number} [shippedQty] on `UOM_CONVERTED`: the quantity before conversion, in the shipped unit
  * @property {string} explanation
  */

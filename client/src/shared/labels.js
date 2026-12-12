@@ -58,6 +58,9 @@ export const IMPORT_STATUS_LABELS = {
   failed: 'Rejected',
 };
 
+/** @type {Record<'APPROVED' | 'REVOKED', string>} */
+export const APPROVAL_STATUS_LABELS = { APPROVED: 'Approved', REVOKED: 'Revoked' };
+
 /** @type {Record<import('../../../server/src/modules/billing/domain/types.js').Cause['kind'], string>} */
 export const CAUSE_LABELS = {
   OVER_BILLING: 'Over-billing risk',

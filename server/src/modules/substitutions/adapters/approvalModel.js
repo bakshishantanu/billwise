@@ -14,7 +14,11 @@ const approvalSchema = new Schema({
   // False once revoked; the record itself stays.
   active: { type: Boolean, required: true },
 });
-approvalSchema.index({ soNumber: 1, soLine: 1, active: 1 });
+// A line has at most one active approval of a part; revoked ones may repeat it.
+approvalSchema.index(
+  { soNumber: 1, soLine: 1, substitutePart: 1 },
+  { unique: true, partialFilterExpression: { active: true } },
+);
 
 /** @param {import('mongoose').Connection} connection */
 export const approvalModel = (connection) => connection.model('SubstitutionApproval', approvalSchema);

@@ -193,6 +193,8 @@ describe('a substitute approved and then revoked', () => {
     const [line] = result.lines;
     expect(line).toMatchObject({ shipped: 0, billable: 0, status: 'SUBSTITUTION_UNAPPROVED' });
     expect(holdOf(line, 'SUBSTITUTION_UNAPPROVED')).toMatchObject({ qty: 5, amountPaise: 50_000, owner: 'purchasing' });
+    // The part as on the supplier's papers, for whoever records an approval.
+    expect(holdOf(line, 'SUBSTITUTION_UNAPPROVED').shippedParts).toEqual(['WID-1-B']);
     expect(flagOf(line, 'SUBSTITUTION_APPROVED')).toBeUndefined();
     expect(line.notes).toEqual([]);
     expect(result.repStatus).toMatchObject({ code: 'ON_HOLD', reason: 'SUBSTITUTION_UNAPPROVED' });

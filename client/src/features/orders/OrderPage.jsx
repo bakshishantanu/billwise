@@ -29,7 +29,7 @@ const Order = ({ order }) => (
     ))}
     <OrderMoney order={order} />
     <OrderFacts order={order} />
-    <OrderLines lines={order.lines} />
+    <OrderLines order={order} />
   </Stack>
 );
 

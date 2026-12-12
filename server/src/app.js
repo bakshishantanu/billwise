@@ -19,6 +19,7 @@ import { createCheckSpreadsheet } from './modules/billing/application/checkSprea
 import { createCreateInvoice } from './modules/billing/application/createInvoice.js';
 import { createGetDashboard } from './modules/billing/application/dashboard.js';
 import { createFindLineWarnings } from './modules/billing/application/findLineWarnings.js';
+import { createIsSubstituteInvoiced } from './modules/billing/application/isSubstituteInvoiced.js';
 import { createLoadBillability } from './modules/billing/application/loadBillability.js';
 import { createLoadOrder } from './modules/billing/application/loadOrder.js';
 import { createReadInvoices } from './modules/billing/application/readInvoices.js';
@@ -37,13 +38,18 @@ import { parseShipmentCsv } from './modules/shipments/adapters/csvShipmentFile.j
 import { importRoutes } from './modules/shipments/adapters/importRoutes.js';
 import { createMongoShipmentFiles } from './modules/shipments/adapters/mongoShipmentFiles.js';
 import { createMongoShipmentLines } from './modules/shipments/adapters/mongoShipmentLines.js';
+import { createFindOwnPartNumber } from './modules/shipments/application/findOwnPartNumber.js';
 import { createFindShipmentLines } from './modules/shipments/application/findShipmentLines.js';
 import { createImportJobs } from './modules/shipments/application/importJobs.js';
 import { createImportShipmentFile } from './modules/shipments/application/importShipmentFile.js';
 import { createReadImport } from './modules/shipments/application/readImport.js';
 import { createSerialQueue } from './modules/shipments/application/serialQueue.js';
+import { approvalRoutes } from './modules/substitutions/adapters/approvalRoutes.js';
 import { createMongoApprovals } from './modules/substitutions/adapters/mongoApprovals.js';
 import { createFindApprovals } from './modules/substitutions/application/findApprovals.js';
+import { createRecordApproval } from './modules/substitutions/application/recordApproval.js';
+import { createRevokeApproval } from './modules/substitutions/application/revokeApproval.js';
+import { createViewApprovals } from './modules/substitutions/application/viewApprovals.js';
 import { systemClock } from './shared/clock.js';
 import { withTransaction } from './shared/db/withTransaction.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/errorHandler.js';
@@ -66,9 +72,13 @@ import { limitPerMinute } from './shared/http/rateLimit.js';
 export function wireUseCases({ connection, logger, jwtSecret, clock = systemClock }) {
   const tokens = createJwtTokens({ secret: jwtSecret, clock });
   const users = createMongoUsers(connection);
+  const findUserNames = createFindUserNames({ users });
 
   const suppliers = createMongoSuppliers(connection);
+  const findSupplier = createFindSupplier({ suppliers });
   const purchaseOrders = createMongoPurchaseOrders(connection);
+  const findPoLinesOfSalesOrders = createFindPoLinesOfSalesOrders({ purchaseOrders });
+  const approvals = createMongoApprovals(connection);
 
   const shipmentFiles = createMongoShipmentFiles(connection);
   const shipmentLines = createMongoShipmentLines(connection);
@@ -84,9 +94,9 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
   const { listSalesOrders, getSalesOrder } = createReadSalesOrders({ salesOrders: createMongoSalesOrders(connection) });
   const loadBillability = createLoadBillability({
     findCustomers: createFindCustomers({ customers: createMongoCustomers(connection) }),
-    findPoLines: createFindPoLinesOfSalesOrders({ purchaseOrders }),
+    findPoLines: findPoLinesOfSalesOrders,
     findShipmentLines: createFindShipmentLines({ lines: shipmentLines }),
-    findApprovals: createFindApprovals({ approvals: createMongoApprovals(connection) }),
+    findApprovals: createFindApprovals({ approvals }),
     listUnitConversions: createListUnitConversions({ unitConversions: createMongoUnitConversions(connection) }),
     invoices,
   });
@@ -106,10 +116,29 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         loadBillability,
         loadOrder,
         findSupplierNames: createFindSupplierNames({ suppliers }),
-        findUserNames: createFindUserNames({ users }),
+        findUserNames,
       }),
       ...createReadInvoices({ loadOrder, invoices }),
       createInvoice: createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inTransaction, clock }),
+    },
+    substitutions: {
+      listApprovals: approvals.list,
+      recordApproval: createRecordApproval({
+        approvals,
+        getSalesOrder,
+        findPoLines: findPoLinesOfSalesOrders,
+        findOwnPartNumber: createFindOwnPartNumber({ findSupplier }),
+        recordAuditEvent,
+        inTransaction,
+        clock,
+      }),
+      revokeApproval: createRevokeApproval({
+        approvals,
+        isSubstituteInvoiced: createIsSubstituteInvoiced({ loadOrder, invoices }),
+        recordAuditEvent,
+        inTransaction,
+      }),
+      viewApprovals: createViewApprovals({ findUserNames }),
     },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
@@ -121,7 +150,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         files: shipmentFiles,
         lines: shipmentLines,
         parseFile: parseShipmentCsv,
-        findSupplier: createFindSupplier({ suppliers }),
+        findSupplier,
         findPoLines: createFindPoLines({ purchaseOrders }),
         inTransaction,
         queue: importQueue,
@@ -176,6 +205,7 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   );
   app.post('/api/invoices', requirePermission('invoice:create'));
   app.use('/api/invoices', requirePermission('invoice:read'), invoiceRoutes(useCases.billing));
+  app.use('/api/substitutions', requirePermission('substitutions:manage'), approvalRoutes(useCases.substitutions));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 
