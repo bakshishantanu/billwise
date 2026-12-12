@@ -49,6 +49,20 @@ describe('order page', () => {
     expect(hold).toHaveTextContent('Next to act: Purchasing');
   });
 
+  it('leads from a wrong part to the form that approves it', async () => {
+    open(heldOrder(), 'purchasing');
+    expect(await screen.findByRole('link', { name: 'Record approval of MON-24X' })).toHaveAttribute(
+      'href',
+      '/substitutions?order=SO-5002&line=1&part=MON-24X',
+    );
+  });
+
+  it('keeps that link from a sales rep, who may not approve', async () => {
+    open(heldOrder(), 'sales_rep');
+    await screen.findByRole('group', { name: 'Held: wrong part shipped' });
+    expect(screen.queryByRole('link', { name: /Record approval/ })).not.toBeInTheDocument();
+  });
+
   it('does not invent a value for goods whose unit is unknown', async () => {
     const [line] = heldOrder().lines;
     open({ ...heldOrder(), lines: [{ ...line, holds: [{ ...line.holds[0], code: 'UNKNOWN_UOM', amountPaise: null }] }] });

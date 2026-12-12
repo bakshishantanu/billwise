@@ -5,8 +5,8 @@ import { OrderLine } from './OrderLine.jsx';
 const COLUMNS = ['Line', 'Description'];
 const AMOUNTS = ['Ordered', 'Shipped', 'Invoiced', 'Billable', 'Unit price', 'Billable amount'];
 
-/** @param {{ lines: import('../../shared/queries.js').OrderView['lines'] }} props */
-export const OrderLines = ({ lines }) => (
+/** @param {{ order: import('../../shared/queries.js').OrderView }} props */
+export const OrderLines = ({ order: { soNumber, lines } }) => (
   <section aria-labelledby="order-lines">
     <Title order={2} id="order-lines">
       Lines
@@ -30,7 +30,7 @@ export const OrderLines = ({ lines }) => (
           </Table.Tr>
         </Table.Thead>
         {lines.map((line) => (
-          <OrderLine key={line.soLine} line={line} columns={COLUMNS.length + AMOUNTS.length + 1} />
+          <OrderLine key={line.soLine} soNumber={soNumber} line={line} columns={COLUMNS.length + AMOUNTS.length + 1} />
         ))}
       </Table>
     </WideTable>

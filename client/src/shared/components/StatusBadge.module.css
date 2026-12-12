@@ -37,7 +37,7 @@
     border-radius: 1px;
   }
 
-  &:is([data-code='BILLED'], [data-code='INVOICED'], [data-code='completed']) {
+  &:is([data-code='BILLED'], [data-code='INVOICED'], [data-code='completed'], [data-code='APPROVED']) {
     --mark: var(--bw-quiet);
   }
 
@@ -47,7 +47,7 @@
     rotate: 45deg;
   }
 
-  &[data-code='CANCELLED'] {
+  &:is([data-code='CANCELLED'], [data-code='REVOKED']) {
     --mark: var(--bw-quiet);
     height: 0;
     align-self: center;

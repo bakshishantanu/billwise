@@ -1,9 +1,9 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core';
-import { CircleAlert } from 'lucide-react';
+import { Button, Group, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { ChequeAmount } from '../../shared/components/ChequeAmount.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
 import { Notice } from '../../shared/components/Notice.jsx';
+import { Problem } from '../../shared/components/Problem.jsx';
 import { changeLine, newDraft, problemWith, totalPaise } from './draft.js';
 import { DraftLines } from './DraftLines.jsx';
 import { InvoiceCreated } from './InvoiceCreated.jsx';
@@ -80,9 +80,9 @@ function SendProblem({ error, unsure }) {
     );
   }
   return (
-    <Alert color="red" icon={<CircleAlert aria-hidden />} title={error.message}>
+    <Problem title={error.message}>
       {unsure && 'The invoice may already exist. Try again to find out: it can’t be created twice.'}
-    </Alert>
+    </Problem>
   );
 }
 

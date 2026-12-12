@@ -2,8 +2,9 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { apiFetch } from './api.js';
 
 /**
- * Everything the client reads from the API, in one place. What an invoice or an
- * import can change is kept under one key, so it is refreshed in one go.
+ * Everything the client reads from the API, in one place. What an invoice, an
+ * import or an approval can change is kept under one key, so it is refreshed in
+ * one go.
  */
 
 const BILLING = ['billing'];
@@ -19,6 +20,7 @@ export const refreshBilling = (queryClient) => queryClient.invalidateQueries({ q
  * @typedef {import('../../../server/src/modules/billing/application/views.js').InvoiceView} InvoiceView
  * @typedef {import('../../../server/src/modules/billing/application/views.js').InvoiceListView} InvoiceListView
  * @typedef {import('../../../server/src/modules/billing/application/views.js').SpreadsheetCheckView} SpreadsheetCheckView
+ * @typedef {{ items: import('../../../server/src/modules/substitutions/application/viewApprovals.js').ApprovalView[], page: number, pageSize: number, total: number }} ApprovalListView
  * @typedef {{ id: string, name: string, email: string, role: import('./labels.js').Role }} User
  */
 
@@ -91,6 +93,14 @@ export const invoiceQuery = (invoiceNumber) =>
   queryOptions({
     queryKey: [...BILLING, 'invoice', invoiceNumber],
     queryFn: /** @returns {Promise<InvoiceView>} */ () => apiFetch(`/api/invoices/${encodeURIComponent(invoiceNumber)}`),
+  });
+
+/** The substitutes customers agreed to, last recorded first. @param {string} page */
+export const approvalsQuery = (page) =>
+  queryOptions({
+    queryKey: [...BILLING, 'substitutions', page],
+    queryFn: /** @returns {Promise<ApprovalListView>} */ () => apiFetch(`/api/substitutions?page=${page}`),
+    placeholderData: keepPreviousData,
   });
 
 export const spreadsheetCheckQuery = () =>

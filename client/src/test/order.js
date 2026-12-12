@@ -100,6 +100,7 @@ export const heldOrder = () =>
             unit: 'EA',
             amountPaise: 16_500_000,
             owner: 'purchasing',
+            shippedParts: ['MON-24X'],
             explanation: 'No substitution approval is on record.',
           },
         ],

@@ -8,6 +8,7 @@ import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { StaysInView } from '../../shared/components/WideTable.jsx';
 import { formatCount } from '../../shared/format.js';
+import { ApproveLinks } from './ApproveLinks.jsx';
 import { Hold } from './Hold.jsx';
 import { LineTrace } from './LineTrace.jsx';
 import classes from './OrderLine.module.css';
@@ -15,9 +16,9 @@ import classes from './OrderLine.module.css';
 /**
  * A line of the order: its figures, why anything is held, and on demand where
  * the figures come from.
- * @param {{ line: import('../../shared/queries.js').OrderView['lines'][number], columns: number }} props
+ * @param {{ soNumber: string, line: import('../../shared/queries.js').OrderView['lines'][number], columns: number }} props
  */
-export function OrderLine({ line, columns }) {
+export function OrderLine({ soNumber, line, columns }) {
   const [open, { toggle }] = useDisclosure(false);
   const traceId = useId();
   const hasMore = line.holds.length > 0 || line.flags.length > 0 || line.lineNote !== '';
@@ -52,7 +53,9 @@ export function OrderLine({ line, columns }) {
           <Table.Td colSpan={columns} className={classes.more}>
             <StaysInView>
               {line.holds.map((hold) => (
-                <Hold key={`${hold.code} ${hold.unit}`} hold={hold} />
+                <Hold key={`${hold.code} ${hold.unit}`} hold={hold}>
+                  <ApproveLinks soNumber={soNumber} soLine={line.soLine} parts={hold.shippedParts} />
+                </Hold>
               ))}
               {line.flags.map(({ explanation }) => (
                 <p key={explanation} className={classes.flag}>

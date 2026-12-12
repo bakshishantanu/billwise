@@ -1,4 +1,4 @@
-import { FileText, FileUp, LayoutDashboard, ListChecks, Scale } from 'lucide-react';
+import { FileText, FileUp, LayoutDashboard, ListChecks, Replace, Scale } from 'lucide-react';
 import { matchPath } from 'react-router';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { ImportsPage } from '../features/imports/ImportsPage.jsx';
@@ -7,6 +7,7 @@ import { InvoicesPage } from '../features/invoices/InvoicesPage.jsx';
 import { MyOrdersPage } from '../features/my-orders/MyOrdersPage.jsx';
 import { OrderPage } from '../features/orders/OrderPage.jsx';
 import { SpreadsheetCheckPage } from '../features/spreadsheet-check/SpreadsheetCheckPage.jsx';
+import { SubstitutionsPage } from '../features/substitutions/SubstitutionsPage.jsx';
 
 /** @typedef {import('../shared/labels.js').Role} Role */
 
@@ -43,6 +44,13 @@ export const PAGES = [
     icon: FileUp,
     roles: ['owner', 'billing', 'purchasing'],
     Component: ImportsPage,
+  },
+  {
+    path: '/substitutions',
+    label: 'Substitute approvals',
+    icon: Replace,
+    roles: ['owner', 'billing', 'purchasing'],
+    Component: SubstitutionsPage,
   },
   { path: '/invoices', label: 'Invoices', icon: FileText, roles: ['owner', 'billing'], Component: InvoicesPage },
   { path: '/invoices/:number', label: 'Invoice', roles: ['owner', 'billing'], Component: InvoicePage },
