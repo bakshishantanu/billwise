@@ -50,6 +50,7 @@
  * @typedef {object} StoredShipmentLine
  * @property {string} id
  * @property {string} fileName
+ * @property {string} fileDate of its shipment file, ISO day
  * @property {number} rowNumber
  * @property {string} shipmentId
  * @property {string} poNumber

@@ -119,6 +119,7 @@ function draftLine(line, input) {
   const flags = counted.conversions.map((conversion) => ({
     code: 'UOM_CONVERTED',
     qty: conversion.qty,
+    shippedQty: conversion.shippedQty,
     explanation: explain('UOM_CONVERTED', conversion),
   }));
 

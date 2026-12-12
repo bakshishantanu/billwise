@@ -33,6 +33,14 @@
  * @property {(invoice: Invoice, idempotencyKey: string, session: Session) => Promise<void>} insert
  */
 
+/**
+ * @typedef {object} LegacySheet
+ * @property {string} asOf the day it was taken, ISO day
+ * @property {Array<{ soNumber: string, billablePaise: number, note: string }>} rows
+ */
+
+/** @typedef {() => Promise<LegacySheet>} ReadLegacySheet */
+
 /** @typedef {import('mongoose').ClientSession} Session passed through to the adapters, never used by a use case */
 
 /** @typedef {<T>(work: (session: Session) => Promise<T>) => Promise<T>} InTransaction may run `work` more than once */

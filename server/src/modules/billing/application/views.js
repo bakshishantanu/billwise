@@ -5,6 +5,7 @@
  */
 
 /**
+ * @typedef {import('../domain/types.js').Cause} Cause
  * @typedef {import('../domain/types.js').HoldCode} HoldCode
  * @typedef {import('../domain/types.js').LineResult} LineResult
  * @typedef {import('../domain/types.js').OrderTotals} OrderTotals
@@ -170,6 +171,33 @@
  * @property {string} customerPo
  * @property {Party} customer
  * @property {number} totalPaise
+ */
+
+/**
+ * `GET /api/spreadsheet-check`: the legacy sheet against Billwise on the day the
+ * sheet was taken. The totals are sums of the rows.
+ * @typedef {object} SpreadsheetCheckView
+ * @property {string} asOf
+ * @property {number} sheetPaise
+ * @property {number} billwisePaise
+ * @property {number} overBillingPaise what the sheet bills but can't be billed
+ * @property {number} missedRevenuePaise what the sheet leaves out but can be billed
+ * @property {number} unexplainedPaise signed, like `netPaise`
+ * @property {number} netPaise Billwise minus the sheet = missed revenue − over-billing + unexplained
+ * @property {number} liveBillablePaise today's figure, the same as on the dashboard
+ * @property {SpreadsheetCheckRow[]} orders every order, by SO number, also those that agree
+ */
+
+/**
+ * @typedef {object} SpreadsheetCheckRow
+ * @property {string} soNumber
+ * @property {Party} customer
+ * @property {number} sheetPaise 0 when the order isn't on the sheet
+ * @property {number} billwisePaise
+ * @property {number} differencePaise Billwise minus the sheet
+ * @property {string} note the sheet's own note, word for word
+ * @property {Cause[]} causes in line order; empty when the figures agree
+ * @property {number} unexplainedPaise the part of `differencePaise` no cause explains, signed like it
  */
 
 export {};

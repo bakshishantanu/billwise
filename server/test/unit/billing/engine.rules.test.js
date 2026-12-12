@@ -156,7 +156,7 @@ describe('R5 units converted', () => {
       conversions: [tipsBox],
     });
     expect(line).toMatchObject({ shipped: 500, billable: 500, status: 'BILLABLE' });
-    expect(flagOf(line, 'UOM_CONVERTED')).toMatchObject({ qty: 500 });
+    expect(flagOf(line, 'UOM_CONVERTED')).toMatchObject({ qty: 500, shippedQty: 50 });
   });
 
   it('holds a unit with no conversion rule as UNKNOWN_UOM', () => {

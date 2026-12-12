@@ -31,12 +31,12 @@ function loaderFor(...stored) {
     invoices: {
       findBySalesOrders: vi.fn(async () =>
         stored.flatMap(({ order, invoiceLines }) =>
-          invoiceLines.length > 0 ? [{ soNumber: order.soNumber, lines: invoiceLines }] : [],
+          invoiceLines.length > 0 ? [{ soNumber: order.soNumber, invoiceDate: '2026-12-11', lines: invoiceLines }] : [],
         ),
       ),
     },
   };
-  return { ports, load: () => createLoadBillability(ports)(stored.map((each) => each.order)) };
+  return { ports, load: (options) => createLoadBillability(ports)(stored.map((each) => each.order), options) };
 }
 
 describe('loading billability', () => {
@@ -121,5 +121,25 @@ describe('loading billability', () => {
     ports.findCustomers.mockResolvedValue(new Map());
 
     await expect(load()).rejects.toThrow('SO-1 names customer ACME, which does not exist');
+  });
+
+  it('leaves out shipment files dated after the as-of date', async () => {
+    const { load } = loaderFor(
+      inputs({ shipments: [shipped(1, 3, { fileDate: '2026-12-10' }), shipped(1, 4, { fileDate: '2026-12-11' })] }),
+    );
+
+    expect((await load({ asOf: '2026-12-10' }))[0].result.lines[0].shipped).toBe(3);
+    expect((await load())[0].result.lines[0].shipped).toBe(7);
+  });
+
+  it('leaves out invoices dated after the as-of date', async () => {
+    const { load } = loaderFor(
+      inputs({ shipments: [shipped(1, 6, { fileDate: '2026-12-01' })], invoices: [invoiced(1, 2)] }),
+    );
+
+    const [before] = await load({ asOf: '2026-12-10' });
+    expect(before.result.lines[0]).toMatchObject({ invoiced: 0, billable: 6 });
+    expect(before.invoices).toEqual([]);
+    expect((await load({ asOf: '2026-12-11' }))[0].result.lines[0]).toMatchObject({ invoiced: 2, billable: 4 });
   });
 });

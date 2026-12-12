@@ -106,6 +106,7 @@
  * @typedef {object} Flag
  * @property {FlagCode} code
  * @property {number} [qty]
+ * @property {number} [shippedQty] on `UOM_CONVERTED`: the quantity before conversion, in the shipped unit
  * @property {string} explanation
  */
 
@@ -161,6 +162,18 @@
  * @property {Warning[]} warnings
  * @property {OrderTotals} totals
  * @property {RepStatus} repStatus
+ */
+
+/**
+ * One thing the legacy sheet got wrong on a line.
+ * @typedef {object} Cause
+ * @property {'OVER_BILLING' | 'MISSED_REVENUE'} kind
+ * @property {'DUPLICATE_COUNTED' | 'CANCELLED_BILLED' | 'UNAPPROVED_SUBSTITUTE_BILLED' | 'POLICY_HOLD_BILLED'
+ *   | 'SUBSTITUTE_MISSED' | 'UNIT_NOT_CONVERTED'} code
+ * @property {number} soLine
+ * @property {number} qty in the SO unit; for a duplicate, the repeated row's own quantity
+ * @property {number} amountPaise always positive, at the SO unit price
+ * @property {string} explanation
  */
 
 export {};

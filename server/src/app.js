@@ -11,9 +11,11 @@ import { createMongoUsers } from './modules/auth/adapters/mongoUsers.js';
 import { createFindUserNames } from './modules/auth/application/findUserNames.js';
 import { createLogin } from './modules/auth/application/login.js';
 import { can } from './modules/auth/domain/permissions.js';
-import { dashboardRoutes, orderRoutes } from './modules/billing/adapters/billingRoutes.js';
+import { dashboardRoutes, orderRoutes, spreadsheetCheckRoutes } from './modules/billing/adapters/billingRoutes.js';
 import { invoicePreviewRoutes, invoiceRoutes } from './modules/billing/adapters/invoiceRoutes.js';
 import { createMongoInvoices } from './modules/billing/adapters/mongoInvoices.js';
+import { createReadLegacySheet } from './modules/billing/adapters/mongoLegacySheet.js';
+import { createCheckSpreadsheet } from './modules/billing/application/checkSpreadsheet.js';
 import { createCreateInvoice } from './modules/billing/application/createInvoice.js';
 import { createGetDashboard } from './modules/billing/application/dashboard.js';
 import { createLoadBillability } from './modules/billing/application/loadBillability.js';
@@ -93,6 +95,11 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     orders: { listSalesOrders, getSalesOrder },
     billing: {
       getDashboard: createGetDashboard({ listSalesOrders, loadBillability, clock }),
+      checkSpreadsheet: createCheckSpreadsheet({
+        listSalesOrders,
+        loadBillability,
+        readLegacySheet: createReadLegacySheet(connection),
+      }),
       ...createReadOrders({
         listSalesOrders,
         loadBillability,
@@ -157,6 +164,11 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.use('/api/dashboard', requirePermission('dashboard:read'), dashboardRoutes(useCases.billing));
   app.use('/api/orders/:so/invoice-preview', requirePermission('invoice:create'), invoicePreviewRoutes(useCases.billing));
   app.use('/api/orders', requirePermission('orders:read'), orderRoutes(useCases.billing));
+  app.use(
+    '/api/spreadsheet-check',
+    requirePermission('spreadsheet-check:read'),
+    spreadsheetCheckRoutes(useCases.billing),
+  );
   app.post('/api/invoices', requirePermission('invoice:create'));
   app.use('/api/invoices', requirePermission('invoice:read'), invoiceRoutes(useCases.billing));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.

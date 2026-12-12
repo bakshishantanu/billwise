@@ -59,6 +59,8 @@ describe('loading the seed data', () => {
       PurchaseOrder: 13,
       Invoice: 2,
       SubstitutionApproval: 1,
+      LegacySheet: 1,
+      LegacySheetRow: 11,
       Counter: 1,
     };
 
