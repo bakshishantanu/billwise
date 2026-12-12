@@ -3,7 +3,9 @@
  * everything else asks `can`.
  */
 
-/** @typedef {'owner' | 'billing' | 'purchasing' | 'sales_rep'} Role */
+export const ROLES = /** @type {const} */ (['owner', 'billing', 'purchasing', 'sales_rep']);
+
+/** @typedef {typeof ROLES[number]} Role */
 
 /** @typedef {keyof typeof ROLES_BY_PERMISSION} Permission */
 
