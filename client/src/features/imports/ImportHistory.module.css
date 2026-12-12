@@ -1,0 +1,12 @@
+/* An open row and its report read as one. */
+.job[data-open] {
+  border-bottom-color: transparent;
+}
+
+.report {
+  --table-hover-color: transparent;
+
+  & > td {
+    padding: 0.25rem 0.5rem 1.25rem 1.875rem;
+  }
+}
