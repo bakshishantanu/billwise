@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" role="img" aria-labelledby="t d" font-family="Figtree, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Billwise architecture</title>
+<desc id="d">The React web client sends JSON over HTTP to one Express app. Sign-in, permissions and input checks come first, then the shipments and billing modules, which use the supporting modules. The app reads and writes MongoDB through Mongoose.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#7d9196" stroke-width="1.6"/></marker></defs>
+<rect width="1000" height="430" rx="12" fill="#fff"/>
+<rect x="24" y="185" width="130" height="70" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="89.0" y="216.0" font-size="17" font-weight="600" fill="#12343b" text-anchor="middle">Web client</text>
+<text x="89.0" y="237.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">React</text>
+<rect x="250" y="24" width="576" height="382" rx="12" fill="#f5f8f7" stroke="#7d9196" stroke-width="1.2" stroke-dasharray="5 5"/>
+<text x="270" y="52" font-size="15" font-weight="600" fill="#52666b" text-anchor="start">Express app</text>
+<rect x="274" y="165" width="150" height="110" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="349.0" y="206.0" font-size="17" font-weight="600" fill="#12343b" text-anchor="middle">HTTP layer</text>
+<text x="349.0" y="227.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">sign-in, permissions,</text>
+<text x="349.0" y="247.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">input checks</text>
+<rect x="508" y="66" width="278" height="84" rx="8" fill="#e1ece8" stroke="#12343b" stroke-width="1.4"/>
+<text x="647.0" y="104.0" font-size="17" font-weight="600" fill="#12343b" text-anchor="middle">shipments</text>
+<text x="647.0" y="125.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">reads files, finds duplicates</text>
+<rect x="508" y="208" width="278" height="84" rx="8" fill="#e1ece8" stroke="#12343b" stroke-width="1.4"/>
+<text x="647.0" y="246.0" font-size="17" font-weight="600" fill="#12343b" text-anchor="middle">billing</text>
+<text x="647.0" y="267.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">rules, invoices, spreadsheet check</text>
+<path d="M786 108H806V364H786" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="508" y="340" width="278" height="48" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="647.0" y="370.0" font-size="12.5" font-weight="600" fill="#12343b" text-anchor="middle">orders · catalog · auth · substitutions · audit</text>
+<rect x="856" y="185" width="120" height="70" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="916.0" y="216.0" font-size="17" font-weight="600" fill="#12343b" text-anchor="middle">MongoDB</text>
+<text x="916.0" y="237.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">via Mongoose</text>
+<path d="M154 220H274" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
+<text x="202" y="203" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">JSON over</text>
+<text x="202" y="243" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">HTTP</text>
+<path d="M424 205H466V108H508" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M424 235H466V250H508" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M610 150V208" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<text x="622" y="175" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="start">counted rows,</text>
+<text x="622" y="193" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="start">import warnings</text>
+<path d="M647 292V340" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M826 220H856" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
+</svg>

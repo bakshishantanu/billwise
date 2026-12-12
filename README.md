@@ -89,22 +89,7 @@ MongoDB, Express, React and Node.js (MERN), in plain JavaScript.
 
 Billwise is one Express app, split into modules. In Docker it also serves the web client.
 
-```mermaid
-flowchart LR
-  browser["Web client<br/>React"] -->|"JSON over HTTP"| http
-
-  subgraph app["Express app"]
-    http["Sign-in, permissions,<br/>input checks"] --> shipments & billing
-    shipments["<b>shipments</b><br/>read files, find duplicates"]
-    billing["<b>billing</b><br/>rules, invoices,<br/>spreadsheet check"]
-    support["orders · catalog · auth<br/>substitutions · audit"]
-    shipments --> support
-    billing --> support
-    shipments <-->|"counted rows,<br/>import warnings"| billing
-  end
-
-  app -->|Mongoose| db[("MongoDB")]
-```
+![The web client calls one Express app. Its shipments and billing modules use the supporting modules, and all of it is stored in MongoDB](docs/images/architecture.svg)
 
 Each module has the same three layers, and dependencies only point inwards:
 
@@ -127,19 +112,7 @@ The [decision records](docs/adr) explain these and the others, with the options 
 
 ### Data model
 
-```mermaid
-erDiagram
-  direction LR
-  SUPPLIER ||--o{ SHIPMENT_FILE : sends
-  SUPPLIER ||--o{ PURCHASE_ORDER : receives
-  SHIPMENT_FILE ||--o{ SHIPMENT_LINE : contains
-  PURCHASE_ORDER |o--o{ SHIPMENT_LINE : "is shipped by"
-  SALES_ORDER ||--o{ PURCHASE_ORDER : "is bought through"
-  SALES_ORDER ||--o{ SUBSTITUTION_APPROVAL : "may have"
-  SALES_ORDER ||--o{ INVOICE : "is billed by"
-  CUSTOMER ||--o{ SALES_ORDER : places
-  USER ||--o{ SALES_ORDER : "is the rep of"
-```
+![How customers, sales orders, purchase orders, shipments and invoices are linked](docs/images/data-model.svg)
 
 Sales orders, purchase orders and invoices hold their lines inside them. Each purchase order line names the sales order line it was bought for, and each shipment line names its purchase order line. That chain is how a shipped box leads to an amount on an invoice.
 

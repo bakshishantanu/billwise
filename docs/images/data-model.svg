@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="470" viewBox="0 0 1000 470" role="img" aria-labelledby="t d" font-family="Figtree, 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Billwise data model</title>
+<desc id="d">Customers place sales orders and a user is the rep. A sales order is bought through purchase orders, may have substitute approvals and is billed by invoices. A supplier receives purchase orders and sends shipment files. Shipment lines belong to a shipment file and to a purchase order.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" fill="none" stroke="#7d9196" stroke-width="1.6"/></marker></defs>
+<rect width="1000" height="470" rx="12" fill="#fff"/>
+<rect x="24" y="36" width="170" height="62" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="109.0" y="73.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Supplier</text>
+<rect x="390" y="36" width="180" height="62" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="480.0" y="73.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Shipment file</text>
+<rect x="786" y="36" width="190" height="62" rx="8" fill="#e1ece8" stroke="#12343b" stroke-width="1.4"/>
+<text x="881.0" y="63.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Shipment line</text>
+<text x="881.0" y="84.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">part, quantity, unit</text>
+<rect x="786" y="190" width="190" height="62" rx="8" fill="#e1ece8" stroke="#12343b" stroke-width="1.4"/>
+<text x="881.0" y="217.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Purchase order</text>
+<text x="881.0" y="238.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">with its lines</text>
+<rect x="390" y="190" width="180" height="62" rx="8" fill="#e1ece8" stroke="#12343b" stroke-width="1.4"/>
+<text x="480.0" y="217.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Sales order</text>
+<text x="480.0" y="238.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">with its lines</text>
+<rect x="24" y="158" width="170" height="62" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="109.0" y="195.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Customer</text>
+<rect x="24" y="240" width="170" height="62" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="109.0" y="277.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">User</text>
+<rect x="786" y="350" width="190" height="62" rx="8" fill="#e1ece8" stroke="#12343b" stroke-width="1.4"/>
+<text x="881.0" y="377.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Invoice</text>
+<text x="881.0" y="398.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">with its lines</text>
+<rect x="376" y="350" width="208" height="62" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
+<text x="480.0" y="387.0" font-size="16" font-weight="600" fill="#12343b" text-anchor="middle">Substitution approval</text>
+<path d="M194 67H390" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M390 60 376 67 390 74" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="292" y="58" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">sends</text>
+<path d="M570 67H786" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M786 60 772 67 786 74" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="678" y="58" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">contains</text>
+<path d="M881 190V98" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M874 98 881 112 888 98" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="893" y="149" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="start">is shipped by</text>
+<path d="M570 221H786" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M786 214 772 221 786 228" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="678" y="212" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">is bought through</text>
+<path d="M109 98V128H830V190" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M823 190 830 176 837 190" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="292" y="120" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">receives</text>
+<path d="M194 189H290V208H390" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M390 201 376 208 390 215" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="240" y="181" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">places</text>
+<path d="M194 271H290V234H390" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M390 227 376 234 390 241" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="240" y="263" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">is the rep of</text>
+<path d="M480 252V350" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M473 350 480 336 487 350" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="492" y="306" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="start">may have</text>
+<path d="M540 252V290H881V350" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<path d="M874 350 881 336 888 350" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="700" y="282" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="middle">is billed by</text>
+<path d="M24 446H52" stroke="#7d9196" stroke-width="1.6"/><path d="M52 439 38 446 52 453" fill="none" stroke="#7d9196" stroke-width="1.6"/>
+<text x="62" y="451" font-size="13.5" font-weight="400" fill="#52666b" text-anchor="start">one to many</text>
+</svg>
