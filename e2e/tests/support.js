@@ -14,7 +14,7 @@ export const TOKENS_FILE = path.join(import.meta.dirname, '..', 'test-results', 
 export const screenshot = (name) => path.join(import.meta.dirname, '..', 'screenshots', `${name}.png`);
 
 /** @param {string} user */
-export const tokenOf = (user) => JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'))[user];
+const tokenOf = (user) => JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'))[user];
 
 /** @param {string} name a file in the repository's `data` folder */
 export const dataFile = (name) => path.join(import.meta.dirname, '..', '..', 'data', name);
