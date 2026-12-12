@@ -159,4 +159,40 @@ describe('POST /api/invoices', () => {
       expect(await invoicing.auditEvents()).toHaveLength(1);
     });
   });
+
+  it.each([
+    ['no lines', { lines: [] }],
+    ['a quantity of 0', { lines: [{ soLine: 1, qty: 0 }] }],
+    ['half a unit', { lines: [{ soLine: 1, qty: 1.5 }] }],
+    ['the same line twice', { lines: [{ soLine: 1, qty: 1 }, { soLine: 1, qty: 2 }] }],
+    ['no order number', { soNumber: undefined }],
+  ])('refuses a request with %s', async (_what, change) => {
+    const body = { soNumber: 'SO-5002', lines: [{ soLine: 1, qty: 1 }], ...change };
+
+    const res = await api.signedIn('neha').post('/api/invoices').set('Idempotency-Key', randomUUID()).send(body);
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatchObject({ code: 'VALIDATION_FAILED', details: [{ path: expect.stringMatching(/^body\./) }] });
+  });
+
+  it.each([
+    ['no key', {}],
+    ['a key that is not a UUID', { 'Idempotency-Key': 'again' }],
+  ])('refuses a request with %s', async (_what, headers) => {
+    const res = await api
+      .signedIn('neha')
+      .post('/api/invoices')
+      .set(headers)
+      .send({ soNumber: 'SO-5002', lines: [{ soLine: 1, qty: 1 }] });
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      details: [{ path: 'headers.idempotency-key', message: expect.any(String) }],
+    });
+  });
+
+  it('answers 404 for an order that does not exist', async () => {
+    expect((await invoicing.create('SO-9999', [[1, 1]])).status).toBe(404);
+  });
 });

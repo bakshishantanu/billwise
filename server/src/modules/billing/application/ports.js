@@ -24,7 +24,10 @@
 /**
  * @typedef {object} Invoices
  * @property {(soNumbers: string[]) => Promise<Invoice[]>} findBySalesOrders by invoice number
+ * @property {(invoiceNumber: string) => Promise<Invoice | null>} findByNumber
  * @property {(idempotencyKey: string) => Promise<Invoice | null>} findByKey
+ * @property {(page: { page: number, pageSize: number }) => Promise<{ items: Invoice[], total: number }>} list
+ *   newest first: by date, then by number
  * @property {(session: Session) => Promise<string>} takeNumber
  *   the next invoice number. Until the transaction ends, every other one that takes a number has to wait.
  * @property {(invoice: Invoice, idempotencyKey: string, session: Session) => Promise<void>} insert

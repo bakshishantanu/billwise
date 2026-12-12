@@ -8,6 +8,7 @@ declare global {
         body?: unknown;
         query?: unknown;
         params?: unknown;
+        headers?: unknown;
         files?: Array<{ fileName: string; content: Buffer }>;
       };
     }

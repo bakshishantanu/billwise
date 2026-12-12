@@ -16,7 +16,22 @@ export function createMongoInvoices(connection) {
         .select(FIELDS)
         .sort({ invoiceNumber: 1 })
         .lean(),
+    findByNumber: async (invoiceNumber) => Invoice.findOne({ invoiceNumber }).select(FIELDS).lean(),
     findByKey: async (idempotencyKey) => Invoice.findOne({ idempotencyKey }).select(FIELDS).lean(),
+    async list({ page, pageSize }) {
+      const [items, total] = await Promise.all([
+        Invoice.find()
+          .select(FIELDS)
+          .sort({ invoiceDate: -1, invoiceNumber: -1 })
+          // Compares INV-10000 and INV-9999 as numbers, not as text.
+          .collation({ locale: 'en', numericOrdering: true })
+          .skip((page - 1) * pageSize)
+          .limit(pageSize)
+          .lean(),
+        Invoice.countDocuments(),
+      ]);
+      return { items, total };
+    },
     async takeNumber(session) {
       const counter = await Counter.findByIdAndUpdate(
         'invoice',

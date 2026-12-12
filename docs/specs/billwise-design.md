@@ -196,14 +196,16 @@ Order level:
 ### 7.4 Invoices (F7)
 - `GET /api/orders/:soNumber/invoice-preview` lists the billable lines with their quantity and amount, the substitution notes and the customer PO reference. If the order has no billable quantity it returns `409 NOTHING_BILLABLE`.
 - `POST /api/invoices` with the header `Idempotency-Key: <uuid>` (generated when the preview modal opens) and the body `{ soNumber, lines: [{ soLine, qty }] }`.
-- Inside a `withTransaction`:
-  1. If an invoice with this key exists: return it with **200** if the payload matches, or **409 IDEMPOTENCY_KEY_REUSED** if it doesn't.
-  2. Re-read the order data and **recompute** billability.
-  3. Reject (422 `VALIDATION_FAILED`) any line with `qty ≤ 0` or a malformed body. If any requested `qty` exceeds the **recomputed** billable quantity, or a requested line is no longer billable, return **409 `BILLABLE_CHANGED`** with the fresh preview in `details` (billability changed since the preview: another tab, an import, a policy change). For a no-partial customer, the request must include every billable line at its full billable quantity (422 otherwise).
-  4. `counters.findOneAndUpdate({ _id: 'invoice' }, { $inc: { seq: 1 } })` gives the number `INV-<seq>`.
-  5. Insert the invoice: lines with the SO unit price, amount and note; the total; the customer PO reference.
-  6. Write an audit event. Commit. Return **201**.
-- If a concurrent request with the same key hits the unique index, the server catches the duplicate-key error and returns the existing invoice.
+- If an invoice with this key already exists: return it with **200** when the request is the same (same SO number, same `{ soLine, qty }` pairs in any order), or **409 `IDEMPOTENCY_KEY_REUSED`** when it isn't.
+- Otherwise, inside a `withTransaction`:
+  1. `counters.findOneAndUpdate({ _id: 'invoice' }, { $inc: { seq: 1 } })` in the session gives the number `INV-<seq>`. No counter document is an error; the sequence never restarts.
+  2. Re-read the order data and **recompute** billability (these reads don't use the session).
+  3. If any requested `qty` exceeds the **recomputed** billable quantity, or a requested line is no longer billable, return **409 `BILLABLE_CHANGED`** with the fresh preview as the one item in `details` (billability changed since the preview: another tab, an import, a policy change). For a no-partial customer, the request must include every billable line at its full billable quantity (422 otherwise).
+  4. Insert the invoice: lines with the SO unit price, amount and note; the total; the customer PO reference.
+  5. Write an audit event. Commit. Return **201**.
+- A malformed request never gets that far: no lines, `qty` not a whole number ≥ 1, the same line twice, or a missing or non-UUID key is **422 `VALIDATION_FAILED`**.
+- **The number comes first because the counter is the lock.** Two creates at once both write the counter document; the second waits, and is retried from the top after the first commits, so step 2 sees every earlier invoice. With the counter last, both could read the same quantity as billable and bill it twice. A failed check leaves no gap, because the transaction undoes the increment.
+- If the transaction fails, the server looks for an invoice with this key once more: a concurrent request with the same key may have won, and then both get that invoice.
 - The client invalidates the order, dashboard and invoices queries after success.
 - **Preview modal:** on `409 BILLABLE_CHANGED` it shows "Figures changed — review again", replaces the lines with the fresh preview and **generates a new idempotency key**. For a no-partial customer, quantity inputs are **locked**. When the order has nothing billable, the "Create invoice" button is disabled with the reason in a tooltip.
 

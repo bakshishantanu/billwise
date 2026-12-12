@@ -121,6 +121,11 @@ function assertInvoiceable(loaded, request) {
       details: [invoicePreview(loaded)],
     });
   }
+  if (problem === 'PARTIAL_NOT_ALLOWED') {
+    const { name } = loaded.customer;
+    const message = `${name} does not accept partial invoices: invoice every billable line in full.`;
+    throw new AppError('VALIDATION_FAILED', message, { status: 422, details: [{ path: 'body.lines', message }] });
+  }
 }
 
 /**
