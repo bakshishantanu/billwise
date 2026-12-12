@@ -9,6 +9,7 @@
  * @typedef {import('./unitConversion.js').UnitConversion} UnitConversion
  */
 
+export { checkInvoiceRequest } from './checkInvoiceRequest.js';
 export { computeOrderBillability } from './computeOrderBillability.js';
 export { REP_STATUS_CODES, explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 export { convertQuantity } from './unitConversion.js';

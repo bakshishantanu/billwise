@@ -19,7 +19,13 @@ const invoiceSchema = new Schema({
   invoiceDate: { type: String, required: true },
   lines: [invoiceLineSchema],
   totalPaise: { type: Number, required: true },
+  idempotencyKey: { type: String },
 });
+// Only invoices that have a key: the seeded ones were created without.
+invoiceSchema.index(
+  { idempotencyKey: 1 },
+  { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } },
+);
 
 /** @param {import('mongoose').Connection} connection */
 export const invoiceModel = (connection) => connection.model('Invoice', invoiceSchema);

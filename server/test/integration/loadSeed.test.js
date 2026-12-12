@@ -59,11 +59,16 @@ describe('loading the seed data', () => {
       PurchaseOrder: 13,
       Invoice: 2,
       SubstitutionApproval: 1,
+      Counter: 1,
     };
 
     for (const [name, count] of Object.entries(expected)) {
       expect(await api.connection.model(name).countDocuments(), name).toBe(count);
     }
+  });
+
+  it('continues the invoice numbers after the seeded ones', async () => {
+    expect(await api.connection.model('Counter').find().lean()).toMatchObject([{ _id: 'invoice', seq: 1002 }]);
   });
 
   it('imports the shipment files in file-date order, so the resent row is the duplicate', async () => {
@@ -95,6 +100,8 @@ describe('a seed shipment file that fails to import', () => {
     await expect(loadSeed({ connection, useCases: { ...useCases, imports } })).rejects.toThrow(
       /vega\.csv .*failed.*Nothing was imported/,
     );
+    // The counter comes last: without it, the data counts as half-loaded.
+    expect(await connection.model('Counter').countDocuments()).toBe(0);
     await connection.close();
   });
 });

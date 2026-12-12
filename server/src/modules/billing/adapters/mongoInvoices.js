@@ -1,4 +1,7 @@
+import { counterModel } from './counterModel.js';
 import { invoiceModel } from './invoiceModel.js';
+
+const FIELDS = '-_id invoiceNumber soNumber customerPo invoiceDate lines totalPaise';
 
 /**
  * @param {import('mongoose').Connection} connection
@@ -6,11 +9,28 @@ import { invoiceModel } from './invoiceModel.js';
  */
 export function createMongoInvoices(connection) {
   const Invoice = invoiceModel(connection);
+  const Counter = counterModel(connection);
   return {
     findBySalesOrders: async (soNumbers) =>
       Invoice.find({ soNumber: { $in: soNumbers } })
-        .select('-_id invoiceNumber soNumber customerPo invoiceDate lines totalPaise')
+        .select(FIELDS)
         .sort({ invoiceNumber: 1 })
         .lean(),
+    findByKey: async (idempotencyKey) => Invoice.findOne({ idempotencyKey }).select(FIELDS).lean(),
+    async takeNumber(session) {
+      const counter = await Counter.findByIdAndUpdate(
+        'invoice',
+        { $inc: { seq: 1 } },
+        { session, returnDocument: 'after', lean: true },
+      );
+      if (!counter) {
+        // Starting again at 1 would reuse numbers customers have already seen.
+        throw new Error('The invoice counter is missing. Load the seed data again.');
+      }
+      return `INV-${counter.seq}`;
+    },
+    async insert(invoice, idempotencyKey, session) {
+      await Invoice.create([{ ...invoice, idempotencyKey }], { session });
+    },
   };
 }

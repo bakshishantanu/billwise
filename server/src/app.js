@@ -2,6 +2,8 @@ import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { createMongoAuditEvents } from './modules/audit/adapters/mongoAuditEvents.js';
+import { createRecordAuditEvent } from './modules/audit/application/recordAuditEvent.js';
 import { loginRoutes, meRoutes } from './modules/auth/adapters/authRoutes.js';
 import { passwordMatches } from './modules/auth/adapters/bcryptPasswords.js';
 import { createJwtTokens } from './modules/auth/adapters/jwtTokens.js';
@@ -10,8 +12,9 @@ import { createFindUserNames } from './modules/auth/application/findUserNames.js
 import { createLogin } from './modules/auth/application/login.js';
 import { can } from './modules/auth/domain/permissions.js';
 import { dashboardRoutes, orderRoutes } from './modules/billing/adapters/billingRoutes.js';
-import { invoicePreviewRoutes } from './modules/billing/adapters/invoiceRoutes.js';
+import { createInvoiceRoutes, invoicePreviewRoutes } from './modules/billing/adapters/invoiceRoutes.js';
 import { createMongoInvoices } from './modules/billing/adapters/mongoInvoices.js';
+import { createCreateInvoice } from './modules/billing/application/createInvoice.js';
 import { createGetDashboard } from './modules/billing/application/dashboard.js';
 import { createLoadBillability } from './modules/billing/application/loadBillability.js';
 import { createLoadOrder } from './modules/billing/application/loadOrder.js';
@@ -69,6 +72,11 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     onError: (error) => logger.error({ err: error }, 'An import job could not record its result'),
   });
 
+  const recordAuditEvent = createRecordAuditEvent({ auditEvents: createMongoAuditEvents(connection), clock });
+  const invoices = createMongoInvoices(connection);
+  /** @type {import('./modules/billing/application/ports.js').InTransaction} */
+  const inTransaction = (work) => withTransaction(connection, work);
+
   const { listSalesOrders, getSalesOrder } = createReadSalesOrders({ salesOrders: createMongoSalesOrders(connection) });
   const loadBillability = createLoadBillability({
     findCustomers: createFindCustomers({ customers: createMongoCustomers(connection) }),
@@ -76,7 +84,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     findShipmentLines: createFindShipmentLines({ lines: shipmentLines }),
     findApprovals: createFindApprovals({ approvals: createMongoApprovals(connection) }),
     listUnitConversions: createListUnitConversions({ unitConversions: createMongoUnitConversions(connection) }),
-    invoices: createMongoInvoices(connection),
+    invoices,
   });
   const loadOrder = createLoadOrder({ getSalesOrder, loadBillability });
 
@@ -92,6 +100,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         findUserNames: createFindUserNames({ users }),
       }),
       ...createReadInvoices({ loadOrder }),
+      createInvoice: createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inTransaction, clock }),
     },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
@@ -105,7 +114,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         parseFile: parseShipmentCsv,
         findSupplier: createFindSupplier({ suppliers }),
         findPoLines: createFindPoLines({ purchaseOrders }),
-        inTransaction: (work) => withTransaction(connection, work),
+        inTransaction,
         queue: importQueue,
         clock,
         logger,
@@ -147,6 +156,8 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.use('/api/dashboard', requirePermission('dashboard:read'), dashboardRoutes(useCases.billing));
   app.use('/api/orders/:so/invoice-preview', requirePermission('invoice:create'), invoicePreviewRoutes(useCases.billing));
   app.use('/api/orders', requirePermission('orders:read'), orderRoutes(useCases.billing));
+  app.post('/api/invoices', requirePermission('invoice:create'));
+  app.use('/api/invoices', createInvoiceRoutes(useCases.billing));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 

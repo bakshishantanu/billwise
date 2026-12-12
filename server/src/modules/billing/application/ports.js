@@ -24,7 +24,15 @@
 /**
  * @typedef {object} Invoices
  * @property {(soNumbers: string[]) => Promise<Invoice[]>} findBySalesOrders by invoice number
+ * @property {(idempotencyKey: string) => Promise<Invoice | null>} findByKey
+ * @property {(session: Session) => Promise<string>} takeNumber
+ *   the next invoice number. Until the transaction ends, every other one that takes a number has to wait.
+ * @property {(invoice: Invoice, idempotencyKey: string, session: Session) => Promise<void>} insert
  */
+
+/** @typedef {import('mongoose').ClientSession} Session passed through to the adapters, never used by a use case */
+
+/** @typedef {<T>(work: (session: Session) => Promise<T>) => Promise<T>} InTransaction may run `work` more than once */
 
 /**
  * @typedef {import('../../orders/application/readSalesOrders.js').Viewer} Viewer
