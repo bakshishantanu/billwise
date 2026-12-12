@@ -2,24 +2,76 @@ import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { createMongoSuppliers } from './modules/catalog/adapters/mongoSuppliers.js';
+import { createFindSupplier } from './modules/catalog/application/findSupplier.js';
+import { createMongoPurchaseOrders } from './modules/orders/adapters/mongoPurchaseOrders.js';
+import { createFindPoLines } from './modules/orders/application/findPoLines.js';
+import { parseShipmentCsv } from './modules/shipments/adapters/csvShipmentFile.js';
+import { importRoutes } from './modules/shipments/adapters/importRoutes.js';
+import { createMongoShipmentFiles } from './modules/shipments/adapters/mongoShipmentFiles.js';
+import { createMongoShipmentLines } from './modules/shipments/adapters/mongoShipmentLines.js';
+import { createImportJobs } from './modules/shipments/application/importJobs.js';
+import { createImportShipmentFile } from './modules/shipments/application/importShipmentFile.js';
+import { createSerialQueue } from './modules/shipments/application/serialQueue.js';
+import { systemClock } from './shared/clock.js';
+import { withTransaction } from './shared/db/withTransaction.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/errorHandler.js';
 import { healthRouter } from './shared/http/health.js';
+
+/** @typedef {ReturnType<typeof wireUseCases>} UseCases */
+
+/**
+ * Connects every module's use cases to their adapters and to each other. The
+ * API, the start-up code and scripts all call the same use cases.
+ * @param {{
+ *   connection: import('mongoose').Connection,
+ *   logger: import('./shared/logger.js').Logger,
+ *   clock?: import('./shared/clock.js').Clock
+ * }} deps
+ */
+export function wireUseCases({ connection, logger, clock = systemClock }) {
+  const findSupplier = createFindSupplier({ suppliers: createMongoSuppliers(connection) });
+  const findPoLines = createFindPoLines({ purchaseOrders: createMongoPurchaseOrders(connection) });
+
+  const shipmentFiles = createMongoShipmentFiles(connection);
+  const importQueue = createSerialQueue({
+    onError: (error) => logger.error({ err: error }, 'An import job could not record its result'),
+  });
+
+  return {
+    imports: {
+      importShipmentFile: createImportShipmentFile({
+        files: shipmentFiles,
+        lines: createMongoShipmentLines(connection),
+        parseFile: parseShipmentCsv,
+        findSupplier,
+        findPoLines,
+        inTransaction: (work) => withTransaction(connection, work),
+        queue: importQueue,
+        clock,
+        logger,
+      }),
+      waitForImports: importQueue.idle,
+      ...createImportJobs({ files: shipmentFiles }),
+    },
+  };
+}
 
 /**
  * @typedef {object} AppDeps
  * @property {import('./shared/config.js').Config} config
  * @property {import('./shared/logger.js').Logger} logger
  * @property {() => Promise<boolean>} isDbUp
+ * @property {UseCases} useCases
  * @property {string} [clientDist] Folder of the built client to serve; omit when Vite serves it (dev, tests).
  */
 
 /**
- * The composition root: the only place that wires adapters to use cases and
- * mounts each module's routes.
+ * Builds the HTTP app: mounts each module's routes on its use cases.
  * @param {AppDeps} deps
  * @returns {import('express').Express}
  */
-export function createApp({ config, logger, isDbUp, clientDist }) {
+export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
@@ -27,6 +79,7 @@ export function createApp({ config, logger, isDbUp, clientDist }) {
   app.use(express.json({ limit: '100kb' }));
 
   app.use('/api', healthRouter(isDbUp));
+  app.use('/api/imports', importRoutes(useCases.imports));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 

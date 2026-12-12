@@ -5,6 +5,7 @@
 export function createImportJobs({ files }) {
   return {
     getImportJob: files.findById,
+    listImportJobs: files.list,
     /**
      * Run once on start, before any upload is accepted. Queued files live in
      * memory, so a job cut off by a restart can never finish (design §7.3 step 8).

@@ -57,8 +57,17 @@ export function createMongoShipmentFiles(connection) {
       const file = await ShipmentFile.findById(fileId).lean();
       return file && toImportJob(file);
     },
-    async list() {
-      return { items: [], total: 0 };
+    async list({ page, pageSize }) {
+      const [files, total] = await Promise.all([
+        // The id breaks ties between files of one upload, which share a time.
+        ShipmentFile.find()
+          .sort({ uploadedAt: -1, _id: -1 })
+          .skip((page - 1) * pageSize)
+          .limit(pageSize)
+          .lean(),
+        ShipmentFile.countDocuments(),
+      ]);
+      return { items: files.map(toImportJob), total };
     },
   };
 }
