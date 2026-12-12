@@ -129,23 +129,19 @@ The [decision records](docs/adr) explain these and the others, with the options 
 
 ```mermaid
 erDiagram
+  direction LR
   CUSTOMER ||--o{ SALES_ORDER : places
   USER ||--o{ SALES_ORDER : "is the rep of"
-  SALES_ORDER ||--|{ SO_LINE : contains
-  SO_LINE ||--o{ PO_LINE : "is bought through"
-  PURCHASE_ORDER ||--|{ PO_LINE : contains
+  SALES_ORDER ||--o{ INVOICE : "is billed by"
+  SALES_ORDER ||--o{ SUBSTITUTION_APPROVAL : "may have"
+  SALES_ORDER ||--o{ PURCHASE_ORDER : "is bought through"
   SUPPLIER ||--o{ PURCHASE_ORDER : receives
   SUPPLIER ||--o{ SHIPMENT_FILE : sends
+  PURCHASE_ORDER |o--o{ SHIPMENT_LINE : "is shipped by"
   SHIPMENT_FILE ||--o{ SHIPMENT_LINE : contains
-  PO_LINE |o--o{ SHIPMENT_LINE : "is shipped by"
-  SHIPMENT_LINE |o--o{ SHIPMENT_LINE : "is repeated by"
-  SO_LINE ||--o{ SUBSTITUTION_APPROVAL : "may have"
-  SALES_ORDER ||--o{ INVOICE : "is billed by"
-  INVOICE ||--|{ INVOICE_LINE : contains
-  SO_LINE ||--o{ INVOICE_LINE : "is billed on"
 ```
 
-Order and invoice lines are stored inside their order or invoice. Shipment lines have their own collection.
+Sales orders, purchase orders and invoices hold their lines inside them. Each purchase order line names the sales order line it was bought for, and each shipment line names its purchase order line. That chain is how a shipped box leads to an amount on an invoice.
 
 ### API
 
@@ -218,7 +214,7 @@ Each push runs all of these on GitHub, and also starts the Docker setup from not
 
 ## Built with Code0
 
-Parts of Billwise were built and checked with the [Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) extension for VS Code. The [Code0 log](docs/code0-log.md) has the prompt, the result and the checks for each task.
+Parts of Billwise were built and checked with the Code0 extension for VS Code. The [Code0 log](docs/code0-log.md) has the prompt, the result and the checks for each task.
 
 ## More to read
 
