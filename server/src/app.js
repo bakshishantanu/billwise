@@ -20,6 +20,7 @@ import { createCreateInvoice } from './modules/billing/application/createInvoice
 import { createGetDashboard } from './modules/billing/application/dashboard.js';
 import { createFindLineWarnings } from './modules/billing/application/findLineWarnings.js';
 import { createIsSubstituteInvoiced } from './modules/billing/application/isSubstituteInvoiced.js';
+import { createListOrderFigures } from './modules/billing/application/listOrderFigures.js';
 import { createLoadBillability } from './modules/billing/application/loadBillability.js';
 import { createLoadOrder } from './modules/billing/application/loadOrder.js';
 import { createReadInvoices } from './modules/billing/application/readInvoices.js';
@@ -30,6 +31,10 @@ import { createMongoUnitConversions } from './modules/catalog/adapters/mongoUnit
 import { createFindCustomers } from './modules/catalog/application/findCustomers.js';
 import { createFindSupplier, createFindSupplierNames } from './modules/catalog/application/findSupplier.js';
 import { createListUnitConversions } from './modules/catalog/application/listUnitConversions.js';
+import { exceptionRoutes } from './modules/exceptions/adapters/exceptionRoutes.js';
+import { createMongoExceptionAcks } from './modules/exceptions/adapters/mongoExceptionAcks.js';
+import { createHandleException } from './modules/exceptions/application/handleException.js';
+import { createListExceptions } from './modules/exceptions/application/listExceptions.js';
 import { createMongoPurchaseOrders } from './modules/orders/adapters/mongoPurchaseOrders.js';
 import { createMongoSalesOrders } from './modules/orders/adapters/mongoSalesOrders.js';
 import { createFindPoLines, createFindPoLinesOfSalesOrders } from './modules/orders/application/findPoLines.js';
@@ -40,6 +45,7 @@ import { createMongoShipmentFiles } from './modules/shipments/adapters/mongoShip
 import { createMongoShipmentLines } from './modules/shipments/adapters/mongoShipmentLines.js';
 import { createFindOwnPartNumber } from './modules/shipments/application/findOwnPartNumber.js';
 import { createFindShipmentLines } from './modules/shipments/application/findShipmentLines.js';
+import { createFindUnmatchedShipmentLines } from './modules/shipments/application/findUnmatchedShipmentLines.js';
 import { createImportJobs } from './modules/shipments/application/importJobs.js';
 import { createImportShipmentFile } from './modules/shipments/application/importShipmentFile.js';
 import { createReadImport } from './modules/shipments/application/readImport.js';
@@ -101,6 +107,16 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     invoices,
   });
   const loadOrder = createLoadOrder({ getSalesOrder, loadBillability });
+  const findSupplierNames = createFindSupplierNames({ suppliers });
+
+  const exceptionAcks = createMongoExceptionAcks(connection);
+  const { currentQueues, listExceptions } = createListExceptions({
+    listOrderFigures: createListOrderFigures({ listSalesOrders, loadBillability }),
+    findUnmatchedShipmentLines: createFindUnmatchedShipmentLines({ lines: shipmentLines }),
+    findSupplierNames,
+    findUserNames,
+    acks: exceptionAcks,
+  });
 
   return {
     orders: { listSalesOrders, getSalesOrder },
@@ -115,7 +131,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         listSalesOrders,
         loadBillability,
         loadOrder,
-        findSupplierNames: createFindSupplierNames({ suppliers }),
+        findSupplierNames,
         findUserNames,
       }),
       ...createReadInvoices({ loadOrder, invoices }),
@@ -139,6 +155,17 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         inTransaction,
       }),
       viewApprovals: createViewApprovals({ findUserNames }),
+    },
+    exceptions: {
+      listExceptions,
+      handleException: createHandleException({
+        currentQueues,
+        acks: exceptionAcks,
+        findUserNames,
+        recordAuditEvent,
+        inTransaction,
+        clock,
+      }),
     },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
@@ -206,6 +233,7 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.post('/api/invoices', requirePermission('invoice:create'));
   app.use('/api/invoices', requirePermission('invoice:read'), invoiceRoutes(useCases.billing));
   app.use('/api/substitutions', requirePermission('substitutions:manage'), approvalRoutes(useCases.substitutions));
+  app.use('/api/exceptions', requirePermission('exceptions:manage'), exceptionRoutes(useCases.exceptions));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 

@@ -19,6 +19,8 @@ const PROTECTED = [
   ['GET', '/api/substitutions'],
   ['POST', '/api/substitutions'],
   ['POST', '/api/substitutions/507f1f77bcf86cd799439011/revoke'],
+  ['GET', '/api/exceptions'],
+  ['POST', '/api/exceptions/duplicate/507f1f77bcf86cd799439011/handle'],
 ];
 
 describe('who can reach what', () => {

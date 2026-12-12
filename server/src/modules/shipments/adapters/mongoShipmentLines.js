@@ -33,10 +33,7 @@ export function createMongoShipmentLines(connection) {
       })
         .sort({ fileDate: 1, rowNumber: 1, _id: 1 })
         .lean();
-      const files = await ShipmentFile.find({ _id: { $in: lines.map((line) => line.fileId) } })
-        .select('fileName')
-        .lean();
-      const fileNames = new Map(files.map((file) => [file._id.toString(), file.fileName]));
+      const fileNames = await fileNamesOf(lines);
       return lines.map((line) => ({
         id: line._id.toString(),
         fileId: line.fileId.toString(),
@@ -57,5 +54,35 @@ export function createMongoShipmentLines(connection) {
         duplicateOf: line.duplicateOf?.toString() ?? null,
       }));
     },
+    async findUnmatched() {
+      const lines = await ShipmentLine.find({ matchStatus: 'unmatched' }).sort({ fileDate: 1, rowNumber: 1, _id: 1 }).lean();
+      const fileNames = await fileNamesOf(lines);
+      return lines.map((line) => ({
+        id: line._id.toString(),
+        supplier: line.supplier,
+        fileName: fileNames.get(line.fileId.toString()) ?? '',
+        fileDate: line.fileDate,
+        rowNumber: line.rowNumber,
+        shipmentId: line.shipmentId,
+        poNumber: line.poNumber,
+        poLine: line.poLine,
+        partShipped: line.partShipped,
+        qty: line.qty,
+        uom: line.uom,
+        shipDate: line.shipDate,
+        tracking: line.tracking,
+      }));
+    },
   };
+
+  /**
+   * @param {Array<{ fileId: import('mongoose').Types.ObjectId }>} lines
+   * @returns {Promise<Map<string, string>>} file names by file id
+   */
+  async function fileNamesOf(lines) {
+    const files = await ShipmentFile.find({ _id: { $in: lines.map((line) => line.fileId) } })
+      .select('fileName')
+      .lean();
+    return new Map(files.map((file) => [file._id.toString(), file.fileName]));
+  }
 }
