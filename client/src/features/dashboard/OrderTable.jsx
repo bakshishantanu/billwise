@@ -41,7 +41,7 @@ export function OrderTable({ orders, sort, onSort }) {
           {orders ? (
             orders.map((order) => <OrderRow key={order.soNumber} order={order} />)
           ) : (
-            <SkeletonRows rows={10} columns={COLUMNS.length} height="2.75em" />
+            <SkeletonRows rows={10} columns={COLUMNS.length} height="2.375rem" />
           )}
         </Table.Tbody>
       </Table>

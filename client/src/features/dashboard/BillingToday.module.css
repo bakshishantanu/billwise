@@ -10,6 +10,10 @@
   }
 }
 
+.failed {
+  grid-column: 1 / -1;
+}
+
 .list {
   margin: 0;
   font-size: var(--mantine-font-size-sm);

@@ -1,4 +1,5 @@
 import { Alert, Button, createTheme, Modal, Paper, Skeleton, Table } from '@mantine/core';
+import skeletonClasses from './skeleton.module.css';
 import tableClasses from './table.module.css';
 
 /**
@@ -14,7 +15,7 @@ const ink = ['#eff5f4', '#dfeae7', '#c1d5d1', '#9dbab7', '#75999a', '#527a7e', '
 const gray = ['#f5f8f7', '#eaf0ee', '#e1eae7', '#d5e1dd', '#c3d2cd', '#8ba09c', '#567069', '#45605f', '#2c4a4d', '#10292e'];
 
 /** @type {import('@mantine/core').MantineColorsTuple} something went wrong */
-const red = ['#fdf0f0', '#fadddd', '#f2b8b9', '#e88f92', '#dc666b', '#cc444b', '#b62f38', '#9c242d', '#7f1c25', '#62141c'];
+const red = ['#fef7f7', '#fdeeee', '#f2b8b9', '#e88f92', '#dc666b', '#cc444b', '#b62f38', '#9c242d', '#7f1c25', '#62141c'];
 
 export const theme = createTheme({
   fontFamily: "'Figtree Variable', system-ui, sans-serif",
@@ -41,7 +42,7 @@ export const theme = createTheme({
     Button: Button.extend({ defaultProps: { size: 'sm' } }),
     Modal: Modal.extend({ defaultProps: { centered: true, overlayProps: { backgroundOpacity: 0.35 } } }),
     Paper: Paper.extend({ defaultProps: { withBorder: true } }),
-    Skeleton: Skeleton.extend({ defaultProps: { radius: 'sm' } }),
+    Skeleton: Skeleton.extend({ defaultProps: { radius: 'sm', classNames: skeletonClasses } }),
     Table: Table.extend({ defaultProps: { classNames: tableClasses } }),
   },
 });

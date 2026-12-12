@@ -14,7 +14,9 @@ export function BillingToday() {
   return (
     <section aria-label="Billing today" className={classes.figures}>
       {error ? (
-        <LoadError error={error} onRetry={refetch} />
+        <div className={classes.failed}>
+          <LoadError error={error} onRetry={refetch} />
+        </div>
       ) : (
         <>
           <ChequeAmount
