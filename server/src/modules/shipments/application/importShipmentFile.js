@@ -10,7 +10,7 @@ const UNEXPECTED_FAILURE =
  * @typedef {object} ImportPorts
  * @property {import('./ports.js').ShipmentFiles} files
  * @property {import('./ports.js').ShipmentLines} lines
- * @property {typeof import('../adapters/csvShipmentFile.js').parseShipmentCsv} parseFile
+ * @property {import('./ports.js').ParseFile} parseFile
  * @property {(code: string) => Promise<{ partPrefix: string } | null>} findSupplier
  * @property {(poNumbers: string[]) => Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
  * @property {(work: (session: import('./ports.js').Session) => Promise<void>) => Promise<void>} inTransaction
@@ -37,24 +37,28 @@ export function createImportShipmentFile({
   logger,
 }) {
   /**
-   * Every check that needs no shipment lines from the database.
+   * Every check that can reject the file, before any line is written.
    * @param {string} fileName
    * @param {Buffer} content
+   * @returns {Promise<
+   *   { rejected: import('./ports.js').ImportReport } |
+   *   { supplier: string, fileDate: string, partPrefix: string, lines: import('../domain/rowSchema.js').ShipmentFileLine[] }
+   * >}
    */
   async function checkFile(fileName, content) {
     const parsed = parseFile(content);
     if ('errors' in parsed) {
-      return { rowsRead: 0, errors: parsed.errors };
+      return { rejected: rejectedReport(0, parsed.errors) };
     }
     const rowsRead = parsed.records.length;
     const checked = validateShipmentFile({ fileName, ...parsed });
     if ('errors' in checked) {
-      return { rowsRead, errors: checked.errors };
+      return { rejected: rejectedReport(rowsRead, checked.errors) };
     }
     const supplier = await findSupplier(checked.supplier);
     if (!supplier) {
       const message = `There is no supplier with the code ${checked.supplier}.`;
-      return { rowsRead, errors: [{ rowNumber: null, field: 'fileName', message }] };
+      return { rejected: rejectedReport(rowsRead, [{ rowNumber: null, field: 'fileName', message }]) };
     }
     return { ...checked, partPrefix: supplier.partPrefix };
   }
@@ -67,10 +71,10 @@ export function createImportShipmentFile({
   async function runImport(fileId, fileName, content) {
     await files.startProcessing(fileId);
     const checked = await checkFile(fileName, content);
-    if ('errors' in checked) {
-      const { rowsRead, errors } = checked;
-      const count = errors.length === 1 ? '1 error' : `${errors.length} errors`;
-      await files.fail(fileId, `Nothing was imported: the file has ${count}.`, rejectedReport(rowsRead, errors));
+    if ('rejected' in checked) {
+      const { length } = checked.rejected.errors;
+      const count = length === 1 ? '1 error' : `${length} errors`;
+      await files.fail(fileId, `Nothing was imported: the file has ${count}.`, checked.rejected);
       return;
     }
     const { supplier, fileDate, partPrefix } = checked;

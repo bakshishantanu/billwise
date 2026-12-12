@@ -9,7 +9,9 @@ const ImportId = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/i, 'must be an 
 
 /**
  * Routes under /api/imports.
- * @param {Pick<import('../../../app.js').UseCases['imports'], 'importShipmentFile' | 'getImportJob' | 'listImportJobs'>} imports
+ * @param {{
+ *   importShipmentFile: ReturnType<typeof import('../application/importShipmentFile.js').createImportShipmentFile>
+ * } & Pick<ReturnType<typeof import('../application/importJobs.js').createImportJobs>, 'getImportJob' | 'listImportJobs'>} imports
  */
 export function importRoutes({ importShipmentFile, getImportJob, listImportJobs }) {
   const router = Router();
@@ -18,8 +20,8 @@ export function importRoutes({ importShipmentFile, getImportJob, listImportJobs 
   router.post('/', receiveCsvFiles, async (req, res) => {
     const results = [];
     // One after the other, so jobs are queued in upload order.
-    for (const file of Array.isArray(req.files) ? req.files : []) {
-      results.push(await importShipmentFile({ fileName: file.originalname, content: file.buffer }));
+    for (const file of req.valid.files) {
+      results.push(await importShipmentFile(file));
     }
     res.status(202).json(results);
   });

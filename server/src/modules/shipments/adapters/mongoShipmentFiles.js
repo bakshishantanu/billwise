@@ -73,7 +73,7 @@ export function createMongoShipmentFiles(connection) {
 }
 
 /**
- * @param {import('mongoose').InferRawDocType<any> & { _id: import('mongoose').Types.ObjectId }} file
+ * @param {import('./shipmentFileModel.js').StoredShipmentFile} file
  * @returns {import('../application/ports.js').ImportJob}
  */
 function toImportJob(file) {

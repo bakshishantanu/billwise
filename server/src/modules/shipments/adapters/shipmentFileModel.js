@@ -15,5 +15,7 @@ const shipmentFileSchema = new Schema({
   error: { type: String, default: null },
 });
 
+/** @typedef {import('mongoose').InferSchemaType<typeof shipmentFileSchema> & { _id: import('mongoose').Types.ObjectId }} StoredShipmentFile */
+
 /** @param {import('mongoose').Connection} connection */
 export const shipmentFileModel = (connection) => connection.model('ShipmentFile', shipmentFileSchema);

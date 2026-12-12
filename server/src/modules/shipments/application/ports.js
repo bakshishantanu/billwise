@@ -38,16 +38,24 @@
  * @property {(page: { page: number, pageSize: number }) => Promise<{ items: ImportJob[], total: number }>} list newest first
  */
 
+/** @typedef {import('../domain/shipmentLine.js').DedupeFields & { id: string }} CountedLine what dedupe needs of an earlier line */
+
 /**
- * @typedef {import('../domain/rowSchema.js').ShipmentFileLine & { id: string }} NewLine
- * @typedef {NewLine & import('../domain/classifyShipmentLines.js').Classification} ClassifiedLine
+ * @typedef {import('../domain/rowSchema.js').ShipmentFileLine & { id: string } &
+ *   import('../domain/classifyShipmentLines.js').Classification} ClassifiedLine
  */
 
 /**
  * @typedef {object} ShipmentLines
  * @property {() => string} newId
- * @property {(supplier: string, session: Session) => Promise<NewLine[]>} findCounted the supplier's counted lines so far
+ * @property {(supplier: string, session: Session) => Promise<CountedLine[]>} findCounted the supplier's counted lines so far
  * @property {(fileId: string, lines: ClassifiedLine[], session: Session) => Promise<void>} insert
+ */
+
+/**
+ * Splits a file into header and records; `errors` when it can't be read at all.
+ * @typedef {(content: Buffer) =>
+ *   import('../domain/rowSchema.js').ParsedFile | { errors: import('../domain/rowSchema.js').RowError[] }} ParseFile
  */
 
 export {};

@@ -11,6 +11,10 @@
  * @property {string} message
  */
 
+/** @typedef {{ header: string[], records: Array<{ rowNumber: number, values: string[] }> }} ParsedFile cells are trimmed */
+
+/** @typedef {{ supplier: string, fileDate: string }} NamedFile what the file name promises */
+
 /**
  * One valid row: a shipment line before it has an id.
  * @typedef {Omit<import('./classifyShipmentLines.js').ParsedShipmentLine, 'id'> & {
@@ -80,8 +84,6 @@ export function parseFileName(fileName) {
   const [, code, fileDate] = FILE_NAME.exec(fileName) ?? [];
   return code && fileDate && isIsoDate(fileDate) ? { supplier: code.toUpperCase(), fileDate } : null;
 }
-
-/** @typedef {{ supplier: string, fileDate: string }} NamedFile what the file name promises */
 
 /** Columns a row may leave empty: the carrier is only information. */
 const OPTIONAL = new Set(['carrier']);
@@ -154,7 +156,7 @@ function toLine(rowNumber, row) {
 
 /**
  * Checks one shipment file and reads its lines (design §7.2).
- * @param {{ fileName: string, header: string[], records: Array<{ rowNumber: number, values: string[] }> }} file
+ * @param {ParsedFile & { fileName: string }} file
  * @returns {(NamedFile & { lines: ShipmentFileLine[] }) | { errors: RowError[] }}
  */
 export function validateShipmentFile({ fileName, header, records }) {

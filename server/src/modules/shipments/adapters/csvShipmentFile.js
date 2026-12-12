@@ -1,13 +1,10 @@
 import { CsvError, parse } from 'csv-parse/sync';
 
-/** @typedef {import('../domain/rowSchema.js').RowError} RowError */
-
 /**
  * Splits a shipment CSV into its header and records, or says on which row the
  * quoting breaks. What the cells must contain is the domain's business
  * (`domain/rowSchema.js`).
- * @param {Buffer} content
- * @returns {{ header: string[], records: Array<{ rowNumber: number, values: string[] }> } | { errors: RowError[] }}
+ * @type {import('../application/ports.js').ParseFile}
  */
 export function parseShipmentCsv(content) {
   try {

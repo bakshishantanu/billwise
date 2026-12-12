@@ -29,8 +29,9 @@ const parseUpload = multer({
 }).array('files');
 
 /**
- * Reads the CSV files of a multipart request into `req.files`. Files stay in
- * memory, so whatever goes wrong here is the request's fault: a 422.
+ * Reads the CSV files of a multipart request into `req.valid.files`, at least
+ * one. Files stay in memory, so whatever goes wrong here is the request's
+ * fault: a 422.
  * @type {import('express').RequestHandler}
  */
 export function receiveCsvFiles(req, res, next) {
@@ -42,6 +43,11 @@ export function receiveCsvFiles(req, res, next) {
     } else if (!req.files?.length) {
       next(invalidUpload(NO_FILES));
     } else {
+      const files = req.files.map((/** @type {any} */ file) => ({
+        fileName: file.originalname,
+        content: file.buffer,
+      }));
+      req.valid = { files };
       next();
     }
   });

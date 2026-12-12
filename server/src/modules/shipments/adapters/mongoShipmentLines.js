@@ -10,9 +10,10 @@ export function createMongoShipmentLines(connection) {
   return {
     newId: () => new Types.ObjectId().toString(),
     async findCounted(supplier, session) {
-      const lines = await ShipmentLine.find({ supplier, matchStatus: 'matched', duplicateOf: null }, null, {
-        session,
-      }).lean();
+      const lines = await ShipmentLine.find({ supplier, matchStatus: 'matched', duplicateOf: null })
+        .select('supplier tracking poNumber poLine partShipped qty shipDate')
+        .session(session)
+        .lean();
       return lines.map(({ _id, ...line }) => ({ ...line, id: _id.toString() }));
     },
     async insert(fileId, lines, session) {
