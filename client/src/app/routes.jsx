@@ -1,9 +1,17 @@
-import { Navigate } from 'react-router';
-import { LoginPage } from '../features/auth/LoginPage.jsx';
+import { MessagePage } from './MessagePage.jsx';
+import { PAGES } from './pages.js';
+import { RoleGate } from './RoleGate.jsx';
+import { SignedIn } from './SignedIn.jsx';
+import { SignInRoute } from './SignInRoute.jsx';
 
 /** @type {Array<import('react-router').RouteObject>} */
 export const routes = [
-  { path: '/', element: <Navigate to="/login" replace /> },
-  { path: '/login', element: <LoginPage /> },
-  { path: '*', element: <Navigate to="/login" replace /> },
+  { path: '/login', element: <SignInRoute /> },
+  {
+    element: <SignedIn />,
+    children: [
+      ...PAGES.map((page) => ({ path: page.path, element: <RoleGate key={page.path} page={page} /> })),
+      { path: '*', element: <MessagePage title="Page not found">There is no page at this address.</MessagePage> },
+    ],
+  },
 ];

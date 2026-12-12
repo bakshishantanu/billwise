@@ -1,0 +1,20 @@
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3125rem;
+  padding: 0.0625rem 0.5625rem;
+  border-radius: 1rem;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.4;
+  white-space: nowrap;
+
+  &[data-kind='hold'] {
+    background: var(--bw-hold-soft);
+    color: var(--bw-hold-text);
+  }
+
+  &[data-kind='warning'] {
+    background: var(--bw-warning-soft);
+    color: var(--bw-warning-text);
+  }
+}

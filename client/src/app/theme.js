@@ -1,0 +1,73 @@
+import { Alert, Button, createTheme, Modal, Paper, Skeleton, Table } from '@mantine/core';
+import tableClasses from './table.module.css';
+
+/**
+ * The look of Billwise: cheque ink on white, a quiet green-grey ground, hairline
+ * rules. DESIGN.md explains it. Colours that carry a meaning are CSS variables
+ * (`--bw-…`, below); everything else comes from Mantine's own scales.
+ */
+
+/** @type {import('@mantine/core').MantineColorsTuple} */
+const ink = ['#eff5f4', '#dfeae7', '#c1d5d1', '#9dbab7', '#75999a', '#527a7e', '#365f65', '#22494f', '#10363d', '#0a282e'];
+
+/** @type {import('@mantine/core').MantineColorsTuple} greys with the ground's green in them */
+const gray = ['#f5f8f7', '#eaf0ee', '#e1eae7', '#d5e1dd', '#c3d2cd', '#8ba09c', '#567069', '#45605f', '#2c4a4d', '#10292e'];
+
+/** @type {import('@mantine/core').MantineColorsTuple} something went wrong */
+const red = ['#fdf0f0', '#fadddd', '#f2b8b9', '#e88f92', '#dc666b', '#cc444b', '#b62f38', '#9c242d', '#7f1c25', '#62141c'];
+
+export const theme = createTheme({
+  fontFamily: "'Figtree Variable', system-ui, sans-serif",
+  colors: { ink, gray, red },
+  primaryColor: 'ink',
+  primaryShade: 8,
+  black: gray[9],
+  defaultRadius: 'md',
+  cursorType: 'pointer',
+  fontSizes: { xs: '0.8125rem', sm: '0.875rem', md: '0.9375rem', lg: '1.0625rem', xl: '1.25rem' },
+  lineHeights: { xs: '1.4', sm: '1.45', md: '1.5', lg: '1.45', xl: '1.3' },
+  spacing: { xl: '1.5rem' },
+  headings: {
+    fontWeight: '650',
+    textWrap: 'balance',
+    sizes: {
+      h1: { fontSize: '1.625rem', lineHeight: '1.25' },
+      h2: { fontSize: '1.125rem', lineHeight: '1.35' },
+      h3: { fontSize: '0.9375rem', lineHeight: '1.4' },
+    },
+  },
+  components: {
+    Alert: Alert.extend({ defaultProps: { variant: 'light' } }),
+    Button: Button.extend({ defaultProps: { size: 'sm' } }),
+    Modal: Modal.extend({ defaultProps: { centered: true, overlayProps: { backgroundOpacity: 0.35 } } }),
+    Paper: Paper.extend({ defaultProps: { withBorder: true } }),
+    Skeleton: Skeleton.extend({ defaultProps: { radius: 'sm' } }),
+    Table: Table.extend({ defaultProps: { classNames: tableClasses } }),
+  },
+});
+
+/** @type {import('@mantine/core').CSSVariablesResolver} colours named for what they mean */
+export const cssVariablesResolver = () => ({
+  variables: {
+    '--bw-ready': '#1f8a63',
+    '--bw-ready-text': '#146548',
+    '--bw-ready-soft': '#e3f3ec',
+    '--bw-hold': '#c4552d',
+    '--bw-hold-text': '#8f3a1b',
+    '--bw-hold-soft': '#fbebe6',
+    '--bw-warning': '#b98a14',
+    '--bw-warning-text': '#6e5108',
+    '--bw-warning-soft': '#faf2dc',
+    '--bw-moving': '#3a6ea5',
+    '--bw-quiet': '#6b827e',
+    '--bw-tint-rose': '#f0c4bc',
+    '--bw-tint-gold': '#e9d7a3',
+    '--bw-tint-mint': '#a9d6c6',
+  },
+  light: {
+    '--mantine-color-dimmed': gray[6],
+    '--mantine-color-placeholder': '#647c77',
+    '--mantine-color-default-border': gray[4],
+  },
+  dark: {},
+});

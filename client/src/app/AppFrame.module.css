@@ -1,0 +1,37 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  background: var(--mantine-color-gray-0);
+}
+
+.menu {
+  padding: 1.5rem 0.875rem 1.25rem;
+  background: var(--mantine-color-gray-0);
+  border-color: var(--mantine-color-gray-2);
+}
+
+.name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mantine-color-ink-8);
+}
+
+.link {
+  margin-bottom: 0.125rem;
+  border-radius: var(--mantine-radius-md);
+  font-weight: 500;
+  color: var(--mantine-color-gray-7);
+
+  &[data-active] {
+    font-weight: 600;
+    color: var(--mantine-color-ink-8);
+    background: var(--mantine-color-ink-1);
+  }
+}
+
+.page {
+  background: var(--mantine-color-white);
+}

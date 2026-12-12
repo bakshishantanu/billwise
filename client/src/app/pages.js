@@ -1,0 +1,48 @@
+import { LayoutDashboard, ListChecks } from 'lucide-react';
+import { matchPath } from 'react-router';
+import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
+import { MyOrdersPage } from '../features/my-orders/MyOrdersPage.jsx';
+
+/** @typedef {'owner' | 'billing' | 'purchasing' | 'sales_rep'} Role */
+
+/**
+ * A page for signed-in users. The router, the guard and the menu all read this
+ * list, so a new page is one entry here.
+ * @typedef {object} Page
+ * @property {string} path
+ * @property {string} label
+ * @property {Role[]} roles who may open it; the server is the real guard
+ * @property {import('react').ComponentType} Component
+ * @property {import('lucide-react').LucideIcon} [icon] its icon in the menu; a page without one is not in the menu
+ */
+
+/** @type {Page[]} in menu order */
+export const PAGES = [
+  {
+    path: '/',
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    roles: ['owner', 'billing', 'purchasing'],
+    Component: DashboardPage,
+  },
+  { path: '/my-orders', label: 'My orders', icon: ListChecks, roles: ['sales_rep'], Component: MyOrdersPage },
+];
+
+/**
+ * The menu of a role.
+ * @param {Role} role
+ */
+export const menuFor = (role) => PAGES.filter((page) => page.icon && page.roles.includes(role));
+
+/**
+ * The page a role lands on after signing in: the first one in its menu.
+ * @param {Role} role
+ */
+export const startPath = (role) => menuFor(role)[0].path;
+
+/**
+ * @param {Role} role
+ * @param {string} pathname
+ */
+export const canOpen = (role, pathname) =>
+  PAGES.some((page) => page.roles.includes(role) && matchPath(page.path, pathname) !== null);

@@ -1,0 +1,52 @@
+.page {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 1.5rem 1rem;
+  overflow: hidden;
+  background: var(--mantine-color-gray-0);
+}
+
+/* The security lines run across the whole page, like the paper of a cheque book. */
+.lines {
+  inset: auto 0 0;
+  height: 72vh;
+}
+
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 25rem;
+  padding: 2rem;
+}
+
+.demo {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--mantine-color-gray-1);
+}
+
+.accounts {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.account {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.4375rem 0.625rem;
+  border-radius: var(--mantine-radius-sm);
+  font-size: var(--mantine-font-size-sm);
+
+  & span + span {
+    color: var(--mantine-color-gray-6);
+  }
+
+  &:hover {
+    background: var(--mantine-color-gray-1);
+  }
+}

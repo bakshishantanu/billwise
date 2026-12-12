@@ -1,0 +1,25 @@
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 0.9;
+  pointer-events: none;
+
+  & path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.rose {
+  stop-color: var(--bw-tint-rose);
+}
+
+.gold {
+  stop-color: var(--bw-tint-gold);
+}
+
+.mint {
+  stop-color: var(--bw-tint-mint);
+}

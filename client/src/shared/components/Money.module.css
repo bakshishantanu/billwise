@@ -1,0 +1,12 @@
+.money {
+  white-space: nowrap;
+
+  &[data-strong] {
+    font-weight: 600;
+  }
+
+  &[data-zero] {
+    font-weight: 400;
+    color: var(--mantine-color-gray-6);
+  }
+}

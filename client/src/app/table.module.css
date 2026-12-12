@@ -1,0 +1,23 @@
+/* Every table in Billwise: hairline rules, quiet headings, no boxes. */
+.table {
+  font-size: var(--mantine-font-size-sm);
+  --table-vertical-spacing: 0.625rem;
+  --table-horizontal-spacing: 0.5rem;
+}
+
+.th {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  color: var(--mantine-color-gray-6);
+  border-bottom: 1px solid var(--mantine-color-gray-4);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.td {
+  vertical-align: top;
+}
+
+.tr {
+  --table-border-color: var(--mantine-color-gray-1);
+}

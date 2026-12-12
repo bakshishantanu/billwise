@@ -1,31 +1,79 @@
-import { Button, Center, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Alert, Button, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
+import { CircleAlert, Info } from 'lucide-react';
+import { useState } from 'react';
+import { ChequeLines } from '../../shared/components/ChequeLines.jsx';
+import { DemoAccounts } from './DemoAccounts.jsx';
+import classes from './LoginPage.module.css';
+import { useSignIn } from './useSignIn.js';
 
-/** @param {import('react').FormEvent<HTMLFormElement>} event */
-function handleSubmit(event) {
-  // Sign-in is wired up with the auth feature; until then the form stays on the page.
-  event.preventDefault();
-}
+/** @param {{ expired: boolean }} props `expired` when the server ended the last session */
+export function LoginPage({ expired }) {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const signIn = useSignIn();
 
-export function LoginPage() {
+  /** @param {import('react').FormEvent<HTMLFormElement>} event */
+  function handleSubmit(event) {
+    event.preventDefault();
+    signIn.mutate({ email, password });
+  }
+
+  /**
+   * @param {string} demoEmail
+   * @param {string} demoPassword
+   */
+  function fillIn(demoEmail, demoPassword) {
+    setEmail(demoEmail);
+    setPassword(demoPassword);
+    signIn.reset();
+  }
+
   return (
-    <Center mih="100vh" bg="gray.0">
-      <Paper withBorder shadow="sm" p="xl" w={380}>
+    <main className={classes.page}>
+      <ChequeLines className={classes.lines} />
+      <Paper className={classes.card}>
         <form onSubmit={handleSubmit}>
           <Stack>
             <div>
               <Title order={1}>Billwise</Title>
-              <Text c="dimmed" size="sm">
-                Sign in to see what can be invoiced today.
-              </Text>
+              <Text c="dimmed">Sign in to see what can be invoiced today.</Text>
             </div>
-            <TextInput label="Email" name="email" type="email" autoComplete="username" required />
-            <PasswordInput label="Password" name="password" autoComplete="current-password" required />
-            <Button type="submit" fullWidth>
+            {expired && !signIn.error && (
+              <Alert color="ink" icon={<Info aria-hidden />} role="status">
+                Your session has ended. Sign in again to go on.
+              </Alert>
+            )}
+            {signIn.error && (
+              <Alert color="red" icon={<CircleAlert aria-hidden />}>
+                {signIn.error.message}
+              </Alert>
+            )}
+            <TextInput
+              label="Email"
+              name="email"
+              type="email"
+              autoComplete="username"
+              required
+              withAsterisk={false}
+              value={email}
+              onChange={(event) => setEmail(event.currentTarget.value)}
+            />
+            <PasswordInput
+              label="Password"
+              name="password"
+              autoComplete="current-password"
+              required
+              withAsterisk={false}
+              value={password}
+              onChange={(event) => setPassword(event.currentTarget.value)}
+            />
+            <Button type="submit" fullWidth loading={signIn.isPending}>
               Sign in
             </Button>
           </Stack>
         </form>
+        <DemoAccounts onChoose={fillIn} />
       </Paper>
-    </Center>
+    </main>
   );
 }

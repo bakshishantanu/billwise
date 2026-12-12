@@ -1,0 +1,16 @@
+/* What no single component owns. */
+body {
+  font-variant-numeric: tabular-nums lining-nums;
+  accent-color: var(--mantine-color-ink-8);
+  caret-color: var(--mantine-color-ink-8);
+}
+
+::selection {
+  background: var(--bw-tint-gold);
+  color: var(--mantine-color-ink-9);
+}
+
+:focus-visible {
+  outline: 2px solid var(--mantine-color-ink-6);
+  outline-offset: 2px;
+}
