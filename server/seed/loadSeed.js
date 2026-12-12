@@ -28,6 +28,7 @@ export async function loadSeed({ connection, useCases }) {
   await unitConversionModel(connection).insertMany(readSeedJson('unit-conversions.json'));
   await loadSuppliersAndPurchaseOrders(connection);
   await loadSalesOrders(connection, userIds);
+  await loadInvoices(connection);
   await loadApprovals(connection, userIds);
   await importShipmentFiles(useCases.imports);
 }
@@ -80,7 +81,6 @@ async function loadUsers(connection) {
 }
 
 /**
- * Sales orders, and the invoices that bill them.
  * @param {Connection} connection
  * @param {UserIds} userIds
  */
@@ -104,13 +104,17 @@ async function loadSalesOrders(connection, userIds) {
       })),
     })),
   );
+}
 
+/** @param {Connection} connection */
+async function loadInvoices(connection) {
+  const customerPos = new Map(readSeedCsv('sales-orders.csv').map((row) => [row.so_number, row.customer_po]));
   const invoices = Map.groupBy(readSeedCsv('invoices.csv'), (row) => row.invoice_no);
   await invoiceModel(connection).insertMany(
     [...invoices].map(([invoiceNumber, rows]) => ({
       invoiceNumber,
       soNumber: rows[0].so_number,
-      customerPo: orders.get(rows[0].so_number)?.[0].customer_po,
+      customerPo: customerPos.get(rows[0].so_number),
       invoiceDate: rows[0].invoice_date,
       lines: rows.map((row) => ({
         soLine: Number(row.so_line),

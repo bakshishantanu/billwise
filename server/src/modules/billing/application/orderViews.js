@@ -15,22 +15,32 @@ import { holdCodes } from './holdCodes.js';
 const nameOf = (names, code) => names.get(code) ?? code;
 
 /**
+ * What the list and the order page both say about an order.
+ * @param {OrderWithBillability} loaded
+ * @param {Names} names
+ */
+const orderSummary = ({ order, result }, names) => ({
+  soNumber: order.soNumber,
+  customerPo: order.customerPo,
+  rep: { id: order.repId, name: nameOf(names.reps, order.repId) },
+  status: result.repStatus,
+  warnings: result.warnings,
+  totals: result.totals,
+});
+
+/**
  * @param {OrderWithBillability} loaded
  * @param {Names} names
  * @returns {import('./views.js').OrderListItem}
  */
-export function orderListItem({ order, customer, poLines, result }, names) {
+export function orderListItem(loaded, names) {
+  const { customer, poLines, result } = loaded;
   const supplierCodes = new Set(poLines.map((line) => line.supplierCode));
   return {
-    soNumber: order.soNumber,
-    customerPo: order.customerPo,
+    ...orderSummary(loaded, names),
     customer: { code: customer.code, name: customer.name },
-    rep: { id: order.repId, name: nameOf(names.reps, order.repId) },
     suppliers: [...supplierCodes].toSorted().map((code) => ({ code, name: nameOf(names.suppliers, code) })),
-    status: result.repStatus,
     holdCodes: holdCodes(result),
-    warnings: result.warnings,
-    totals: result.totals,
   };
 }
 
@@ -40,17 +50,12 @@ export function orderListItem({ order, customer, poLines, result }, names) {
  * @returns {import('./views.js').OrderView}
  */
 export function orderView(loaded, names) {
-  const { order, customer, result } = loaded;
+  const { customer, result } = loaded;
   const { code, name, billingContact, policy } = customer;
   return {
-    soNumber: order.soNumber,
-    customerPo: order.customerPo,
-    rep: { id: order.repId, name: nameOf(names.reps, order.repId) },
+    ...orderSummary(loaded, names),
     customer: { code, name, billingContact, policy },
-    status: result.repStatus,
     complete: result.complete,
-    warnings: result.warnings,
-    totals: result.totals,
     lines: result.lines.map((figures) => orderLineView(figures, loaded, names)),
   };
 }
