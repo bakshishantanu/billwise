@@ -130,15 +130,15 @@ The [decision records](docs/adr) explain these and the others, with the options 
 ```mermaid
 erDiagram
   direction LR
+  SUPPLIER ||--o{ SHIPMENT_FILE : sends
+  SUPPLIER ||--o{ PURCHASE_ORDER : receives
+  SHIPMENT_FILE ||--o{ SHIPMENT_LINE : contains
+  PURCHASE_ORDER |o--o{ SHIPMENT_LINE : "is shipped by"
+  SALES_ORDER ||--o{ PURCHASE_ORDER : "is bought through"
+  SALES_ORDER ||--o{ SUBSTITUTION_APPROVAL : "may have"
+  SALES_ORDER ||--o{ INVOICE : "is billed by"
   CUSTOMER ||--o{ SALES_ORDER : places
   USER ||--o{ SALES_ORDER : "is the rep of"
-  SALES_ORDER ||--o{ INVOICE : "is billed by"
-  SALES_ORDER ||--o{ SUBSTITUTION_APPROVAL : "may have"
-  SALES_ORDER ||--o{ PURCHASE_ORDER : "is bought through"
-  SUPPLIER ||--o{ PURCHASE_ORDER : receives
-  SUPPLIER ||--o{ SHIPMENT_FILE : sends
-  PURCHASE_ORDER |o--o{ SHIPMENT_LINE : "is shipped by"
-  SHIPMENT_FILE ||--o{ SHIPMENT_LINE : contains
 ```
 
 Sales orders, purchase orders and invoices hold their lines inside them. Each purchase order line names the sales order line it was bought for, and each shipment line names its purchase order line. That chain is how a shipped box leads to an amount on an invoice.
