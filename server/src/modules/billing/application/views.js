@@ -122,4 +122,54 @@
  * @property {string} note
  */
 
+/**
+ * `GET /api/orders/:so/invoice-preview`: the invoice that could be created now.
+ * Also the one item in `details` of a 409 `BILLABLE_CHANGED`, where `lines` is
+ * empty when nothing is billable any more.
+ * @typedef {object} InvoicePreview
+ * @property {string} soNumber
+ * @property {string} customerPo
+ * @property {Party & { billingContact: { name: string, email: string } | null }} customer
+ * @property {boolean} allowPartialInvoices false: every line must be invoiced in full, so quantities are locked
+ * @property {Warning[]} warnings as on the order
+ * @property {InvoiceLineView[]} lines the billable lines at their full billable quantity, in SO-line order
+ * @property {number} totalPaise
+ */
+
+/**
+ * @typedef {object} InvoiceLineView
+ * @property {number} soLine
+ * @property {string} part
+ * @property {string} description
+ * @property {string} unit the SO unit
+ * @property {number} qty
+ * @property {number} unitPricePaise
+ * @property {number} amountPaise
+ * @property {string} note "" when there is nothing to say
+ */
+
+/**
+ * `POST /api/invoices` and `GET /api/invoices/:number`
+ * @typedef {InvoiceListItem & { lines: InvoiceLineView[] }} InvoiceView
+ */
+
+/**
+ * `GET /api/invoices`
+ * @typedef {object} InvoiceListView
+ * @property {InvoiceListItem[]} items newest first
+ * @property {number} page
+ * @property {number} pageSize
+ * @property {number} total
+ */
+
+/**
+ * @typedef {object} InvoiceListItem
+ * @property {string} invoiceNumber e.g. "INV-1003"
+ * @property {string} invoiceDate
+ * @property {string} soNumber
+ * @property {string} customerPo
+ * @property {Party} customer
+ * @property {number} totalPaise
+ */
+
 export {};

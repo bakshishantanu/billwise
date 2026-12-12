@@ -3,8 +3,9 @@
  * session commits together, or none do if `work` throws (ADR-0004).
  *
  * The driver retries `work` on transient transaction errors, so `work` must be
- * safe to run more than once: do reads and writes through the session only,
- * and no side effects outside the database.
+ * safe to run more than once: write through the session only, with no side
+ * effects outside the database. Read through it too, unless a write made first
+ * already keeps others out, as the invoice counter does (design §7.4).
  *
  * @template T
  * @param {import('mongoose').Connection} connection

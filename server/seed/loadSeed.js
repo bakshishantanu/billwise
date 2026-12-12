@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { hashPassword } from '../src/modules/auth/adapters/bcryptPasswords.js';
 import { userModel } from '../src/modules/auth/adapters/userModel.js';
+import { counterModel } from '../src/modules/billing/adapters/counterModel.js';
 import { invoiceModel } from '../src/modules/billing/adapters/invoiceModel.js';
 import { parsePaise, sumPaise } from '../src/modules/billing/domain/index.js';
 import { customerModel } from '../src/modules/catalog/adapters/customerModel.js';
@@ -31,6 +32,8 @@ export async function loadSeed({ connection, useCases }) {
   await loadInvoices(connection);
   await loadApprovals(connection, userIds);
   await importShipmentFiles(useCases.imports);
+  // Keep this last: the counter is the sign that everything before it was loaded.
+  await counterModel(connection).create({ _id: 'invoice', seq: readSeedJson('counters.json').invoice });
 }
 
 /**

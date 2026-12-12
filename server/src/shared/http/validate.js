@@ -5,10 +5,11 @@ import { AppError } from '../errors.js';
  * @property {import('zod').ZodType} [body]
  * @property {import('zod').ZodType} [query]
  * @property {import('zod').ZodType} [params]
+ * @property {import('zod').ZodType} [headers] names in lower case, as Node gives them
  */
 
 /** @type {Array<keyof RequestSchemas>} */
-const PARTS = ['body', 'query', 'params'];
+const PARTS = ['headers', 'params', 'query', 'body'];
 
 /**
  * Checks the request against zod schemas. On success the parsed values are put
