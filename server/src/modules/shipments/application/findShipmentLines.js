@@ -1,3 +1,5 @@
+import { countAsOf } from '../domain/countAsOf.js';
+
 /**
  * @typedef {import('./ports.js').StoredShipmentLine} StoredShipmentLine
  * @typedef {Omit<StoredShipmentLine, 'matchStatus' | 'duplicateOf'> & {
@@ -14,21 +16,20 @@
 export function createFindShipmentLines({ lines }) {
   /**
    * @param {Array<{ poNumber: string, poLine: number }>} poLines
+   * @param {{ asOf?: string }} [options] with `asOf` (ISO day), what was known
+   *   from the files dated on or before it
    * @returns {Promise<ShipmentLine[]>}
    */
-  return async (poLines) => {
+  return async (poLines, { asOf } = {}) => {
+    // A duplicate repeats the PO line too, so every line of a shipment is found.
     const found = await lines.findByPoLines(poLines);
-    const byId = new Map(found.map((line) => [line.id, line]));
-    return found.map(({ matchStatus, duplicateOf, ...line }) => {
-      // A duplicate repeats the PO line too, so the original is among the lines found.
-      const original = duplicateOf ? byId.get(duplicateOf) : undefined;
-      return {
-        ...line,
-        counted: matchStatus === 'matched' && duplicateOf === null,
-        duplicateOf: original
-          ? { fileName: original.fileName, rowNumber: original.rowNumber, shipmentId: original.shipmentId }
-          : null,
-      };
-    });
+    return countAsOf(found, asOf).map(({ matchStatus, original, ...line }) => ({
+      ...line,
+      duplicateOf: original && {
+        fileName: original.fileName,
+        rowNumber: original.rowNumber,
+        shipmentId: original.shipmentId,
+      },
+    }));
   };
 }

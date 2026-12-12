@@ -55,7 +55,7 @@ One row of a **Shipment file**: a quantity of a part, in a unit, shipped against
 _Avoid_: Shipment row, shipment
 
 **Duplicate shipment line**:
-A **Shipment line** that repeats an earlier one (same supplier, tracking, PO line, part, quantity and ship date) under a new shipment id; kept for the record but never counted.
+A **Shipment line** that repeats an earlier one (same supplier, tracking, PO line, part, quantity and ship date) under a new shipment id; kept for the record but never counted. Earlier means uploaded earlier, whatever the file dates; on a past **As-of date**, only **Shipment files** dated on or before it are compared.
 _Avoid_: Resend, double
 
 **Unmatched shipment line**:
