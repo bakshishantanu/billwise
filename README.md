@@ -188,7 +188,7 @@ If the app from `docker compose up` is still running, stop it first with `docker
 | `npm run build` | Build the client |
 | `npm run seed:reset` | **Deletes all Billwise data** and loads the demo data again |
 
-The tests need no Docker: they start their own MongoDB in memory. `npm install` downloads it, which takes a while on Windows (over 900 MB). Set `MONGOMS_DISABLE_POSTINSTALL=1` to skip that if you won't run the tests.
+The tests need no Docker: they start their own MongoDB in memory. It is downloaded once, by `npm install` or the first test run. On Windows that is over 900 MB; to leave it out of the install, set `MONGOMS_DISABLE_POSTINSTALL=1` first.
 
 ```
 server/   API: src/modules/<module>/{domain,application,adapters}, seed command, tests
