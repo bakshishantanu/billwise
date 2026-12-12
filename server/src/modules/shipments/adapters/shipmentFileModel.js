@@ -7,7 +7,7 @@ const shipmentFileSchema = new Schema({
   fileDate: { type: String, default: null },
   // SHA-256 of the bytes: the same content is one shipment file, whatever its name.
   contentHash: { type: String, required: true, unique: true },
-  // Null until sign-in exists and for files loaded by a script.
+  // Null for files loaded by a script.
   uploadedBy: { type: Schema.Types.ObjectId, default: null },
   uploadedAt: { type: Date, required: true },
   status: { type: String, enum: ['queued', 'processing', 'completed', 'failed'], required: true },

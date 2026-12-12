@@ -11,10 +11,13 @@
     "e2e-server": "node scripts/e2e-server.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
     "csv-parse": "^7.0.3",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.13.4",
     "multer": "^2.5.0",
     "pino": "^10.4.0",

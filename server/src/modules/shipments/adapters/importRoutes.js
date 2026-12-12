@@ -15,13 +15,12 @@ const ImportId = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/i, 'must be an 
  */
 export function importRoutes({ importShipmentFile, getImportJob, listImportJobs }) {
   const router = Router();
-  // Open for now: sign-in adds requirePermission('shipments:import') for owner, billing and purchasing (PRD §3.2).
 
   router.post('/', receiveCsvFiles, async (req, res) => {
     const results = [];
     // One after the other, so jobs are queued in upload order.
     for (const file of req.valid.files) {
-      results.push(await importShipmentFile(file));
+      results.push(await importShipmentFile({ ...file, uploadedBy: req.user.id }));
     }
     res.status(202).json(results);
   });

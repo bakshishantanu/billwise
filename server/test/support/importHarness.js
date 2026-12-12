@@ -1,39 +1,29 @@
 import path from 'node:path';
-import request from 'supertest';
-import { createApp, wireUseCases } from '../../src/app.js';
 import { parsePaise } from '../../src/modules/billing/domain/money.js';
-import { fixedClock } from '../../src/shared/clock.js';
-import { connectDb, prepareCollections } from '../../src/shared/db/connection.js';
 import { DATA_DIR, SEED_DIR, readCsv, readJson } from './seedScenario.js';
-import { memoryDbUri, silentLogger, testConfig } from './testEnv.js';
+import { startTestApp } from './testApp.js';
 
-export const NOW = '2026-12-12T09:00:00.000Z';
+export { NOW } from './testApp.js';
 
 /** @param {string} name e.g. "seed/aravali_2026-12-01.csv" */
 export const dataFile = (name) => path.join(DATA_DIR, name);
 
 /**
- * The real app on a database of its own.
+ * The real app on a database of its own. `upload` and `job` are signed in as billing.
  * @param {string} dbName
  */
 export async function startImportApp(dbName) {
-  const connection = await connectDb(memoryDbUri(dbName));
-  const logger = silentLogger();
-  const useCases = wireUseCases({ connection, logger, clock: fixedClock(NOW) });
-  await prepareCollections(connection);
-  const app = createApp({ config: testConfig(), logger, isDbUp: async () => true, useCases });
+  const api = await startTestApp(dbName);
 
   return {
-    app,
-    connection,
-    useCases,
-    shipmentLines: () => connection.model('ShipmentLine').find().sort({ fileDate: 1, rowNumber: 1 }).lean(),
+    ...api,
+    shipmentLines: () => api.connection.model('ShipmentLine').find().sort({ fileDate: 1, rowNumber: 1 }).lean(),
 
     /** Empties the database, then loads the seed suppliers and purchase orders. */
     async reset() {
-      await Promise.all(Object.values(connection.models).map((model) => model.deleteMany({})));
-      await connection.model('Supplier').insertMany(readJson('suppliers.json'));
-      await connection.model('PurchaseOrder').insertMany(seedPurchaseOrders());
+      await api.clearDatabase();
+      await api.connection.model('Supplier').insertMany(readJson('suppliers.json'));
+      await api.connection.model('PurchaseOrder').insertMany(seedPurchaseOrders());
     },
 
     /**
@@ -41,18 +31,18 @@ export async function startImportApp(dbName) {
      * @param {string[]} names files under data/
      */
     async upload(...names) {
-      const post = request(app).post('/api/imports');
+      const post = api.as('billing').post('/api/imports');
       for (const name of names) {
         post.attach('files', dataFile(name));
       }
       const res = await post;
-      await useCases.imports.waitForImports();
+      await api.useCases.imports.waitForImports();
       return res;
     },
 
     /** @param {string} fileId */
     async job(fileId) {
-      const res = await request(app).get(`/api/imports/${fileId}`);
+      const res = await api.as('billing').get(`/api/imports/${fileId}`);
       return res.body;
     },
   };

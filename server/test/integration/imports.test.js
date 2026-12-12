@@ -1,6 +1,6 @@
-import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { dataFile, startImportApp } from '../support/importHarness.js';
+import { USER_IDS } from '../support/testApp.js';
 
 describe('/api/imports', () => {
   /** @type {Awaited<ReturnType<typeof startImportApp>>} */
@@ -24,7 +24,7 @@ describe('/api/imports', () => {
       fileName: 'aravali_2026-12-01.csv',
       supplier: 'ARAVALI',
       fileDate: '2026-12-01',
-      uploadedBy: null,
+      uploadedBy: USER_IDS.billing,
       uploadedAt: '2026-12-12T09:00:00.000Z',
       status: 'completed',
       report: {
@@ -102,7 +102,8 @@ describe('/api/imports', () => {
   });
 
   it('refuses a request with a file that is not a CSV, and queues none of its files', async () => {
-    const res = await request(api.app)
+    const res = await api
+      .as('billing')
       .post('/api/imports')
       .attach('files', dataFile('seed/aravali_2026-12-01.csv'))
       .attach('files', dataFile('seed/suppliers.json'));
@@ -115,7 +116,7 @@ describe('/api/imports', () => {
   });
 
   it('refuses more than 10 files', async () => {
-    const post = request(api.app).post('/api/imports');
+    const post = api.as('billing').post('/api/imports');
     for (let i = 1; i <= 11; i += 1) {
       post.attach('files', Buffer.from(`${i}`), `vega_2026-12-${i}.csv`);
     }
@@ -132,7 +133,8 @@ describe('/api/imports', () => {
   });
 
   it('refuses a file over 2 MB', async () => {
-    const res = await request(api.app)
+    const res = await api
+      .as('billing')
       .post('/api/imports')
       .attach('files', Buffer.alloc(2 * 1024 * 1024 + 1, 'x'), 'vega_2026-12-02.csv');
 
@@ -141,7 +143,7 @@ describe('/api/imports', () => {
   });
 
   it('refuses a request without any file', async () => {
-    const res = await request(api.app).post('/api/imports').field('note', 'no file here');
+    const res = await api.as('billing').post('/api/imports').field('note', 'no file here');
 
     expect(res.status).toBe(422);
     expect(res.body.error).toMatchObject({
@@ -151,7 +153,8 @@ describe('/api/imports', () => {
   });
 
   it('refuses a file sent in another field', async () => {
-    const res = await request(api.app)
+    const res = await api
+      .as('billing')
       .post('/api/imports')
       .attach('attachment', dataFile('seed/aravali_2026-12-01.csv'));
 
@@ -163,7 +166,8 @@ describe('/api/imports', () => {
   });
 
   it('refuses a broken multipart body as bad input, not a server error', async () => {
-    const res = await request(api.app)
+    const res = await api
+      .as('billing')
       .post('/api/imports')
       .set('Content-Type', 'multipart/form-data; boundary=x')
       .send('--x\r\nContent-Disposition: form-data; name="files"; filename="vega_2026-12-02.csv"\r\n\r\nfile_da');
@@ -176,14 +180,14 @@ describe('/api/imports', () => {
   });
 
   it('answers 404 for an import that does not exist', async () => {
-    const res = await request(api.app).get('/api/imports/507f1f77bcf86cd799439011');
+    const res = await api.as('billing').get('/api/imports/507f1f77bcf86cd799439011');
 
     expect(res.status).toBe(404);
     expect(res.body.error).toEqual({ code: 'NOT_FOUND', message: 'No import with this id.', details: [] });
   });
 
   it('refuses an id that cannot be one', async () => {
-    const res = await request(api.app).get('/api/imports/latest');
+    const res = await api.as('billing').get('/api/imports/latest');
 
     expect(res.status).toBe(422);
     expect(res.body.error).toMatchObject({ code: 'VALIDATION_FAILED', details: [{ path: 'params.id' }] });
@@ -192,8 +196,8 @@ describe('/api/imports', () => {
   it('lists the file history newest first, one page at a time', async () => {
     await api.upload('seed/aravali_2026-12-01.csv', 'seed/vega_2026-12-02.csv', 'demo/invalid/vega_2026-12-12.csv');
 
-    const first = await request(api.app).get('/api/imports?pageSize=2');
-    const second = await request(api.app).get('/api/imports?pageSize=2&page=2');
+    const first = await api.as('billing').get('/api/imports?pageSize=2');
+    const second = await api.as('billing').get('/api/imports?pageSize=2&page=2');
 
     expect(first.status).toBe(200);
     expect(first.body).toMatchObject({
