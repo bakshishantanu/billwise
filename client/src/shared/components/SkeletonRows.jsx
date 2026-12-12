@@ -11,7 +11,7 @@ import { Skeleton, Table } from '@mantine/core';
  * one quiet line as wide as what is coming, so that the headings stay put.
  * @param {{ rows: number, columns: TableColumn[], height?: string }} props `height` of a real cell's content
  */
-export const SkeletonRows = ({ rows, columns, height = '1.25rem' }) =>
+export const SkeletonRows = ({ rows, columns, height = '1.3125rem' }) =>
   Array.from({ length: rows }, (_, row) => (
     <Table.Tr key={row} aria-hidden>
       {columns.map(({ label, width, amount }) => (
