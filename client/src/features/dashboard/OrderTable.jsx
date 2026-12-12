@@ -11,16 +11,16 @@ import classes from './OrderTable.module.css';
 /** @typedef {import('./orderSearch.js').OrderListItem} OrderListItem */
 /** @typedef {import('./orderSearch.js').SortField} SortField */
 
-/** @type {Array<{ label: string, sort?: SortField, amount?: boolean }>} */
+/** @type {Array<import('../../shared/components/SkeletonRows.jsx').TableColumn & { sort?: SortField }>} */
 const COLUMNS = [
-  { label: 'Order', sort: 'soNumber' },
-  { label: 'Customer and their PO', sort: 'customer' },
-  { label: 'Rep' },
-  { label: 'Suppliers' },
-  { label: 'Status' },
-  { label: 'Billable', sort: 'billable', amount: true },
-  { label: 'Held', sort: 'held', amount: true },
-  { label: 'Outstanding', sort: 'outstanding', amount: true },
+  { label: 'Order', width: 4, sort: 'soNumber' },
+  { label: 'Customer and their PO', width: 11, sort: 'customer' },
+  { label: 'Rep', width: 5.5 },
+  { label: 'Suppliers', width: 7 },
+  { label: 'Status', width: 8.5 },
+  { label: 'Billable', width: 6, sort: 'billable', amount: true },
+  { label: 'Held', width: 6, sort: 'held', amount: true },
+  { label: 'Outstanding', width: 6.5, sort: 'outstanding', amount: true },
 ];
 
 /**
@@ -42,7 +42,7 @@ export function OrderTable({ orders, sort, onSort }) {
           {orders ? (
             orders.map((order) => <OrderRow key={order.soNumber} order={order} />)
           ) : (
-            <SkeletonRows rows={10} columns={COLUMNS.length} height="2.375rem" />
+            <SkeletonRows rows={10} columns={COLUMNS} height="2.375rem" />
           )}
         </Table.Tbody>
       </Table>

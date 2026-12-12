@@ -1,9 +1,11 @@
 .page {
   position: relative;
   display: grid;
-  place-items: center;
+  place-items: start center;
   min-height: 100dvh;
-  padding: 1.5rem 1rem;
+
+  /* About the middle, from above: the card grows downwards when the demo accounts open. */
+  padding: max(1.5rem, 50dvh - 15rem) 1rem 1.5rem;
   overflow: hidden;
   background: var(--mantine-color-gray-0);
 }

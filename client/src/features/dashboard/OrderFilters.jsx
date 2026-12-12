@@ -48,7 +48,7 @@ export function OrderFilters({ params, onChange, total }) {
           comboboxProps={{ width: 'max-content', position: 'bottom-start' }}
         />
       ))}
-      <Text size="sm" c="dimmed" ml="auto" role="status">
+      <Text size="sm" c="dimmed" ml="auto" miw="7em" ta="right" role="status">
         {total !== undefined && countOf(total, 'sales order')}
       </Text>
     </Group>

@@ -13,8 +13,17 @@ import { importQuery, importsQuery, isUnfinished } from '../../shared/queries.js
 import classes from './ImportHistory.module.css';
 import { ImportFindings } from './ImportReport.jsx';
 
-const COLUMNS = ['File', 'File date', 'Uploaded', 'Status'];
-const AMOUNTS = ['Rows read', 'Counted', 'Duplicates', 'Errors'];
+const COLUMNS = [
+  { label: 'File', width: 11.5 },
+  { label: 'File date', width: 5 },
+  { label: 'Uploaded', width: 9.5 },
+  { label: 'Status', width: 5 },
+  { label: 'Rows read', width: 4.5, amount: true },
+  { label: 'Counted', width: 3.5, amount: true },
+  { label: 'Duplicates', width: 4.5, amount: true },
+  { label: 'Errors', width: 2.5, amount: true },
+];
+const COUNTS = COLUMNS.filter(({ amount }) => amount);
 
 /** Every file so far, newest first; each opens to its report. */
 export function ImportHistory() {
@@ -28,7 +37,6 @@ export function ImportHistory() {
         label="All files"
         result={useQuery(importsQuery(page))}
         columns={COLUMNS}
-        amounts={AMOUNTS}
         minWidth={820}
         empty={
           <Nothing title="No supplier files yet">
@@ -47,7 +55,7 @@ function ImportRow({ job: { fileId, fileName, fileDate, uploadedAt, status, repo
   const reportId = useId();
   const counts = report
     ? [report.rowsRead, report.counted, report.duplicatesIgnored.length, report.errors.length]
-    : AMOUNTS.map(() => '–');
+    : COUNTS.map(() => '–');
   return (
     <>
       <Table.Tr data-open={open || undefined} className={classes.job}>
@@ -62,14 +70,14 @@ function ImportRow({ job: { fileId, fileName, fileDate, uploadedAt, status, repo
           <StatusBadge code={status} />
         </Table.Td>
         {counts.map((count, column) => (
-          <Table.Td key={AMOUNTS[column]} ta="right" c={count === 0 ? 'dimmed' : undefined}>
+          <Table.Td key={COUNTS[column].label} ta="right" c={count === 0 ? 'dimmed' : undefined}>
             {count}
           </Table.Td>
         ))}
       </Table.Tr>
       {open && (
         <Table.Tr className={classes.report}>
-          <Table.Td colSpan={COLUMNS.length + AMOUNTS.length}>
+          <Table.Td colSpan={COLUMNS.length}>
             <StaysInView>
               <section id={reportId} aria-label={`Report of ${fileName}`}>
                 <LoadedReport fileId={fileId} />

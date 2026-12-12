@@ -1,4 +1,15 @@
 /* What no single component owns. */
+
+/* Arial in the measurements of Figtree, so that nothing moves when Figtree arrives. */
+@font-face {
+  font-family: 'Figtree Stand-in';
+  src: local('Arial');
+  size-adjust: 101%;
+  ascent-override: 94%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

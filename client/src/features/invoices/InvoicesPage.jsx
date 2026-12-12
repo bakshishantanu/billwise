@@ -8,6 +8,15 @@ import { PagedTable, usePageNumber } from '../../shared/components/PagedTable.js
 import { formatDate } from '../../shared/format.js';
 import { invoicesQuery } from '../../shared/queries.js';
 
+const COLUMNS = [
+  { label: 'Invoice', width: 4.5 },
+  { label: 'Date', width: 5 },
+  { label: 'Customer', width: 12.5 },
+  { label: 'Customer PO', width: 8 },
+  { label: 'Order', width: 4 },
+  { label: 'Total', width: 6, amount: true },
+];
+
 /** Every invoice, newest first. */
 export function InvoicesPage() {
   const page = usePageNumber();
@@ -17,8 +26,7 @@ export function InvoicesPage() {
       <PagedTable
         label="Invoices"
         result={useQuery(invoicesQuery(page))}
-        columns={['Invoice', 'Date', 'Customer', 'Customer PO', 'Order']}
-        amounts={['Total']}
+        columns={COLUMNS}
         minWidth={760}
         empty={
           <Nothing title="No invoices yet">

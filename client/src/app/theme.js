@@ -22,7 +22,7 @@ const red = ['#fef7f7', '#fdeeee', '#f2b8b9', '#e88f92', '#dc666b', '#cc444b', '
 const gold = ['#fdf9ee', '#faf2dc', '#f2e3b4', '#e9d7a3', '#d9b957', '#c9a032', '#b98a14', '#8f6b0c', '#6e5108', '#4f3a05'];
 
 export const theme = createTheme({
-  fontFamily: "'Figtree Variable', system-ui, sans-serif",
+  fontFamily: "'Figtree Variable', 'Figtree Stand-in', system-ui, sans-serif",
   colors: { ink, gray, red, gold },
   primaryColor: 'ink',
   primaryShade: 8,
