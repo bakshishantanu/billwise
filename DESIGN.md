@@ -181,7 +181,7 @@ Few things move, but each is slow enough to be seen: a movement nobody notices i
 | The card of a file just brought in | unrolls where the list begins, 400 ms; its report fades in, 400 ms | the file was taken, then the wait is over |
 | Another page | the old one clears in 120 ms, the new one rises 0.75rem into place, 320 ms; the mark in the menu slides to its link | it is the same desk with another sheet on it |
 | A list that was filtered, sorted or turned to another page | the old rows clear in 120 ms and the new ones come in, 320 ms, under headings that stay where they are | it is the same list |
-| The cheque lines | printed from left to right, 1.4 s, when an amount arrives that was waited for; from then on two ribbons of threads that drift without end and give way to the pointer, behind the sign-in form, the amount that can be invoiced and an invoice just made | the mark of money that can be invoiced |
+| The cheque lines | printed from left to right, 1.4 s, when an amount arrives that was waited for; from then on two ribbons of threads that drift without end, behind the sign-in form, the amount that can be invoiced and an invoice just made | the mark of money that can be invoiced |
 
 **The Still Figures Rule.** An amount, date or count never counts up, slides or waits for a movement. The lines drift behind an amount, never through it.
 
@@ -189,7 +189,7 @@ Few things move, but each is slow enough to be seen: a movement nobody notices i
 
 Every movement can be turned round halfway: a window that is closed while it opens goes back from where it is. People who ask their computer for less motion get none of this; only the loading bars go on fading, and the cheque lines are a still picture.
 
-The threads are drawn 30 times a second, and not at all while they are out of sight: decoration may not keep a processor busy.
+The threads are drawn 60 times a second at most, and not at all while they are out of sight: decoration may not keep a processor busy. They don't answer to the pointer: they are paper, not a control.
 
 Nothing else moves either. The scrollbar is always there, so a page that grows is never pushed sideways. A page opens at its top, and Back returns to where one was. Choosing in a list moves neither the words in it nor the page. Columns keep their width whatever rows they hold. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
 
