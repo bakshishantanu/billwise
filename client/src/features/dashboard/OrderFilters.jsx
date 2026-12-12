@@ -30,6 +30,7 @@ export function OrderFilters({ params, onChange, total }) {
     <Group gap="xs" mb="sm" role="search" aria-label="Find sales orders">
       <SearchField
         label="Search order, customer, PO or part"
+        hint="Order, customer, PO or part"
         value={params.get('q') ?? ''}
         onChange={(q) => onChange({ q }, { replace: true })}
       />

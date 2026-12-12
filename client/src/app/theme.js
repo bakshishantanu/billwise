@@ -67,7 +67,7 @@ export const cssVariablesResolver = () => ({
   },
   light: {
     '--mantine-color-dimmed': gray[6],
-    '--mantine-color-placeholder': '#647c77',
+    '--mantine-color-placeholder': '#5f7772',
     '--mantine-color-default-border': gray[4],
   },
   dark: {},

@@ -3,7 +3,7 @@ import { matchPath } from 'react-router';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { MyOrdersPage } from '../features/my-orders/MyOrdersPage.jsx';
 
-/** @typedef {'owner' | 'billing' | 'purchasing' | 'sales_rep'} Role */
+/** @typedef {import('../shared/labels.js').Role} Role */
 
 /**
  * A page for signed-in users. The router, the guard and the menu all read this
