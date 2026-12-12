@@ -15,6 +15,10 @@ export function createMongoUsers(connection) {
       const user = await User.findById(id).lean();
       return user && toUser(user);
     },
+    async findByIds(ids) {
+      const users = await User.find({ _id: { $in: ids } }).lean();
+      return users.map(toUser);
+    },
   };
 }
 

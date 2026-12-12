@@ -1,4 +1,5 @@
 import { Types } from 'mongoose';
+import { shipmentFileModel } from './shipmentFileModel.js';
 import { shipmentLineModel } from './shipmentLineModel.js';
 
 /**
@@ -7,6 +8,7 @@ import { shipmentLineModel } from './shipmentLineModel.js';
  */
 export function createMongoShipmentLines(connection) {
   const ShipmentLine = shipmentLineModel(connection);
+  const ShipmentFile = shipmentFileModel(connection);
   return {
     newId: () => new Types.ObjectId().toString(),
     async findCounted(supplier, session) {
@@ -21,6 +23,37 @@ export function createMongoShipmentLines(connection) {
         lines.map(({ id, ...line }) => ({ ...line, _id: id, fileId })),
         { session },
       );
+    },
+    async findByPoLines(poLines) {
+      if (poLines.length === 0) {
+        return []; // MongoDB refuses an empty $or.
+      }
+      const lines = await ShipmentLine.find({
+        $or: poLines.map(({ poNumber, poLine }) => ({ poNumber, poLine })),
+      })
+        .sort({ fileDate: 1, rowNumber: 1, _id: 1 })
+        .lean();
+      const files = await ShipmentFile.find({ _id: { $in: lines.map((line) => line.fileId) } })
+        .select('fileName')
+        .lean();
+      const fileNames = new Map(files.map((file) => [file._id.toString(), file.fileName]));
+      return lines.map((line) => ({
+        id: line._id.toString(),
+        fileName: fileNames.get(line.fileId.toString()) ?? '',
+        rowNumber: line.rowNumber,
+        shipmentId: line.shipmentId,
+        poNumber: line.poNumber,
+        poLine: line.poLine,
+        partShipped: line.partShipped,
+        normalisedPart: line.normalisedPart,
+        qty: line.qty,
+        uom: line.uom,
+        shipDate: line.shipDate,
+        carrier: line.carrier,
+        tracking: line.tracking,
+        matchStatus: line.matchStatus,
+        duplicateOf: line.duplicateOf?.toString() ?? null,
+      }));
     },
   };
 }

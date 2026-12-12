@@ -46,10 +46,32 @@
  */
 
 /**
+ * A shipment line as stored, with the name of its shipment file.
+ * @typedef {object} StoredShipmentLine
+ * @property {string} id
+ * @property {string} fileName
+ * @property {number} rowNumber
+ * @property {string} shipmentId
+ * @property {string} poNumber
+ * @property {number} poLine
+ * @property {string} partShipped
+ * @property {string} normalisedPart
+ * @property {number} qty
+ * @property {string} uom
+ * @property {string} shipDate
+ * @property {string} carrier
+ * @property {string} tracking
+ * @property {'matched' | 'unmatched'} matchStatus
+ * @property {string | null} duplicateOf id of the line this one repeats
+ */
+
+/**
  * @typedef {object} ShipmentLines
  * @property {() => string} newId
  * @property {(supplier: string, session: Session) => Promise<CountedLine[]>} findCounted the supplier's counted lines so far
  * @property {(fileId: string, lines: ClassifiedLine[], session: Session) => Promise<void>} insert
+ * @property {(poLines: Array<{ poNumber: string, poLine: number }>) => Promise<StoredShipmentLine[]>} findByPoLines
+ *   duplicates included, by file date, then row
  */
 
 /**
