@@ -1,0 +1,42 @@
+/**
+ * Short names for the codes the API sends, for chips, badges and filters. The
+ * full sentence always comes from the server (`explanation`, `label`).
+ */
+
+/**
+ * @typedef {import('../../../server/src/modules/billing/domain/types.js').HoldCode} HoldCode
+ * @typedef {import('../../../server/src/modules/billing/domain/types.js').RepStatusCode} RepStatusCode
+ */
+
+/** @typedef {'owner' | 'billing' | 'purchasing' | 'sales_rep'} Role */
+
+/** @type {Record<HoldCode, string>} */
+export const HOLD_LABELS = {
+  HELD_CUSTOMER_POLICY: 'Waiting for whole order',
+  SUBSTITUTION_UNAPPROVED: 'Wrong part shipped',
+  UNKNOWN_UOM: 'Unit not recognised',
+  CANCELLED_BUT_SHIPPED: 'Cancelled but shipped',
+};
+
+/** @type {Record<string, string>} */
+export const WARNING_LABELS = {
+  MISSING_BILLING_CONTACT: 'No billing contact',
+};
+
+/** @type {Record<RepStatusCode, string>} in the order an order goes through them */
+export const ORDER_STATUS_LABELS = {
+  WAITING_ON_SUPPLIER: 'Waiting on supplier',
+  PARTLY_SHIPPED: 'Partly shipped',
+  READY_TO_BILL: 'Ready to bill',
+  ON_HOLD: 'On hold',
+  BILLED: 'Billed',
+  CANCELLED: 'Cancelled',
+};
+
+/** @type {Record<Role, string>} also names the owner of a hold: who acts next */
+export const ROLE_LABELS = {
+  owner: 'Owner',
+  billing: 'Billing',
+  purchasing: 'Purchasing',
+  sales_rep: 'Sales rep',
+};
