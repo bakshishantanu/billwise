@@ -85,6 +85,8 @@ const DifferingOrder = ({ order }) => (
     <Table.Td ta="right">
       <Money paise={order.billwisePaise} strong />
     </Table.Td>
-    <Table.Td ta="right">{formatDifference(order.differencePaise)}</Table.Td>
+    <Table.Td ta="right" className={classes.difference}>
+      {formatDifference(order.differencePaise)}
+    </Table.Td>
   </Table.Tr>
 );

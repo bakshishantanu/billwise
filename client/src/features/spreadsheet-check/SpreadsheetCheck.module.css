@@ -36,3 +36,8 @@
   margin: 0.25rem 0 0;
   color: var(--mantine-color-gray-6);
 }
+
+/* A line may break after a minus sign. */
+.difference {
+  white-space: nowrap;
+}

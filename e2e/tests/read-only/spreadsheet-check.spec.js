@@ -21,3 +21,18 @@ test('the gap between the old spreadsheet and Billwise is explained to the last 
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ ...screenshot('spreadsheet-check'), fullPage: true });
 });
+
+test('a difference keeps its minus sign on a narrower screen', async ({ page, signInAs }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signInAs(USERS.owner);
+  await page.goto('/spreadsheet-check');
+  const difference = page.getByRole('row', { name: /SO-5002/ }).getByRole('cell').last();
+  await expect(difference).toHaveText('−₹1,65,000.00');
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await difference.evaluate((cell) => {
+    const text = document.createRange();
+    text.selectNodeContents(cell);
+    return new Set([...text.getClientRects()].map((line) => line.top)).size;
+  });
+  expect(lines).toBe(1);
+});
