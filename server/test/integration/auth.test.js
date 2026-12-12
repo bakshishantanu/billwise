@@ -97,7 +97,22 @@ describe('/api/auth', () => {
         details: [{ path: 'body.email' }, { path: 'body.password' }],
       });
     });
-    // +login
+
+    it('refuses the 11th login within a minute, and only in the app that got them', async () => {
+      const attempt = { email: 'nobody', password: 'x' };
+      for (let i = 1; i <= 10; i += 1) {
+        expect((await login(attempt)).status).toBe(422);
+      }
+
+      const eleventh = await login(attempt);
+
+      expect(eleventh.status).toBe(429);
+      expect(eleventh.body).toEqual({
+        error: { code: 'RATE_LIMITED', message: 'Too many requests. Please wait a minute and try again.', details: [] },
+      });
+      const elsewhere = await request(api.newApp()).post('/api/auth/login').send(attempt);
+      expect(elsewhere.status).toBe(422);
+    });
   });
 
   describe('GET /me', () => {
@@ -182,7 +197,5 @@ describe('/api/auth', () => {
       expect(res.status).toBe(401);
       expect(res.body).toEqual(UNAUTHENTICATED);
     });
-    // +me
   });
-  // +describe
 });

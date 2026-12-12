@@ -45,5 +45,20 @@ describe('who can reach what', () => {
       error: { code: 'FORBIDDEN', message: "Your role doesn't allow this.", details: [] },
     });
   });
-  // +permissions
+
+  it('refuses the 31st upload within a minute, but never the polling of imports', async () => {
+    const app = api.newApp();
+    const billing = request.agent(app).set('Authorization', api.authorization('billing'));
+    for (let i = 1; i <= 30; i += 1) {
+      await billing.get('/api/imports');
+      expect((await billing.post('/api/imports')).status).toBe(422);
+    }
+
+    const upload = await billing.post('/api/imports');
+    const poll = await billing.get('/api/imports');
+
+    expect(upload.status).toBe(429);
+    expect(upload.body.error.code).toBe('RATE_LIMITED');
+    expect(poll.status).toBe(200);
+  });
 });

@@ -24,6 +24,7 @@ import { withTransaction } from './shared/db/withTransaction.js';
 import { createErrorHandler, notFoundHandler } from './shared/http/errorHandler.js';
 import { createGuards } from './shared/http/guards.js';
 import { healthRouter } from './shared/http/health.js';
+import { limitPerMinute } from './shared/http/rateLimit.js';
 
 /** @typedef {ReturnType<typeof wireUseCases>} UseCases */
 
@@ -97,8 +98,9 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   const { requireSignIn, requirePermission } = createGuards({ readToken: useCases.auth.readToken, can });
 
   app.use('/api', healthRouter(isDbUp));
-  app.use('/api/auth/login', loginRoutes(useCases.auth));
+  app.use('/api/auth/login', limitPerMinute(10), loginRoutes(useCases.auth));
   app.use('/api/auth/me', requireSignIn, meRoutes(useCases.auth));
+  app.post('/api/imports', limitPerMinute(30));
   app.use('/api/imports', requirePermission('shipments:import'), importRoutes(useCases.imports));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
