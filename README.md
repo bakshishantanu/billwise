@@ -57,6 +57,8 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 | ![SO-5002: the resent shipment is marked as a duplicate and ignored](docs/images/order-trace.png) | ![The old spreadsheet and Billwise side by side](docs/images/spreadsheet-check.png) |
 | <p align="center"><strong>An order on hold</strong></p> | <p align="center"><strong>An invoice, created</strong></p> |
 | ![SO-5001: the customer does not accept partial invoices](docs/images/order-on-hold.png) | ![Invoice INV-1003](docs/images/invoice-created.png) |
+| <p align="center"><strong>The dashboard</strong></p> | <p align="center"><strong>Recording a substitute approval</strong></p> |
+| ![What can be invoiced now, what is held and why, and every sales order](docs/images/dashboard.png) | ![The customer of SO-5011 agrees to another UPS than the one ordered](docs/images/substitute-approval.png) |
 
 ### The billing rules
 
