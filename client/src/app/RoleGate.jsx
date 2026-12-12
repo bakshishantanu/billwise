@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Navigate, useOutletContext } from 'react-router';
 import { startPath } from './pages.js';
 import { MessagePage } from './MessagePage.jsx';
@@ -10,6 +11,9 @@ import { MessagePage } from './MessagePage.jsx';
 export function RoleGate({ page }) {
   /** @type {import('../shared/queries.js').User} */
   const { role } = useOutletContext();
+  useEffect(() => {
+    document.title = `${page.label} – Billwise`;
+  }, [page.label]);
   if (page.roles.includes(role)) {
     return <page.Component />;
   }

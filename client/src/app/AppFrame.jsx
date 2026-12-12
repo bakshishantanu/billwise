@@ -1,7 +1,8 @@
 import { AppShell, Burger, Button, NavLink, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { LogOut } from 'lucide-react';
-import { Link, useMatch } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { Link, useLocation, useMatch } from 'react-router';
 import { ROLE_LABELS } from '../shared/labels.js';
 import { endSession } from '../shared/session.js';
 import classes from './AppFrame.module.css';
@@ -25,6 +26,20 @@ function MenuLink({ page, onOpen }) {
   );
 }
 
+/** Opening another page takes the keyboard and the screen reader to it. The first page is left to the browser. */
+function useFocusOnNewPage() {
+  const main = useRef(/** @type {HTMLElement | null} */ (null));
+  const { pathname } = useLocation();
+  const lastPathname = useRef(pathname);
+  useEffect(() => {
+    if (lastPathname.current !== pathname) {
+      lastPathname.current = pathname;
+      main.current?.focus();
+    }
+  }, [pathname]);
+  return main;
+}
+
 /**
  * The menu of the user's role around every page. On a narrow screen it folds
  * away behind a button.
@@ -32,12 +47,23 @@ function MenuLink({ page, onOpen }) {
  */
 export function AppFrame({ user, children }) {
   const [menuOpen, menu] = useDisclosure(false);
+  const main = useFocusOnNewPage();
   return (
     <AppShell
       header={{ height: { base: 52, md: 0 } }}
       navbar={{ width: 220, breakpoint: 'md', collapsed: { mobile: !menuOpen } }}
       padding={{ base: 'md', md: 'xl' }}
     >
+      <a
+        href="#main"
+        className={classes.skip}
+        onClick={(event) => {
+          event.preventDefault();
+          main.current?.focus();
+        }}
+      >
+        Skip to content
+      </a>
       <AppShell.Header className={classes.header} hiddenFrom="md">
         <Burger opened={menuOpen} onClick={menu.toggle} size="sm" aria-label="Menu" />
         <span className={classes.name}>Billwise</span>
@@ -70,7 +96,7 @@ export function AppFrame({ user, children }) {
           </Button>
         </AppShell.Section>
       </AppShell.Navbar>
-      <AppShell.Main className={classes.page}>{children}</AppShell.Main>
+      <AppShell.Main ref={main} id="main" tabIndex={-1} className={classes.page}>{children}</AppShell.Main>
     </AppShell>
   );
 }
