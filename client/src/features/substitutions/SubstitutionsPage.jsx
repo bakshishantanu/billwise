@@ -28,11 +28,12 @@ function useFormLink() {
 /** Which other parts customers agreed to; recording such an approval, and taking one back. */
 export function SubstitutionsPage() {
   const form = useFormLink();
+  // Kept while its window closes, so the words don't vanish before the window does.
   const [revoking, setRevoking] = useState(/** @type {Approval | null} */ (null));
   const [asking, setAsking] = useState(false);
   const [still, setStill] = useState(true);
   const [outcome, setOutcome] = useState(/** @type {Approval | null} */ (null));
-  const window = { still, sending: useIsSending(), returnFocus: outcome === null };
+  const behaviour = { still, sending: useIsSending(), returnFocus: outcome === null };
 
   /** @param {import('react').MouseEvent} event */
   function startOver(event) {
@@ -61,7 +62,7 @@ export function SubstitutionsPage() {
           setAsking(true);
         }}
       />
-      <ActionWindow {...window} opened={form.opened} onClose={form.close} title="Record an approval" size="36rem">
+      <ActionWindow {...behaviour} opened={form.opened} onClose={form.close} title="Record an approval" size="36rem">
         <ApprovalForm
           link={form.link}
           onRecorded={(approval) => {
@@ -70,7 +71,7 @@ export function SubstitutionsPage() {
           }}
         />
       </ActionWindow>
-      <ActionWindow {...window} opened={asking} onClose={() => setAsking(false)} title="Revoke this approval?" size="30rem">
+      <ActionWindow {...behaviour} opened={asking} onClose={() => setAsking(false)} title="Revoke this approval?" size="30rem">
         <RevokeQuestion
           approval={revoking}
           onKeep={() => setAsking(false)}

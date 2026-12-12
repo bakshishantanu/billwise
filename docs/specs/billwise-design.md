@@ -118,7 +118,7 @@ Lines are embedded where they are owned by one parent (SO, PO, Invoice). Shipmen
 | salesorders | `soNumber` unique; `repId`; `customerCode` |
 | purchaseorders | `poNumber` unique; `lines.soNumber` |
 | unitconversions | unique `(part, fromUnit, toUnit)`; `part: null` = generic rule |
-| substitutionapprovals | `(soNumber, soLine, active)` |
+| substitutionapprovals | `(soNumber, soLine, substitutePart)` unique while `active`: revoked ones stay, and a part can be approved again |
 | shipmentfiles | `contentHash` unique — status `queued/processing/completed/failed`, report |
 | shipmentlines | `dedupeKey` (non-unique); `(poNumber, poLine)`; `fileId`; fields include `duplicateOf`, `matchStatus` (`matched/unmatched`), `rowNumber` |
 | invoices | `invoiceNumber` unique; `idempotencyKey` unique; `soNumber` — stored whole: customer `{code,name}`, lines with part, description and unit, `createdBy`, `createdAt` (both null for invoices sent before Billwise) |
@@ -161,7 +161,7 @@ Per SO line:
 
 **Vocabulary (see `docs/GLOSSARY.md`):**
 - **Line status:** one per line, from the table above.
-- **Hold:** `{ code, qty, unit, amountPaise, owner, explanation }` for quantity that is not billable: `HELD_CUSTOMER_POLICY`, `SUBSTITUTION_UNAPPROVED`, `UNKNOWN_UOM`, `CANCELLED_BUT_SHIPPED`.
+- **Hold:** `{ code, qty, unit, amountPaise, owner, explanation }` for quantity that is not billable: `HELD_CUSTOMER_POLICY`, `SUBSTITUTION_UNAPPROVED`, `UNKNOWN_UOM`, `CANCELLED_BUT_SHIPPED`. A `SUBSTITUTION_UNAPPROVED` hold also has `shippedParts`, as on the supplier's papers.
 - **Flag:** information with no held quantity: `UOM_CONVERTED`, `SUBSTITUTION_APPROVED`, `OVER_SHIPPED` (with the excess), `DUPLICATE_SHIPMENT_IGNORED`.
 - **Warning:** order level: `MISSING_BILLING_CONTACT`.
 - `UNMATCHED_SHIPMENT` belongs to a shipment line, not an SO line: it appears only in the import report and the exceptions queue.
@@ -229,7 +229,7 @@ The sheet's own `note` is shown verbatim next to the row. The golden test assert
 
 ### 7.6 Exceptions (F10), substitutions (F11), policy (F12), audit (F13)
 - **Exceptions** are derived on each request from the engine and the shipment lines. Queues: cancelled-but-shipped, unapproved substitutions, unmatched shipments, over-shipments, duplicates detected, outstanding PO lines by supplier. Built by the author in Code0 (Task 3). **Stable `refId`s:** line-based queues (cancelled-but-shipped, unapproved substitution, over-shipped) use `<soNumber>:<soLine>` (e.g. `SO-5004:2`); row-based queues (unmatched, duplicate) use the shipment line `_id`; outstanding PO lines use `<poNumber>:<poLine>` (e.g. `PO-7002:1`). An acknowledgement stays attached if the item later changes (documented limitation). "Mark handled" stores an `exceptionack` with a note. Handled items move to a "Handled" tab and don't disappear. Recording a substitution approval from the unapproved queue is one click into F11's form.
-- **Substitutions:** `POST /api/substitutions` takes `{ soNumber, soLine, substitutePart, approvedBy, approvedOn, sourceNote }`. `POST /api/substitutions/:id/revoke` revokes one. A revoke is refused if the approved quantity has already been invoiced (409), to keep the invoice history consistent.
+- **Substitutions:** `POST /api/substitutions` takes `{ soNumber, soLine, substitutePart, approvedBy, approvedOn, sourceNote }`. `POST /api/substitutions/:id/revoke` revokes one. A revoke is refused if the approved quantity has already been invoiced (409), to keep the invoice history consistent. A revoke and an invoice of the same goods can't both succeed: the revoke writes to the invoice counter in its transaction, so one of the two has to start again and sees the other's result. The substitute is stored without the supplier's prefix, in capitals. Both changes are written to the audit log.
 - **Policy:** `PATCH /api/customers/:code/policy` takes `{ allowPartialInvoices, paymentTermsDays }`. Billability is recomputed on the next read.
 - **Audit:** an `AuditLog` port. Every use case that changes something writes `{ actorId, action, entity, entityId, before, after, at }` inside its transaction where there is one. `GET /api/audit` is paginated and filterable by action.
 
@@ -271,6 +271,7 @@ Pagination format: `{ items, page, pageSize, total }`.
 | `/my-orders` | sales_rep | Their orders with the rep-facing status and billed/billable/outstanding amounts. Opens a read-only order view. |
 | `/imports` | owner, billing, purchasing | Dropzone. Per-file progress and import report (rows read, matched, duplicates, warnings, errors with row numbers). File history. |
 | `/invoices`, `/invoices/:n` | owner, billing | List and detail. |
+| `/substitutions` | owner, billing, purchasing | Every approval, revoked ones too; record one, revoke one. `?order=SO-5011&line=1&part=VG-UPS-1K5` opens the form with that filled in; the order page links there from a wrong part. |
 | `/exceptions` | owner, billing, purchasing | Tabs per queue; mark handled; record a substitution. |
 | `/customers`, `/customers/:code` | owner, billing (edit) | Contact, notes, policy form. |
 | `/spreadsheet-check` | owner, billing | Two totals side by side, a difference split (over-billing risk vs missed revenue), and per-order rows with reasons. |

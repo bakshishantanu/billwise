@@ -26,7 +26,7 @@ Open <http://localhost:4000>. The demo data is loaded on the first start. Every 
 |---|---|---|
 | `neha@meridianlab.example` | Billing | Everything |
 | `vikram@meridianlab.example` | Owner | Everything |
-| `farhan@meridianlab.example` | Purchasing | Dashboard, orders and imports |
+| `farhan@meridianlab.example` | Purchasing | Dashboard, orders, imports and substitute approvals |
 | `rohan@`, `kavya@` or `sana@meridianlab.example` | Sales rep | Only their own orders |
 
 ### A five-minute tour
@@ -47,6 +47,7 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 - **Dashboard.** The total that can be invoiced, what is held and why, and every order with search, filters and sorting.
 - **Order page.** Each line can be opened to see where its figures come from: the purchase order, every shipment row (with file and row number) and the invoices.
 - **Imports.** Upload up to ten supplier files. Each gets a report. One bad row rejects the whole file, so nothing is half imported.
+- **Substitute approvals.** When a customer agrees to another part than the one ordered, record who agreed and when. What shipped of it can then be invoiced. An approval can be revoked until its goods are invoiced.
 - **Invoices.** Check the invoice first; quantities can be lowered, never raised. Invoice numbers have no gaps, and a double-click can't create two.
 - **Spreadsheet check.** Billwise against the old spreadsheet, with a cause for every rupee of difference.
 - **My orders.** Sales reps see whether their orders have shipped and been billed, and if not, why.
@@ -128,6 +129,8 @@ Everything is under `/api`, needs a token from `POST /api/auth/login`, and check
 | `GET /orders/:so/invoice-preview` | What an invoice would contain |
 | `POST /invoices` | Create an invoice; needs an `Idempotency-Key` header |
 | `GET /invoices`, `GET /invoices/:number` | Invoice list; one invoice |
+| `GET /substitutions`, `POST /substitutions` | Substitute approvals; record one |
+| `POST /substitutions/:id/revoke` | Take an approval back, unless its goods are invoiced |
 | `POST /imports` | Upload files; answers `202` and imports in the background |
 | `GET /imports`, `GET /imports/:id` | File history; one report |
 | `GET /spreadsheet-check` | Billwise against the old spreadsheet |
@@ -170,7 +173,7 @@ docs/     requirements, design, glossary, decision records
 ### Tests
 
 - **Billing rules:** plain functions, tested without a database. The edge cases are worked out by hand in the tests.
-- **API:** every endpoint against a real MongoDB, including two people invoicing the same order at once.
+- **API:** every endpoint against a real MongoDB, including two people invoicing the same order at once, and an approval revoked while its goods are being invoiced.
 - **Golden test:** loads the demo data and checks every order and total against figures fixed beforehand.
 - **Browser:** the flow above, every page for its role, and the keyboard. They check figures and text, not pixels.
 
@@ -178,7 +181,7 @@ Each push runs all of these on GitHub, and also starts the Docker setup from not
 
 ## Known limits
 
-- **Not built yet:** a page for purchasing problems, and pages to change substitution approvals and customer billing rules. Today those come from the demo data. New invoices are logged, but there is no page to read the log.
+- **Not built yet:** a page for purchasing problems, and a page to change customer billing rules; today those come from the demo data. New invoices and approvals are logged, but there is no page to read the log.
 - **One server only.** The import queue lives in memory. If the server restarts during an import, that file is marked as failed and must be uploaded again.
 - **Made for dozens of orders, not thousands.** The order list works out every order before it filters.
 - **Sign-in lasts 8 hours and can't be cancelled earlier.** The token is kept in the browser tab, where a script on the page could read it. Billwise loads no scripts from other sites.

@@ -21,12 +21,12 @@ export const isByKeyboard = (event) => event.detail === 0;
  *   children: import('react').ReactNode,
  * }} props `still` opens it without movement; `returnFocus` is false when something else takes the focus after it
  */
-export const ActionWindow = ({ still, sending, ...window }) => (
+export const ActionWindow = ({ still, sending, ...modal }) => (
   <Modal
     transitionProps={still ? { duration: 0 } : undefined}
     closeOnClickOutside={false}
     closeOnEscape={!sending}
     closeButtonProps={{ 'aria-label': 'Close', disabled: sending }}
-    {...window}
+    {...modal}
   />
 );

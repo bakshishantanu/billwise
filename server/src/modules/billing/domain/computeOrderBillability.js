@@ -42,11 +42,11 @@ const sumQty = (items) => items.reduce((total, item) => total + item.qty, 0);
  * @param {number} qty in `unit`
  * @param {string} unit
  * @param {number | null} amountPaise null when the value is unknown
- * @param {Pick<Hold, 'explanation' | 'shippedParts'>} words
+ * @param {Pick<Hold, 'explanation' | 'shippedParts'>} details
  * @returns {Hold}
  */
-function hold(code, qty, unit, amountPaise, words) {
-  return { code, qty, unit, amountPaise, owner: HOLD_OWNER[code], ...words };
+function hold(code, qty, unit, amountPaise, details) {
+  return { code, qty, unit, amountPaise, owner: HOLD_OWNER[code], ...details };
 }
 
 /**
@@ -57,11 +57,11 @@ function hold(code, qty, unit, amountPaise, words) {
  * @param {HoldCode} code
  * @param {string} soUnit
  * @param {I[]} items
- * @param {(qty: number, otherUnit: string | null, unitItems: I[]) => Pick<Hold, 'explanation' | 'shippedParts'>} wordsFor
+ * @param {(qty: number, otherUnit: string | null, unitItems: I[]) => Pick<Hold, 'explanation' | 'shippedParts'>} detailsFor
  *   otherUnit is null when the items are in the SO unit
  * @returns {Hold[]}
  */
-function holdsByUnit(code, soUnit, items, wordsFor) {
+function holdsByUnit(code, soUnit, items, detailsFor) {
   /** @type {Map<string, I[]>} */
   const byUnit = new Map();
   for (const item of items.filter((held) => held.qty > 0)) {
@@ -74,7 +74,7 @@ function holdsByUnit(code, soUnit, items, wordsFor) {
     const known = unitItems.map((item) => item.amountPaise).filter((amount) => amount !== null);
     const amountPaise = known.length === unitItems.length ? sumPaise(known) : null;
     const otherUnit = unit === unitKey(soUnit) ? null : unit;
-    return hold(code, qty, unit, amountPaise, wordsFor(qty, otherUnit, unitItems));
+    return hold(code, qty, unit, amountPaise, detailsFor(qty, otherUnit, unitItems));
   });
 }
 

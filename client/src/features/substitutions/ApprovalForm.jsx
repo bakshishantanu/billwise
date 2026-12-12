@@ -61,12 +61,13 @@ export function ApprovalForm({ link, onRecorded }) {
       fill({ [name]: event.currentTarget.value }),
   });
 
-  const refused = record.error && Object.keys(refusedFields(record.error)).length === 0;
+  // What no field can show.
+  const refusal = Object.keys(problems).length === 0 ? record.error : null;
   return (
     <form ref={form} onSubmit={send} noValidate>
       <Stack>
         <Text size="sm">Once the customer agrees to another part than the one ordered, what shipped of it can be invoiced.</Text>
-        {refused && <Problem title={record.error.message} />}
+        {refusal && <Problem title={refusal.message} />}
         <Group align="flex-start">
           <TextInput
             flex="1 1 9rem"
