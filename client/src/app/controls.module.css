@@ -12,3 +12,14 @@
   outline: 1px solid var(--input-bd-focus);
   outline-offset: 0;
 }
+
+/* A button gives a little under the pointer. */
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition: transform var(--bw-press) var(--bw-ease-out);
+
+    &:active:not(:focus-visible, :disabled, [data-disabled], [data-loading]) {
+      transform: scale(0.97);
+    }
+  }
+}

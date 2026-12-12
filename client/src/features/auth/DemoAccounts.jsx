@@ -1,4 +1,4 @@
-import { Button, Code, Collapse, Text, UnstyledButton } from '@mantine/core';
+import { Button, Code, Text, UnstyledButton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ChevronDown } from 'lucide-react';
 import { ROLE_LABELS } from '../../shared/labels.js';
@@ -25,7 +25,7 @@ export function DemoAccounts({ onChoose }) {
       >
         Demo accounts
       </Button>
-      <Collapse expanded={open} id="demo-accounts" keepMounted={false}>
+      <div id="demo-accounts" hidden={!open}>
         <ul className={classes.accounts}>
           {DEMO_ACCOUNTS.map(({ name, email, role }) => (
             <li key={email}>
@@ -38,7 +38,7 @@ export function DemoAccounts({ onChoose }) {
         <Text size="sm" c="dimmed" px="0.625rem">
           Choose one to fill in the form. They all use the password <Code>{DEMO_PASSWORD}</Code>
         </Text>
-      </Collapse>
+      </div>
     </div>
   );
 }

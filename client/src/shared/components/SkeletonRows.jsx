@@ -1,17 +1,23 @@
 import { Skeleton, Table } from '@mantine/core';
 
 /**
- * Table rows while the real ones load: as high as a real row, one quiet line
- * in each cell.
- * @param {{ rows: number, columns: number, height?: string }} props `height` of a real cell's content
+ * A table column: its heading, the `width` of what it usually holds, in rem,
+ * and whether it is a number, set to the right.
+ * @typedef {{ label: string, width: number, amount?: boolean }} TableColumn
  */
-export const SkeletonRows = ({ rows, columns, height = '1.25rem' }) =>
+
+/**
+ * Table rows while the real ones load: as high as a real row, and in each cell
+ * one quiet line as wide as what is coming, so that the headings stay put.
+ * @param {{ rows: number, columns: TableColumn[], height?: string }} props `height` of a real cell's content
+ */
+export const SkeletonRows = ({ rows, columns, height = '1.3125rem' }) =>
   Array.from({ length: rows }, (_, row) => (
     <Table.Tr key={row} aria-hidden>
-      {Array.from({ length: columns }, (__, column) => (
-        <Table.Td key={column}>
+      {columns.map(({ label, width, amount }) => (
+        <Table.Td key={label}>
           <div style={{ height, paddingTop: '0.1875rem' }}>
-            <Skeleton height="0.875rem" width="80%" />
+            <Skeleton height="0.875rem" width={`${width}rem`} ml={amount ? 'auto' : 0} />
           </div>
         </Table.Td>
       ))}

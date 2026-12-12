@@ -166,6 +166,26 @@ Long values wrap: a customer's name, a purchase order number, a part. Amounts, d
 
 Flat. Depth comes from rules and from the ground against paper. Only things that truly float (menus, windows) have Mantine's soft shadow.
 
+## Motion
+
+Few things move, all of them small and quick, and only `opacity`, `transform` and the edge of a clip. The speeds and curves are `--bw-` variables in the theme file.
+
+| What | How | Why |
+| --- | --- | --- |
+| A button under the pointer | gives to 97%, 150 ms | it was pressed |
+| The invoice window | from 98% and clear, 250 ms; leaves in 150 ms | it comes to the front |
+| What opens under a table row | fades in over the last 4 px, 180 ms, while the arrow turns | it belongs to that row |
+| The report of a file just read | fades in where it stands, 180 ms | the wait is over |
+| The cheque lines of an invoice just created | printed from left to right, 700 ms | the one moment worth marking |
+
+**The Still Figures Rule.** An amount, date or count never counts up, slides or waits for a movement. The amount of a new invoice is there before its lines are.
+
+**The Still Hands Rule.** What is opened with the keyboard is simply there. So are rows, sorting, filters, pages, menus and their lists.
+
+Every movement can be turned round halfway: a window that is closed while it opens goes back from where it is. People who ask their computer for less motion get none of this.
+
+Nothing else moves either. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
+
 ## Shapes
 
 Corners of 8 px on inputs, buttons, the cheque and windows; 4 px on small parts; chips are pills. Borders are always 1 px and go all the way round. Status marks differ in shape as well as colour: a filled dot (ready, billed), a ring (waiting), a half-filled ring (partly shipped), a square (on hold), a dash (cancelled), a tilted red square (a file that failed).
@@ -212,7 +232,7 @@ A dashed control edge on the ground colour. Under the pointer or a dragged file 
 Icon and word on the ground colour; the current page in ink on the ink tint. Each page names itself in the browser's tab ("Imports – Billwise"), and opening one moves the focus to its content. The first stop of the Tab key is a link past the menu.
 
 ### States
-Loading: pale bars on the lines where the text will be, at the height of real rows. Empty: what is missing and what would fill it. Error: the server's own words and a Try again button, on pale red. A page past the end of a list says so and leads back to the first. People who ask their computer for less motion get none.
+Loading: pale bars on the lines where the text will be, at the height of real rows. Empty: what is missing and what would fill it. Error: the server's own words and a Try again button, on pale red. A page past the end of a list says so and leads back to the first.
 
 ## Do's and Don'ts
 

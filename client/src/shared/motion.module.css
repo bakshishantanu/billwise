@@ -1,0 +1,31 @@
+/*
+ * The few things that move when they appear. Each ends where it would have stood
+ * anyway, so nothing waits for it. DESIGN.md says what moves and what never does.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* What opens under a table row, out of the row above it. */
+  .opens {
+    transition:
+      opacity var(--bw-appear) var(--bw-ease-out),
+      transform var(--bw-appear) var(--bw-ease-out);
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  /* An answer that was waited for. Figures in it stay where they are. */
+  .arrives {
+    transition: opacity var(--bw-appear) var(--bw-ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* Opened with the keyboard, it is simply there. */
+table:has([aria-expanded='true']:focus-visible) .opens {
+  transition: none;
+}

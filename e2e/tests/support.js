@@ -10,8 +10,11 @@ export const USERS = { owner: 'vikram', billing: 'neha', purchasing: 'farhan', s
 
 export const TOKENS_FILE = path.join(import.meta.dirname, '..', 'test-results', 'tokens.json');
 
-/** @param {string} name */
-export const screenshot = (name) => path.join(import.meta.dirname, '..', 'screenshots', `${name}.png`);
+/** Where a picture goes, and that it shows everything at rest. @param {string} name */
+export const screenshot = (name) => ({
+  path: path.join(import.meta.dirname, '..', 'screenshots', `${name}.png`),
+  animations: /** @type {const} */ ('disabled'),
+});
 
 /** @param {string} user */
 const tokenOf = (user) => JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'))[user];

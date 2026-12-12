@@ -11,7 +11,7 @@ test('a file with a mistake is rejected whole, and names the row', async ({ page
   await expect(card).toContainText(/Row 3.*Error in qty.*"two" is not a positive whole number\./);
   await expect(page.getByRole('row', { name: /vega_2026-12-12\.csv/ })).toContainText('Rejected');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('import-rejected'), fullPage: true });
+  await page.screenshot({ ...screenshot('import-rejected'), fullPage: true });
 });
 
 test('a file that was imported before changes nothing', async ({ page, signInAs }) => {
@@ -37,7 +37,7 @@ test('a file that raises questions names the order lines', async ({ page, signIn
   const overShipped = findings.filter({ hasText: 'More shipped than ordered' });
   await expect(overShipped).toContainText('12 shipped against 10 ordered');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('import-findings') });
+  await page.screenshot(screenshot('import-findings'));
   await overShipped.getByRole('link', { name: 'SO-5002' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'SO-5002' })).toBeVisible();
 });

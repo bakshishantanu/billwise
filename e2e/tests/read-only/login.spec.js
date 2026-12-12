@@ -7,7 +7,7 @@ test('signing in through the form opens the dashboard, and signing out closes it
 
   await page.getByRole('button', { name: 'Demo accounts' }).click();
   await expect(page.getByRole('button', { name: /Vikram Rao/ })).toBeVisible();
-  await page.screenshot({ path: screenshot('login') });
+  await page.screenshot(screenshot('login'));
 
   await page.getByRole('button', { name: /Neha Kulkarni/ }).click();
   await expect(page.getByLabel('Email')).toHaveValue('neha@meridianlab.example');

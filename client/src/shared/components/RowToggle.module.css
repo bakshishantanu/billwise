@@ -23,6 +23,12 @@
     rotate: 90deg;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(:focus-visible) svg {
+      transition: rotate var(--bw-appear) var(--bw-ease-out);
+    }
+  }
+
   @media (hover: hover) {
     &:hover {
       text-decoration: underline;

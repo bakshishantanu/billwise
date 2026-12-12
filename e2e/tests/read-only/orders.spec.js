@@ -15,7 +15,7 @@ test('SO-5002 shows the resent shipment it ignored', async ({ page, signInAs }) 
   await expect(resend).toContainText('Repeats row 4 of aravali_2026-12-01.csv');
   await expect(trace.getByRole('row', { name: /ARV-30415 BlueDart/ })).toContainText('Counted');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('order-trace'), fullPage: true });
+  await page.screenshot({ ...screenshot('order-trace'), fullPage: true });
 });
 
 test('SO-5001 says why it is held, and why there is no invoice to create', async ({ page, signInAs }) => {
@@ -31,7 +31,7 @@ test('SO-5001 says why it is held, and why there is no invoice to create', async
   await expect(button).toHaveAttribute('aria-disabled', 'true');
   await button.focus();
   await expect(page.getByRole('tooltip')).toHaveText('What has shipped is held back: waiting for whole order.');
-  await page.screenshot({ path: screenshot('order-held') });
+  await page.screenshot(screenshot('order-held'));
 });
 
 test('the invoice window adds up what is chosen, and creates nothing by itself', async ({ page, signInAs }) => {
@@ -42,7 +42,7 @@ test('the invoice window adds up what is chosen, and creates nothing by itself',
   const dialog = page.getByRole('dialog', { name: 'New invoice for SO-5003' });
   await expect(dialog).toContainText('ordered PH-MTR, shipped approved substitute PH-MTR-B');
   await expect(dialog).toContainText('Rupees one lakh sixty-six thousand six hundred and four only');
-  await page.screenshot({ path: screenshot('invoice-window') });
+  await page.screenshot(screenshot('invoice-window'));
   await dialog.getByRole('textbox', { name: 'Quantity of line 1, PH-MTR' }).fill('2');
   await dialog.getByRole('checkbox', { name: 'Invoice line 2, PIP-200' }).uncheck();
   await expect(dialog).toContainText('Rupees thirty-six thousand four hundred only');

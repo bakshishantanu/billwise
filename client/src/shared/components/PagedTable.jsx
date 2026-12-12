@@ -16,14 +16,13 @@ export const usePageNumber = () => useSearchParams()[0].get('page') ?? '1';
  * @param {{
  *   label: string,
  *   result: import('@tanstack/react-query').UseQueryResult<{ items: Item[], page: number, pageSize: number, total: number }>,
- *   columns: string[],
- *   amounts: string[],
+ *   columns: import('./SkeletonRows.jsx').TableColumn[],
  *   minWidth: number,
  *   empty: import('react').ReactNode,
  *   row: (item: Item) => import('react').ReactNode,
- * }} props `amounts` are the headings of the number columns, which come last; `row` gives an item's keyed table row
+ * }} props `row` gives an item's keyed table row
  */
-export function PagedTable({ label, result: { data, error, refetch }, columns, amounts, minWidth, empty, row }) {
+export function PagedTable({ label, result: { data, error, refetch }, columns, minWidth, empty, row }) {
   const [, setParams] = useSearchParams();
   if (error) {
     return <LoadError error={error} onRetry={refetch} />;
@@ -40,18 +39,15 @@ export function PagedTable({ label, result: { data, error, refetch }, columns, a
         <Table highlightOnHover>
           <Table.Thead>
             <Table.Tr>
-              {columns.map((label) => (
-                <Table.Th key={label}>{label}</Table.Th>
-              ))}
-              {amounts.map((label) => (
-                <Table.Th key={label} ta="right">
+              {columns.map(({ label, amount }) => (
+                <Table.Th key={label} ta={amount ? 'right' : undefined}>
                   {label}
                 </Table.Th>
               ))}
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
-            {data ? data.items.map((item) => row(item)) : <SkeletonRows rows={5} columns={columns.length + amounts.length} />}
+            {data ? data.items.map((item) => row(item)) : <SkeletonRows rows={5} columns={columns} />}
           </Table.Tbody>
         </Table>
       </WideTable>

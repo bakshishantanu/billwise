@@ -7,6 +7,16 @@ import { PagedTable, usePageNumber } from '../../shared/components/PagedTable.js
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { ordersQuery } from '../../shared/queries.js';
 
+const COLUMNS = [
+  { label: 'Order', width: 4 },
+  { label: 'Customer', width: 12.5 },
+  { label: 'Customer PO', width: 8 },
+  { label: 'Status', width: 7 },
+  { label: 'Billed', width: 6, amount: true },
+  { label: 'Billable', width: 6, amount: true },
+  { label: 'Outstanding', width: 6.5, amount: true },
+];
+
 /** A sales rep's own orders: has it shipped, has it been billed, and if not, why? */
 export function MyOrdersPage() {
   const page = usePageNumber();
@@ -16,8 +26,7 @@ export function MyOrdersPage() {
       <PagedTable
         label="My orders"
         result={useQuery(ordersQuery(new URLSearchParams({ page })))}
-        columns={['Order', 'Customer', 'Customer PO', 'Status']}
-        amounts={['Billed', 'Billable', 'Outstanding']}
+        columns={COLUMNS}
         minWidth={820}
         empty={
           <Nothing title="No orders yet">

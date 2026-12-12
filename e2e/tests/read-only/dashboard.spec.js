@@ -19,7 +19,7 @@ test('the dashboard shows what can be invoiced and what is held', async ({ page,
   await expect(orderNumbers(page)).toHaveCount(11);
   await expect(page.getByRole('row', { name: /SO-5008/ })).toContainText('No billing contact');
   await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({ path: screenshot('dashboard') });
+  await page.screenshot(screenshot('dashboard'));
 });
 
 test('filters, search and sort live in the address', async ({ page, signInAs }) => {
@@ -46,7 +46,7 @@ test('filters, search and sort live in the address', async ({ page, signInAs }) 
 
   await page.getByRole('searchbox').fill('no such order');
   await expect(page.getByRole('heading', { name: 'No sales order matches' })).toBeVisible();
-  await page.screenshot({ path: screenshot('dashboard-nothing-found') });
+  await page.screenshot(screenshot('dashboard-nothing-found'));
 });
 
 test('a sales rep starts on their own orders and has no dashboard', async ({ page, signInAs }) => {
@@ -57,5 +57,5 @@ test('a sales rep starts on their own orders and has no dashboard', async ({ pag
   await expect(orderNumbers(page)).toHaveText(['SO-5001', 'SO-5004', 'SO-5006', 'SO-5011']);
   await expect(page.getByRole('row', { name: /SO-5001/ })).toContainText('On hold (waiting for the whole order)');
   await expect(page.getByRole('navigation', { name: 'Main menu' })).not.toContainText('Dashboard');
-  await page.screenshot({ path: screenshot('my-orders') });
+  await page.screenshot(screenshot('my-orders'));
 });

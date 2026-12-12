@@ -36,8 +36,8 @@ export const RuledListSkeleton = ({ rows }) => (
   <div className={classes.list} aria-hidden>
     {Array.from({ length: rows }, (_, row) => (
       <div key={row} className={classes.row}>
-        <Skeleton width="55%" height="1.45em" />
-        <Skeleton width="25%" height="1.45em" />
+        <Skeleton width="55%" height="1.48em" />
+        <Skeleton width="25%" height="1.48em" />
       </div>
     ))}
   </div>

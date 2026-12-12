@@ -21,8 +21,23 @@ const red = ['#fef7f7', '#fdeeee', '#f2b8b9', '#e88f92', '#dc666b', '#cc444b', '
 /** @type {import('@mantine/core').MantineColorsTuple} something to know; holds nothing back */
 const gold = ['#fdf9ee', '#faf2dc', '#f2e3b4', '#e9d7a3', '#d9b957', '#c9a032', '#b98a14', '#8f6b0c', '#6e5108', '#4f3a05'];
 
+/** Starts fast and settles: what appears, leaves or gives way. */
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+
+/** Windows come a hair closer as they open, and leave faster than they came. */
+const WINDOW_MOTION = {
+  transition: {
+    in: { opacity: 1, transform: 'scale(1)' },
+    out: { opacity: 0, transform: 'scale(0.98)' },
+    transitionProperty: 'opacity, transform',
+  },
+  duration: 250,
+  exitDuration: 150,
+  timingFunction: EASE_OUT,
+};
+
 export const theme = createTheme({
-  fontFamily: "'Figtree Variable', system-ui, sans-serif",
+  fontFamily: "'Figtree Variable', 'Figtree Stand-in', system-ui, sans-serif",
   colors: { ink, gray, red, gold },
   primaryColor: 'ink',
   primaryShade: 8,
@@ -44,11 +59,11 @@ export const theme = createTheme({
   },
   components: {
     Alert: Alert.extend({ defaultProps: { variant: 'light' } }),
-    Button: Button.extend({ defaultProps: { size: 'sm' } }),
+    Button: Button.extend({ defaultProps: { size: 'sm' }, classNames: { root: controlClasses.button } }),
     Checkbox: Checkbox.extend({ classNames: { input: controlClasses.checkbox } }),
     Input: Input.extend({ classNames: { wrapper: controlClasses.field, input: controlClasses.input } }),
     Modal: Modal.extend({
-      defaultProps: { centered: true, overlayProps: { backgroundOpacity: 0.35 } },
+      defaultProps: { overlayProps: { backgroundOpacity: 0.35 }, transitionProps: WINDOW_MOTION },
       styles: { title: { fontSize: '1.125rem', fontWeight: 650 } },
     }),
     Paper: Paper.extend({ defaultProps: { withBorder: true } }),
@@ -57,7 +72,7 @@ export const theme = createTheme({
   },
 });
 
-/** @type {import('@mantine/core').CSSVariablesResolver} colours named for what they mean */
+/** @type {import('@mantine/core').CSSVariablesResolver} colours named for what they mean, and the few speeds and curves things move with */
 export const cssVariablesResolver = () => ({
   variables: {
     '--bw-control': '#7c918c',
@@ -75,6 +90,11 @@ export const cssVariablesResolver = () => ({
     '--bw-tint-rose': '#f0c4bc',
     '--bw-tint-gold': '#e9d7a3',
     '--bw-tint-mint': '#a9d6c6',
+    '--bw-ease-out': EASE_OUT,
+    '--bw-ease-in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
+    '--bw-press': '150ms',
+    '--bw-appear': '180ms',
+    '--bw-print': '700ms',
   },
   light: {
     '--mantine-color-dimmed': gray[6],

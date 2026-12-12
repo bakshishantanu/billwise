@@ -1,6 +1,6 @@
 import { Button, Modal, Tooltip, VisuallyHidden } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { InvoiceWindow } from './InvoiceWindow.jsx';
 import { useIsCreating } from './useCreateInvoice.js';
 
@@ -11,12 +11,21 @@ import { useIsCreating } from './useCreateInvoice.js';
  */
 export function CreateInvoice({ soNumber, blockedBy }) {
   const [opened, { open, close }] = useDisclosure(false);
+  const [still, setStill] = useState(false);
   const sending = useIsCreating();
   const reasonId = useId();
   return (
     <>
       {blockedBy === null ? (
-        <Button onClick={open}>Create invoice</Button>
+        <Button
+          onClick={(event) => {
+            // A press of Enter or Space counts no clicks: what the keyboard opens is simply there.
+            setStill(event.detail === 0);
+            open();
+          }}
+        >
+          Create invoice
+        </Button>
       ) : (
         <Tooltip label={blockedBy} events={{ hover: true, focus: true, touch: true }} multiline maw="20rem" position="bottom-end">
           <Button data-disabled aria-disabled aria-describedby={reasonId} onClick={(event) => event.preventDefault()}>
@@ -30,6 +39,7 @@ export function CreateInvoice({ soNumber, blockedBy }) {
         onClose={close}
         title={`New invoice for ${soNumber}`}
         size="50rem"
+        transitionProps={still ? { duration: 0 } : undefined}
         closeOnClickOutside={false}
         closeOnEscape={!sending}
         closeButtonProps={{ 'aria-label': 'Close', disabled: sending }}
