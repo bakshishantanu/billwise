@@ -11,6 +11,13 @@
  * @property {string} message
  */
 
+/**
+ * One valid row: a shipment line before it has an id.
+ * @typedef {Omit<import('./classifyShipmentLines.js').ParsedShipmentLine, 'id'> & {
+ *   fileDate: string, shipmentId: string, shipLine: number, carrier: string
+ * }} ShipmentFileLine
+ */
+
 /** The columns of every shipment file (PRD §11.4). */
 const COLUMNS = [
   'file_date',
@@ -125,6 +132,7 @@ function rowErrors(row, named) {
 /**
  * @param {number} rowNumber
  * @param {Record<string, string>} row cells by column
+ * @returns {ShipmentFileLine}
  */
 function toLine(rowNumber, row) {
   return {
@@ -147,7 +155,7 @@ function toLine(rowNumber, row) {
 /**
  * Checks one shipment file and reads its lines (design §7.2).
  * @param {{ fileName: string, header: string[], records: Array<{ rowNumber: number, values: string[] }> }} file
- * @returns {{ lines: Array<ReturnType<typeof toLine>> } | { errors: RowError[] }}
+ * @returns {(NamedFile & { lines: ShipmentFileLine[] }) | { errors: RowError[] }}
  */
 export function validateShipmentFile({ fileName, header, records }) {
   /** @type {RowError[]} */
@@ -180,5 +188,5 @@ export function validateShipmentFile({ fileName, header, records }) {
       lines.push(toLine(rowNumber, row));
     }
   }
-  return errors.length > 0 ? { errors } : { lines };
+  return named && errors.length === 0 ? { ...named, lines } : { errors };
 }

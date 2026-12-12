@@ -54,6 +54,8 @@ function check(rows, { fileName = 'aravali_2026-12-01.csv', header = HEADER } = 
 describe('validateShipmentFile', () => {
   it('turns a valid record into a shipment line, counting the header as row 1', () => {
     expect(check([cells()])).toEqual({
+      supplier: 'ARAVALI',
+      fileDate: '2026-12-01',
       lines: [
         {
           rowNumber: 2,
