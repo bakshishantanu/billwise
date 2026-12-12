@@ -9,6 +9,8 @@ const moving = (page) => page.evaluate(() => document.getAnimations().length);
  */
 const setInMotion = (button) =>
   button.evaluate(async (element) => {
+    // What is turned round halfway takes less time, so whatever still moves comes to its end first.
+    await Promise.allSettled(document.getAnimations().filter(({ transitionProperty }) => transitionProperty).map(({ finished }) => finished));
     // A real click counts one; a key press counts none.
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
     const seen = {};
@@ -37,6 +39,40 @@ test('a line slides open and shut, long enough to be seen', async ({ page, signI
   await expect(trace).toBeVisible();
   expect((await setInMotion(line))['grid-template-rows']).toBeGreaterThanOrEqual(VISIBLE);
   await expect(trace).toBeHidden();
+});
+
+test('the demo accounts slide open and shut', async ({ page }) => {
+  await page.goto('/login');
+  const button = page.getByRole('button', { name: 'Demo accounts' });
+  const account = page.getByText('Neha Kulkarni');
+
+  expect((await setInMotion(button))['grid-template-rows']).toBeGreaterThanOrEqual(VISIBLE);
+  await expect(account).toBeVisible();
+  expect((await setInMotion(button))['grid-template-rows']).toBeGreaterThanOrEqual(VISIBLE);
+  await expect(account).toBeHidden();
+});
+
+test('the list of a filter unrolls, and rolls up once something is chosen', async ({ page, signInAs }) => {
+  await signInAs(USERS.billing);
+  await page.goto('/');
+  const filter = page.getByRole('combobox', { name: 'Status' });
+  await expect(page.getByText('Ready to invoice on 7 sales orders')).toBeVisible();
+
+  expect((await setInMotion(filter))['clip-path']).toBeGreaterThanOrEqual(200);
+  const choice = page.getByRole('option', { name: 'On hold' });
+  expect((await setInMotion(choice))['clip-path']).toBeGreaterThanOrEqual(100);
+  await expect(choice).toBeHidden();
+  await expect(filter).toHaveValue('On hold');
+});
+
+test('the menu of a narrow screen slides in and out', async ({ page, signInAs }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await signInAs(USERS.billing);
+  await page.goto('/');
+  const button = page.getByRole('button', { name: 'Menu' });
+  expect((await setInMotion(button)).transform).toBeGreaterThanOrEqual(200);
+  await expect(page.getByRole('link', { name: 'Imports' })).toBeInViewport();
+  expect((await setInMotion(button)).transform).toBeGreaterThanOrEqual(200);
 });
 
 test('the invoice window rises into place, long enough to be seen', async ({ page, signInAs }) => {

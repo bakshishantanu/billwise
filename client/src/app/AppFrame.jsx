@@ -66,7 +66,7 @@ export function AppFrame({ user, children }) {
         Skip to content
       </a>
       <AppShell.Header className={classes.header} hiddenFrom="md">
-        <Burger opened={menuOpen} onClick={menu.toggle} size="sm" transitionDuration={0} aria-label="Menu" />
+        <Burger opened={menuOpen} onClick={menu.toggle} size="sm" transitionDuration={280} aria-label="Menu" />
         <span className={classes.name}>Billwise</span>
       </AppShell.Header>
       <AppShell.Navbar aria-label="Main menu" className={classes.menu}>

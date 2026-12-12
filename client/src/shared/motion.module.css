@@ -65,6 +65,6 @@
 }
 
 /* What the keyboard opens or closes is simply there, or gone. */
-table:has([aria-expanded]:focus-visible) :is(.unfolds, .leaves) {
+:is(table:has([aria-expanded]:focus-visible), :has(> [aria-expanded]:focus-visible)) :is(.unfolds, .leaves) {
   transition: none;
 }
