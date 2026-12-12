@@ -1,16 +1,14 @@
 import { AppError } from '../../../shared/errors.js';
-import { invoiceListItem, invoicePreview, invoiceView } from './invoiceViews.js';
+import { invoicePreview } from './invoiceViews.js';
 
 /**
  * Reads invoices, and the invoice an order could get now.
  * @param {{
  *   loadOrder: import('./loadOrder.js').LoadOrder,
- *   listSalesOrders: import('./ports.js').ListSalesOrders,
- *   findCustomers: (codes: string[]) => Promise<Map<string, { code: string, name: string }>>,
  *   invoices: Pick<import('./ports.js').Invoices, 'findByNumber' | 'list'>
  * }} deps
  */
-export function createReadInvoices({ loadOrder, listSalesOrders, findCustomers, invoices }) {
+export function createReadInvoices({ loadOrder, invoices }) {
   return {
     /**
      * @param {import('./ports.js').Viewer} viewer
@@ -25,33 +23,21 @@ export function createReadInvoices({ loadOrder, listSalesOrders, findCustomers, 
     },
 
     /**
-     * @param {import('./ports.js').Viewer} viewer
      * @param {{ page: number, pageSize: number }} query
      * @returns {Promise<import('./views.js').InvoiceListView>}
      */
-    listInvoices: async (viewer, { page, pageSize }) => {
-      const { items, total } = await invoices.list({ page, pageSize });
-      const orders = await listSalesOrders(viewer);
-      const customerCodes = new Map(orders.map((order) => [order.soNumber, order.customerCode]));
-      const customers = await findCustomers([...new Set(customerCodes.values())]);
-      return {
-        items: items.map((invoice) => invoiceListItem(invoice, customers.get(customerCodes.get(invoice.soNumber)))),
-        page,
-        pageSize,
-        total,
-      };
-    },
+    listInvoices: async ({ page, pageSize }) => ({ ...(await invoices.list({ page, pageSize })), page, pageSize }),
 
     /**
-     * @param {import('./ports.js').Viewer} viewer
      * @param {string} invoiceNumber
+     * @returns {Promise<import('./views.js').InvoiceView>}
      */
-    getInvoice: async (viewer, invoiceNumber) => {
+    getInvoice: async (invoiceNumber) => {
       const invoice = await invoices.findByNumber(invoiceNumber);
       if (!invoice) {
         throw new AppError('NOT_FOUND', 'No invoice with this number.', { status: 404 });
       }
-      return invoiceView(invoice, await loadOrder(viewer, invoice.soNumber));
+      return invoice;
     },
   };
 }

@@ -82,9 +82,8 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
   const inTransaction = (work) => withTransaction(connection, work);
 
   const { listSalesOrders, getSalesOrder } = createReadSalesOrders({ salesOrders: createMongoSalesOrders(connection) });
-  const findCustomers = createFindCustomers({ customers: createMongoCustomers(connection) });
   const loadBillability = createLoadBillability({
-    findCustomers,
+    findCustomers: createFindCustomers({ customers: createMongoCustomers(connection) }),
     findPoLines: createFindPoLinesOfSalesOrders({ purchaseOrders }),
     findShipmentLines: createFindShipmentLines({ lines: shipmentLines }),
     findApprovals: createFindApprovals({ approvals: createMongoApprovals(connection) }),
@@ -109,7 +108,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         findSupplierNames: createFindSupplierNames({ suppliers }),
         findUserNames: createFindUserNames({ users }),
       }),
-      ...createReadInvoices({ loadOrder, listSalesOrders, findCustomers, invoices }),
+      ...createReadInvoices({ loadOrder, invoices }),
       createInvoice: createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inTransaction, clock }),
     },
     auth: {

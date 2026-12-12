@@ -1,10 +1,8 @@
 import { multiplyPaise, sumPaise } from '../domain/index.js';
 
-/** Turns loaded orders and stored invoices into the invoice shapes of `views.js`. */
+/** Turns a loaded order into the invoice shapes of `views.js`. */
 
 /** @typedef {import('./loadBillability.js').OrderWithBillability} OrderWithBillability */
-
-/** @typedef {import('./ports.js').Invoice} Invoice */
 
 /**
  * The lines an invoice for these quantities would have. Everything but the
@@ -53,30 +51,3 @@ export function invoicePreview(loaded) {
     totalPaise: totalOf(lines),
   };
 }
-
-/**
- * @param {Invoice} invoice
- * @param {{ code: string, name: string }} customer
- * @returns {import('./views.js').InvoiceListItem}
- */
-export const invoiceListItem = ({ invoiceNumber, invoiceDate, soNumber, customerPo, totalPaise }, { code, name }) => ({
-  invoiceNumber,
-  invoiceDate,
-  soNumber,
-  customerPo,
-  customer: { code, name },
-  totalPaise,
-});
-
-/**
- * @param {Invoice} invoice
- * @param {Pick<OrderWithBillability, 'order' | 'customer'>} loaded the invoice's order
- * @returns {import('./views.js').InvoiceView}
- */
-export const invoiceView = (invoice, { order, customer }) => ({
-  ...invoiceListItem(invoice, customer),
-  lines: invoice.lines.map(({ soLine, qty, unitPricePaise, amountPaise, note }) => {
-    const { part, description, unit } = order.lines.find((line) => line.soLine === soLine);
-    return { soLine, part, description, unit, qty, unitPricePaise, amountPaise, note };
-  }),
-});

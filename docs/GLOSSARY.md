@@ -108,7 +108,7 @@ A **Sales order** where every **Active line** has shipped at least its ordered q
 ## Invoices
 
 **Invoice**:
-A bill Meridian sends a **Customer** for **Billable quantities** of one **Sales order**, numbered in strict sequence.
+A bill Meridian sends a **Customer** for **Billable quantities** of one **Sales order**, numbered in strict sequence. It keeps the details it was sent with, even if the **Sales order** or **Customer** changes later.
 _Avoid_: Bill
 
 **Invoice preview**:

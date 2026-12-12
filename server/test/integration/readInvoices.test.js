@@ -26,6 +26,23 @@ describe('reading invoices', () => {
     expect(res.body.lines[0].note).toBe('ordered PH-MTR, shipped approved substitute PH-MTR-B');
   });
 
+  it('keeps an invoice as it was when the customer or the order changes later', async () => {
+    const customers = api.connection.model('Customer');
+    const orders = api.connection.model('SalesOrder');
+    const { customer, lines } = created.body;
+    const [{ description }] = lines;
+    await customers.updateOne({ code: customer.code }, { name: 'Renamed' });
+    await orders.updateOne({ soNumber: 'SO-5003', 'lines.soLine': 1 }, { 'lines.$.description': 'Reworded' });
+
+    const one = await neha.get('/api/invoices/INV-1003');
+    const list = await neha.get('/api/invoices');
+
+    expect(one.body).toEqual(created.body);
+    expect(list.body.items.find((item) => item.invoiceNumber === 'INV-1003').customer).toEqual(customer);
+    await customers.updateOne({ code: customer.code }, { name: customer.name });
+    await orders.updateOne({ soNumber: 'SO-5003', 'lines.soLine': 1 }, { 'lines.$.description': description });
+  });
+
   it('answers 404 for a number that does not exist', async () => {
     const res = await neha.get('/api/invoices/INV-9999');
 
@@ -57,10 +74,7 @@ describe('reading invoices', () => {
 
   it('puts INV-10000 after INV-9999 by number, not by text', async () => {
     const model = api.connection.model('Invoice');
-    const { soNumber, customerPo, invoiceDate, totalPaise } = created.body;
-    await model.insertMany(
-      ['INV-9999', 'INV-10000'].map((invoiceNumber) => ({ invoiceNumber, soNumber, customerPo, invoiceDate, totalPaise })),
-    );
+    await model.insertMany(['INV-9999', 'INV-10000'].map((invoiceNumber) => ({ ...created.body, invoiceNumber })));
 
     const { items } = (await neha.get('/api/invoices?pageSize=2')).body;
 

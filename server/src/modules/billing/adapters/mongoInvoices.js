@@ -1,7 +1,8 @@
 import { counterModel } from './counterModel.js';
 import { invoiceModel } from './invoiceModel.js';
 
-const FIELDS = '-_id invoiceNumber soNumber customerPo invoiceDate lines totalPaise';
+const LIST_FIELDS = '-_id invoiceNumber soNumber customerPo customer invoiceDate totalPaise';
+const FIELDS = `${LIST_FIELDS} lines`;
 
 /**
  * @param {import('mongoose').Connection} connection
@@ -21,7 +22,7 @@ export function createMongoInvoices(connection) {
     async list({ page, pageSize }) {
       const [items, total] = await Promise.all([
         Invoice.find()
-          .select(FIELDS)
+          .select(LIST_FIELDS)
           .sort({ invoiceDate: -1, invoiceNumber: -1 })
           // Compares INV-10000 and INV-9999 as numbers, not as text.
           .collation({ locale: 'en', numericOrdering: true })
@@ -44,8 +45,8 @@ export function createMongoInvoices(connection) {
       }
       return `INV-${counter.seq}`;
     },
-    async insert(invoice, idempotencyKey, session) {
-      await Invoice.create([{ ...invoice, idempotencyKey }], { session });
+    async insert(invoice, origin, session) {
+      await Invoice.create([{ ...invoice, ...origin }], { session });
     },
   };
 }

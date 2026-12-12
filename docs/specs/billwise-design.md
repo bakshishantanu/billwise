@@ -121,7 +121,7 @@ Lines are embedded where they are owned by one parent (SO, PO, Invoice). Shipmen
 | substitutionapprovals | `(soNumber, soLine, active)` |
 | shipmentfiles | `contentHash` unique — status `queued/processing/completed/failed`, report |
 | shipmentlines | `dedupeKey` (non-unique); `(poNumber, poLine)`; `fileId`; fields include `duplicateOf`, `matchStatus` (`matched/unmatched`), `rowNumber` |
-| invoices | `invoiceNumber` unique; `idempotencyKey` unique; `soNumber` |
+| invoices | `invoiceNumber` unique; `idempotencyKey` unique; `soNumber` — stored whole: customer `{code,name}`, lines with part, description and unit, `createdBy`, `createdAt` (both null for invoices sent before Billwise) |
 | counters | `_id: 'invoice'`, `seq` |
 | legacysheetrows | `soNumber` unique — the sheet's `asOf` date (2026-12-10) is stored once in a `legacysheet` meta document (or config) |
 | exceptionacks | unique `(kind, refId)` — note, handledBy, handledAt |
@@ -201,7 +201,7 @@ Order level:
   1. `counters.findOneAndUpdate({ _id: 'invoice' }, { $inc: { seq: 1 } })` in the session gives the number `INV-<seq>`. No counter document is an error; the sequence never restarts.
   2. Re-read the order data and **recompute** billability (these reads don't use the session).
   3. If any requested `qty` exceeds the **recomputed** billable quantity, or a requested line is no longer billable, return **409 `BILLABLE_CHANGED`** with the fresh preview as the one item in `details` (billability changed since the preview: another tab, an import, a policy change). For a no-partial customer, the request must include every billable line at its full billable quantity (422 otherwise).
-  4. Insert the invoice: lines with the SO unit price, amount and note; the total; the customer PO reference.
+  4. Insert the invoice: the customer's code and name; lines with the part, description, unit, SO unit price, amount and note; the total; the customer PO reference; who created it and when. Reading an invoice uses only this record, never the live order.
   5. Write an audit event. Commit. Return **201**.
 - A malformed request never gets that far: no lines, `qty` not a whole number ≥ 1, the same line twice, or a missing or non-UUID key is **422 `VALIDATION_FAILED`**.
 - **The number comes first because the counter is the lock.** Two creates at once both write the counter document; the second waits, and is retried from the top after the first commits, so step 2 sees every earlier invoice. With the counter last, both could read the same quantity as billable and bill it twice. A failed check leaves no gap, because the transaction undoes the increment.

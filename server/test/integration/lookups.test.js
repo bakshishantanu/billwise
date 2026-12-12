@@ -50,8 +50,11 @@ const invoice = (invoiceNumber, soNumber) => ({
   invoiceNumber,
   soNumber,
   customerPo: 'C/1',
+  customer: { code: 'C1', name: 'Customer C1' },
   invoiceDate: '2026-12-05',
-  lines: [{ soLine: 1, qty: 2, unitPricePaise: 150, amountPaise: 300, note: '' }],
+  lines: [
+    { soLine: 1, part: 'P-1', description: 'Part one', unit: 'EA', qty: 2, unitPricePaise: 150, amountPaise: 300, note: '' },
+  ],
   totalPaise: 300,
 });
 
