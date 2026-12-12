@@ -16,6 +16,9 @@ const PROTECTED = [
   ['GET', '/api/invoices'],
   ['GET', '/api/spreadsheet-check'],
   ['GET', '/api/invoices/INV-1001'],
+  ['GET', '/api/substitutions'],
+  ['POST', '/api/substitutions'],
+  ['POST', '/api/substitutions/507f1f77bcf86cd799439011/revoke'],
 ];
 
 describe('who can reach what', () => {

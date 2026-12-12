@@ -25,6 +25,8 @@
  *   newest first: by date, then by number
  * @property {(session: Session) => Promise<string>} takeNumber
  *   the next invoice number. Until the transaction ends, every other one that takes a number has to wait.
+ * @property {(session: Session) => Promise<void>} keepOut
+ *   until the transaction ends, every other one that takes a number has to wait; uses up no number
  * @property {(invoice: Invoice, origin: InvoiceOrigin, session: Session) => Promise<void>} insert
  */
 

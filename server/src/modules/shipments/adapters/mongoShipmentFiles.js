@@ -1,11 +1,5 @@
+import { isDuplicateKey } from '../../../shared/db/isDuplicateKey.js';
 import { shipmentFileModel } from './shipmentFileModel.js';
-
-/**
- * @param {unknown} error
- * @returns {boolean} true when a write broke a unique index
- */
-const isDuplicateKey = (error) =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === 11_000;
 
 /**
  * @param {import('mongoose').Connection} connection

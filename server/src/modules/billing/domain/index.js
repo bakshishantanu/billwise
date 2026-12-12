@@ -12,6 +12,7 @@
 
 export { checkInvoiceRequest } from './checkInvoiceRequest.js';
 export { computeOrderBillability } from './computeOrderBillability.js';
+export { isSubstituteBilled } from './isSubstituteBilled.js';
 export { findCauses } from './findCauses.js';
 export { REP_STATUS_CODES, explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 export { convertQuantity } from './unitConversion.js';

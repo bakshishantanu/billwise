@@ -106,6 +106,7 @@
  * @typedef {object} Flag
  * @property {FlagCode} code
  * @property {number} [qty]
+ * @property {string} [substitutePart] on `SUBSTITUTION_APPROVED`: the part that counted, without supplier prefix
  * @property {number} [shippedQty] on `UOM_CONVERTED`: the quantity before conversion, in the shipped unit
  * @property {string} explanation
  */

@@ -154,7 +154,7 @@ function draftLine(line, input) {
   const substitutes = substitutesByPart(counted.substitutes);
   for (const { part, qty } of substitutes) {
     const explanation = explain('SUBSTITUTION_APPROVED', { qty, orderedPart: line.part, substitutePart: part });
-    flags.push({ code: 'SUBSTITUTION_APPROVED', qty, explanation });
+    flags.push({ code: 'SUBSTITUTION_APPROVED', qty, substitutePart: part, explanation });
   }
   if (shipped > line.qty) {
     const explanation = explain('OVER_SHIPPED', { shipped, ordered: line.qty });
