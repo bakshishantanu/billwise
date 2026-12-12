@@ -2,6 +2,7 @@ import { Button, Code, Text, UnstyledButton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { ChevronDown } from 'lucide-react';
 import { ROLE_LABELS } from '../../shared/labels.js';
+import motion from '../../shared/motion.module.css';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from './demoAccounts.js';
 import classes from './LoginPage.module.css';
 
@@ -25,19 +26,23 @@ export function DemoAccounts({ onChoose }) {
       >
         Demo accounts
       </Button>
-      <div id="demo-accounts" hidden={!open}>
-        <ul className={classes.accounts}>
-          {DEMO_ACCOUNTS.map(({ name, email, role }) => (
-            <li key={email}>
-              <UnstyledButton className={classes.account} onClick={() => onChoose(email, DEMO_PASSWORD)}>
-                <span>{name}</span> <span>{ROLE_LABELS[role]}</span>
-              </UnstyledButton>
-            </li>
-          ))}
-        </ul>
-        <Text size="sm" c="dimmed" px="0.625rem">
-          Choose one to fill in the form. They all use the password <Code>{DEMO_PASSWORD}</Code>
-        </Text>
+      <div id="demo-accounts" hidden={!open} className={motion.leaves}>
+        <div data-folded={!open || undefined} className={motion.unfolds}>
+          <div>
+            <ul className={classes.accounts}>
+              {DEMO_ACCOUNTS.map(({ name, email, role }) => (
+                <li key={email}>
+                  <UnstyledButton className={classes.account} onClick={() => onChoose(email, DEMO_PASSWORD)}>
+                    <span>{name}</span> <span>{ROLE_LABELS[role]}</span>
+                  </UnstyledButton>
+                </li>
+              ))}
+            </ul>
+            <Text size="sm" c="dimmed" px="0.625rem">
+              Choose one to fill in the form. They all use the password <Code>{DEMO_PASSWORD}</Code>
+            </Text>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -175,16 +175,19 @@ Few things move, but each is slow enough to be seen: a movement nobody notices i
 | A button under the pointer | gives to 96% in 60 ms, comes back in 300 ms | it was pressed, however quick the click |
 | The invoice window | rises 2rem from 96% and clear, 400 ms; leaves in 200 ms | it comes to the front |
 | What opens under a table row | unrolls from the row and rolls back, 400 ms; the rows below slide along and the arrow turns | it belongs to that row |
+| The list of a filter | unrolls from its field, solid, 280 ms; rolls up in 160 ms | it belongs to that field |
+| The demo accounts | unroll under their button and roll back, 400 ms, while the arrow turns | they belong to that button |
+| The menu of a narrow screen | slides in from its side and out again, 400 ms, while its button becomes a cross | it waits beside the page |
 | The card of a file just brought in | unrolls where the list begins, 400 ms; its report fades in, 400 ms | the file was taken, then the wait is over |
 | The cheque lines | printed from left to right, 1.4 s, when an amount arrives that was waited for, when an invoice is created, and on the sign-in page | the mark of money that can be invoiced |
 
 **The Still Figures Rule.** An amount, date or count never counts up, slides or waits for a movement. The amount is there, whole, before its lines are. An amount that was known already comes with its lines: nothing is printed twice on the way back to a page.
 
-**The Still Hands Rule.** What is opened with the keyboard is simply there. So are sorted and filtered rows, pages, menus and their lists.
+**The Still Hands Rule.** Details, demo accounts and windows opened with the keyboard are simply there. So are sorted and filtered rows, and pages. The list of a filter unrolls for everyone, and takes keys from the start.
 
 Every movement can be turned round halfway: a window that is closed while it opens goes back from where it is. People who ask their computer for less motion get none of this; only the loading bars go on fading.
 
-Nothing else moves either. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
+Nothing else moves either. The scrollbar is always there, so a page that grows is never pushed sideways. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
 
 ## Shapes
 

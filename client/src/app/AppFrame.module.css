@@ -10,6 +10,13 @@
   padding: 1.5rem 0.875rem 1.25rem;
   background: var(--mantine-color-gray-0);
   border-color: var(--mantine-color-gray-2);
+
+  /* On a narrow screen it slides in from its side; not while the window is being resized. */
+  @media (max-width: $mantine-breakpoint-md) and (prefers-reduced-motion: no-preference) {
+    :not([data-resizing]) > & {
+      transition: transform var(--bw-open) var(--bw-ease-settle);
+    }
+  }
 }
 
 .name {

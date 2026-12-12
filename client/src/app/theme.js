@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, createTheme, Input, Modal, Paper, Skeleton, Table } from '@mantine/core';
+import { Alert, Button, Checkbox, Combobox, createTheme, Input, Modal, Paper, Skeleton, Table } from '@mantine/core';
 import controlClasses from './controls.module.css';
 import skeletonClasses from './skeleton.module.css';
 import tableClasses from './table.module.css';
@@ -39,6 +39,18 @@ const WINDOW_MOTION = {
   timingFunction: EASE_SETTLE,
 };
 
+/** Lists unroll from the field they belong to, solid from the start: what is below never shines through. The wide edges leave room for their shadow. */
+const LIST_MOTION = {
+  transition: {
+    in: { clipPath: 'inset(-1rem -2rem -3rem)', transform: 'none' },
+    out: { clipPath: 'inset(-1rem -2rem 100%)', transform: 'translateY(-0.5rem)' },
+    transitionProperty: 'clip-path, transform',
+  },
+  duration: 280,
+  exitDuration: 160,
+  timingFunction: EASE_SETTLE,
+};
+
 export const theme = createTheme({
   fontFamily: "'Figtree Variable', 'Figtree Stand-in', system-ui, sans-serif",
   colors: { ink, gray, red, gold },
@@ -64,9 +76,15 @@ export const theme = createTheme({
     Alert: Alert.extend({ defaultProps: { variant: 'light' } }),
     Button: Button.extend({ defaultProps: { size: 'sm' }, classNames: { root: controlClasses.button } }),
     Checkbox: Checkbox.extend({ classNames: { input: controlClasses.checkbox } }),
+    Combobox: Combobox.extend({ defaultProps: { transitionProps: LIST_MOTION } }),
     Input: Input.extend({ classNames: { wrapper: controlClasses.field, input: controlClasses.input } }),
     Modal: Modal.extend({
-      defaultProps: { overlayProps: { backgroundOpacity: 0.35 }, transitionProps: WINDOW_MOTION },
+      defaultProps: {
+        overlayProps: { backgroundOpacity: 0.35 },
+        transitionProps: WINDOW_MOTION,
+        // The page behind keeps its scrollbar, and with it its width; it does not scroll.
+        removeScrollProps: { removeScrollBar: false },
+      },
       styles: { title: { fontSize: '1.125rem', fontWeight: 650 } },
     }),
     Paper: Paper.extend({ defaultProps: { withBorder: true } }),

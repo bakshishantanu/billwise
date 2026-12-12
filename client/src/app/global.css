@@ -14,6 +14,9 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 
+  /* The scrollbar is always there, so that a page that grows is not pushed aside by it. */
+  overflow-y: scroll;
+
   /* Nothing that takes focus ends up under the bar of a narrow screen. */
   @media (max-width: $mantine-breakpoint-md) {
     scroll-padding-top: 4.25rem;
