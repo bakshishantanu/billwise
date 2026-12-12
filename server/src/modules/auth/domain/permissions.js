@@ -1,6 +1,6 @@
 /**
- * Who may do what (PRD §3.2). This is the only place roles are compared;
- * everything else asks `can`.
+ * Who may do what (PRD §3.2). Everything else asks `can` instead of comparing
+ * roles. The one exception is which sales orders a rep sees, in `orders`.
  */
 
 export const ROLES = /** @type {const} */ (['owner', 'billing', 'purchasing', 'sales_rep']);

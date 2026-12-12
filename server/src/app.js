@@ -11,7 +11,9 @@ import { can } from './modules/auth/domain/permissions.js';
 import { createMongoSuppliers } from './modules/catalog/adapters/mongoSuppliers.js';
 import { createFindSupplier } from './modules/catalog/application/findSupplier.js';
 import { createMongoPurchaseOrders } from './modules/orders/adapters/mongoPurchaseOrders.js';
+import { createMongoSalesOrders } from './modules/orders/adapters/mongoSalesOrders.js';
 import { createFindPoLines } from './modules/orders/application/findPoLines.js';
+import { createReadSalesOrders } from './modules/orders/application/readSalesOrders.js';
 import { parseShipmentCsv } from './modules/shipments/adapters/csvShipmentFile.js';
 import { importRoutes } from './modules/shipments/adapters/importRoutes.js';
 import { createMongoShipmentFiles } from './modules/shipments/adapters/mongoShipmentFiles.js';
@@ -50,7 +52,10 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     onError: (error) => logger.error({ err: error }, 'An import job could not record its result'),
   });
 
+  const { listSalesOrders, getSalesOrder } = createReadSalesOrders({ salesOrders: createMongoSalesOrders(connection) });
+
   return {
+    orders: { listSalesOrders, getSalesOrder },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
       getUser: users.findById,

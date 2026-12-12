@@ -1,7 +1,23 @@
 /**
+ * A PO line with its purchase order. Carries no unit cost: what Meridian pays
+ * suppliers never leaves this module.
+ * @typedef {object} PoLine
+ * @property {string} poNumber
+ * @property {number} poLine
+ * @property {string} supplierCode
+ * @property {string} soNumber
+ * @property {number} soLine
+ * @property {string} supplierPart
+ * @property {string} part
+ * @property {number} qty
+ * @property {string} uom
+ */
+
+/**
  * Port: where purchase orders are kept.
  * @typedef {object} PurchaseOrders
  * @property {(poNumbers: string[]) => Promise<Array<{ poNumber: string, lines: Array<{ poLine: number }> }>>} findByNumbers
+ * @property {(soNumbers: string[]) => Promise<PoLine[]>} findLinesOfSalesOrders by PO number, then PO line
  */
 
 /**
@@ -20,4 +36,12 @@ export function createFindPoLines({ purchaseOrders }) {
      */
     return (poNumber, poLine) => linesByPo.get(poNumber)?.has(poLine) ?? false;
   };
+}
+
+/**
+ * Lets other modules read the PO lines behind a set of sales orders.
+ * @param {{ purchaseOrders: PurchaseOrders }} ports
+ */
+export function createFindPoLinesOfSalesOrders({ purchaseOrders }) {
+  return (/** @type {string[]} */ soNumbers) => purchaseOrders.findLinesOfSalesOrders(soNumbers);
 }
