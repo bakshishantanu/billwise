@@ -69,7 +69,7 @@ A quantity can be invoiced only if all of these hold:
 | It is the part that was ordered, or an approved substitute | SO-5003: approved. SO-5011: not approved |
 | Its unit can be converted | SO-5005: 50 boxes of tips are 500 racks |
 | The customer accepts it | SO-5001: no partial invoices |
-| It isn't more than was ordered | `aravali_2026-12-11.csv`: 12 power supplies shipped for an order of 10 |
+| It isn't more than was ordered | `aravali_2026-12-11.csv`: 12 UPS units shipped for an order of 10 |
 
 The exact rules are in the [product requirements](docs/PRD.md#6-billing-eligibility-rules-the-core-of-the-product), and the code is in [`server/src/modules/billing/domain/`](server/src/modules/billing/domain).
 
