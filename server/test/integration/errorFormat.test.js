@@ -1,8 +1,9 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { createApp } from '../../src/app.js';
+import { createApp, wireUseCases } from '../../src/app.js';
 import { createErrorHandler } from '../../src/shared/http/errorHandler.js';
 import { validate } from '../../src/shared/http/validate.js';
 import { silentLogger, testConfig } from '../support/testEnv.js';
@@ -20,11 +21,23 @@ function appWith(addRoutes) {
   return app;
 }
 
+/** The real app, never connected to a database: these requests stop before one is needed. */
+function offlineApp() {
+  const connection = mongoose.createConnection();
+  connection.set('autoIndex', false);
+  connection.set('autoCreate', false);
+  const logger = silentLogger();
+  return createApp({
+    config: testConfig(),
+    logger,
+    isDbUp: async () => true,
+    useCases: wireUseCases({ connection, logger }),
+  });
+}
+
 describe('error format', () => {
   it('answers an unknown API route with 404 in the error format', async () => {
-    const app = createApp({ config: testConfig(), logger: silentLogger(), isDbUp: async () => true });
-
-    const res = await request(app).get('/api/no-such-route');
+    const res = await request(offlineApp()).get('/api/no-such-route');
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({
@@ -80,9 +93,7 @@ describe('error format', () => {
   });
 
   it('answers malformed JSON with 400 MALFORMED_JSON', async () => {
-    const app = createApp({ config: testConfig(), logger: silentLogger(), isDbUp: async () => true });
-
-    const res = await request(app).post('/api/health').set('Content-Type', 'application/json').send('{"a":');
+    const res = await request(offlineApp()).post('/api/health').set('Content-Type', 'application/json').send('{"a":');
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('MALFORMED_JSON');

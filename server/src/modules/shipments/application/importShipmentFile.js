@@ -1,0 +1,119 @@
+import { createHash } from 'node:crypto';
+import { classifyShipmentLines } from '../domain/classifyShipmentLines.js';
+import { importedReport, rejectedReport } from '../domain/importReport.js';
+import { parseFileName, validateShipmentFile } from '../domain/rowSchema.js';
+
+const UNEXPECTED_FAILURE =
+  'The import stopped because of an unexpected problem. Nothing was imported; please upload the file again.';
+
+/**
+ * @typedef {object} ImportPorts
+ * @property {import('./ports.js').ShipmentFiles} files
+ * @property {import('./ports.js').ShipmentLines} lines
+ * @property {import('./ports.js').ParseFile} parseFile
+ * @property {(code: string) => Promise<{ partPrefix: string } | null>} findSupplier
+ * @property {(poNumbers: string[]) => Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
+ * @property {(work: (session: import('./ports.js').Session) => Promise<void>) => Promise<void>} inTransaction
+ * @property {{ enqueue: (job: () => Promise<void>) => void }} queue
+ * @property {import('../../../shared/clock.js').Clock} clock
+ * @property {import('../../../shared/logger.js').Logger} logger
+ */
+
+/**
+ * Imports a supplier's shipment file (design §7.3). The call only records the
+ * file and queues the work; the import itself runs in the background, one file
+ * at a time, and ends as `completed` or `failed` with a report.
+ * @param {ImportPorts} ports
+ */
+export function createImportShipmentFile({
+  files,
+  lines,
+  parseFile,
+  findSupplier,
+  findPoLines,
+  inTransaction,
+  queue,
+  clock,
+  logger,
+}) {
+  /**
+   * Every check that can reject the file, before any line is written.
+   * @param {string} fileName
+   * @param {Buffer} content
+   * @returns {Promise<
+   *   { rejected: import('./ports.js').ImportReport } |
+   *   { supplier: string, fileDate: string, partPrefix: string, lines: import('../domain/rowSchema.js').ShipmentFileLine[] }
+   * >}
+   */
+  async function checkFile(fileName, content) {
+    const parsed = parseFile(content);
+    if ('errors' in parsed) {
+      return { rejected: rejectedReport(0, parsed.errors) };
+    }
+    const rowsRead = parsed.records.length;
+    const checked = validateShipmentFile({ fileName, ...parsed });
+    if ('errors' in checked) {
+      return { rejected: rejectedReport(rowsRead, checked.errors) };
+    }
+    const supplier = await findSupplier(checked.supplier);
+    if (!supplier) {
+      const message = `There is no supplier with the code ${checked.supplier}.`;
+      return { rejected: rejectedReport(rowsRead, [{ rowNumber: null, field: 'fileName', message }]) };
+    }
+    return { ...checked, partPrefix: supplier.partPrefix };
+  }
+
+  /**
+   * @param {string} fileId
+   * @param {string} fileName
+   * @param {Buffer} content
+   */
+  async function runImport(fileId, fileName, content) {
+    await files.startProcessing(fileId);
+    const checked = await checkFile(fileName, content);
+    if ('rejected' in checked) {
+      const { length } = checked.rejected.errors;
+      const count = length === 1 ? '1 error' : `${length} errors`;
+      await files.fail(fileId, `Nothing was imported: the file has ${count}.`, checked.rejected);
+      return;
+    }
+    const { supplier, fileDate, partPrefix } = checked;
+    const isKnownPoLine = await findPoLines(checked.lines.map((line) => line.poNumber));
+    const newLines = checked.lines.map((line) => ({ ...line, id: lines.newId() }));
+    await inTransaction(async (session) => {
+      const previous = await lines.findCounted(supplier, session);
+      const classified = classifyShipmentLines({ fileDate, partPrefix, lines: newLines, previous, isKnownPoLine });
+      await lines.insert(fileId, classified, session);
+      // Unknown units, part mismatches and over-shipments are engine results, added on read by billing (ADR-0006).
+      await files.complete(fileId, importedReport(classified), session);
+    });
+  }
+
+  /**
+   * @param {{ fileName: string, content: Buffer, uploadedBy?: string | null }} upload
+   * @returns {Promise<{ fileName: string, fileId: string, status: 'queued' | 'already_imported' }>}
+   */
+  return async function importShipmentFile({ fileName, content, uploadedBy = null }) {
+    const named = parseFileName(fileName);
+    const { fileId, queued } = await files.queue({
+      fileName,
+      supplier: named?.supplier ?? null,
+      fileDate: named?.fileDate ?? null,
+      contentHash: createHash('sha256').update(content).digest('hex'),
+      uploadedBy,
+      uploadedAt: clock.now(),
+    });
+    if (!queued) {
+      return { fileName, fileId, status: 'already_imported' };
+    }
+    queue.enqueue(async () => {
+      try {
+        await runImport(fileId, fileName, content);
+      } catch (error) {
+        logger.error({ err: error, fileId, fileName }, 'Shipment file import failed');
+        await files.fail(fileId, UNEXPECTED_FAILURE);
+      }
+    });
+    return { fileName, fileId, status: 'queued' };
+  };
+}

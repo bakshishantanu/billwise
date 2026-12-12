@@ -1,8 +1,19 @@
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createApp } from '../../src/app.js';
+import { createApp, wireUseCases } from '../../src/app.js';
 import { connectDb, isDbUp } from '../../src/shared/db/connection.js';
 import { memoryDbUri, silentLogger, testConfig } from '../support/testEnv.js';
+
+/** @param {import('mongoose').Connection} connection */
+function appOn(connection) {
+  const logger = silentLogger();
+  return createApp({
+    config: testConfig(),
+    logger,
+    isDbUp: () => isDbUp(connection),
+    useCases: wireUseCases({ connection, logger }),
+  });
+}
 
 describe('GET /api/health', () => {
   /** @type {import('mongoose').Connection} */
@@ -17,9 +28,7 @@ describe('GET /api/health', () => {
   });
 
   it('returns 200 with db up when the database answers', async () => {
-    const app = createApp({ config: testConfig(), logger: silentLogger(), isDbUp: () => isDbUp(connection) });
-
-    const res = await request(app).get('/api/health');
+    const res = await request(appOn(connection)).get('/api/health');
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ status: 'ok', db: 'up' });
@@ -28,9 +37,8 @@ describe('GET /api/health', () => {
   it('returns 503 with db down when the database is unreachable', async () => {
     const closed = await connectDb(memoryDbUri('health-closed'));
     await closed.close();
-    const app = createApp({ config: testConfig(), logger: silentLogger(), isDbUp: () => isDbUp(closed) });
 
-    const res = await request(app).get('/api/health');
+    const res = await request(appOn(closed)).get('/api/health');
 
     expect(res.status).toBe(503);
     expect(res.body).toEqual({ status: 'degraded', db: 'down' });

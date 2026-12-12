@@ -10,7 +10,7 @@ import { parsePaise } from '../../src/modules/billing/domain/money.js';
 import { classifyShipmentLines } from '../../src/modules/shipments/domain/classifyShipmentLines.js';
 
 export const DATA_DIR = path.resolve(import.meta.dirname, '../../../data');
-const SEED_DIR = path.join(DATA_DIR, 'seed');
+export const SEED_DIR = path.join(DATA_DIR, 'seed');
 const SHIPMENT_FILE = /^[a-z]+_(\d{4}-\d{2}-\d{2})\.csv$/;
 
 /** @typedef {import('../../src/modules/billing/domain/index.js').BillabilityInput} BillabilityInput */
@@ -19,7 +19,7 @@ const SHIPMENT_FILE = /^[a-z]+_(\d{4}-\d{2}-\d{2})\.csv$/;
  * @param {string} file
  * @returns {Array<Record<string, string>>}
  */
-function readCsv(file) {
+export function readCsv(file) {
   return parse(readFileSync(file, 'utf8'), { columns: true, skip_empty_lines: true, trim: true });
 }
 
@@ -27,7 +27,7 @@ function readCsv(file) {
  * @param {string} name
  * @returns {any}
  */
-function readJson(name) {
+export function readJson(name) {
   return JSON.parse(readFileSync(path.join(SEED_DIR, name), 'utf8'));
 }
 
@@ -156,5 +156,5 @@ export function loadSeedScenario(extraShipmentFiles = []) {
     };
   }
 
-  return { soNumbers: [...orders.keys()].toSorted(), inputsFor, duplicates, unmatched, legacySheet };
+  return { soNumbers: [...orders.keys()].toSorted(), inputsFor, counted, duplicates, unmatched, legacySheet };
 }
