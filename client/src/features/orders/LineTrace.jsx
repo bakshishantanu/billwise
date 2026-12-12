@@ -3,6 +3,7 @@ import { Chip } from '../../shared/components/Chip.jsx';
 import { InvoiceNumber } from '../../shared/components/InvoiceNumber.jsx';
 import { Money } from '../../shared/components/Money.jsx';
 import { formatCount, formatDate } from '../../shared/format.js';
+import motion from '../../shared/motion.module.css';
 import classes from './LineTrace.module.css';
 
 /** @typedef {import('../../shared/queries.js').OrderView['lines'][number]} OrderLine */
@@ -13,7 +14,7 @@ import classes from './LineTrace.module.css';
  * @param {{ id: string, line: OrderLine }} props
  */
 export const LineTrace = ({ id, line: { soLine, unit, trace } }) => (
-  <section id={id} aria-label={`Where line ${soLine} comes from`}>
+  <section id={id} aria-label={`Where line ${soLine} comes from`} className={motion.opens}>
     <ol className={classes.steps}>
       {trace.poLines.length === 0 && (
         <Step title="Purchase order">

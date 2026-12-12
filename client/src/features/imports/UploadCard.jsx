@@ -1,8 +1,9 @@
-import { Group, Paper, Stack, Text } from '@mantine/core';
+import { Group, Paper, Skeleton, Stack, Text } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId } from 'react';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
+import motion from '../../shared/motion.module.css';
 import { importQuery, isUnfinished, refreshBilling } from '../../shared/queries.js';
 import { ImportCounts, ImportFindings } from './ImportReport.jsx';
 
@@ -41,14 +42,17 @@ function FollowedImport({ fileId }) {
   }
   return (
     <>
-      <Group role="status" fz="sm" mb={finished ? 'sm' : 0}>
+      <Group role="status" fz="sm" mb="sm">
         <StatusBadge code={job?.status ?? 'queued'} />
       </Group>
-      {finished && (
-        <Stack gap="sm">
+      {finished ? (
+        <Stack gap="sm" className={motion.arrives}>
           <ImportCounts report={job.report} />
           <ImportFindings job={job} />
         </Stack>
+      ) : (
+        // As high as a report with nothing to look at, so the list below stays where it is.
+        <Skeleton height="4.5rem" />
       )}
     </>
   );

@@ -53,6 +53,7 @@ export function AppFrame({ user, children }) {
       header={{ height: { base: 52, md: 0 } }}
       navbar={{ width: 220, breakpoint: 'md', collapsed: { mobile: !menuOpen } }}
       padding={{ base: 'md', md: 'xl' }}
+      transitionDuration={0}
     >
       <a
         href="#main"
@@ -65,7 +66,7 @@ export function AppFrame({ user, children }) {
         Skip to content
       </a>
       <AppShell.Header className={classes.header} hiddenFrom="md">
-        <Burger opened={menuOpen} onClick={menu.toggle} size="sm" aria-label="Menu" />
+        <Burger opened={menuOpen} onClick={menu.toggle} size="sm" transitionDuration={0} aria-label="Menu" />
         <span className={classes.name}>Billwise</span>
       </AppShell.Header>
       <AppShell.Navbar aria-label="Main menu" className={classes.menu}>
