@@ -13,6 +13,12 @@ export const TOKENS_FILE = path.join(import.meta.dirname, '..', 'test-results', 
 /** @param {string} name */
 export const screenshot = (name) => path.join(import.meta.dirname, '..', 'screenshots', `${name}.png`);
 
+/** @param {string} user */
+export const tokenOf = (user) => JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'))[user];
+
+/** @param {string} name a file in the repository's `data` folder */
+export const dataFile = (name) => path.join(import.meta.dirname, '..', '..', 'data', name);
+
 /**
  * `signInAs(user)` opens the app as that user without using the form. Every
  * test fails when the page logs an error.
@@ -26,8 +32,7 @@ export const test = base.extend({
   },
   signInAs: async ({ page }, provide) => {
     await provide(async (user) => {
-      const tokens = JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'));
-      await page.addInitScript((token) => sessionStorage.setItem('billwise.token', token), tokens[user]);
+      await page.addInitScript((token) => sessionStorage.setItem('billwise.token', token), tokenOf(user));
     });
   },
 });

@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const API_PORT = 4100;
 const WEB_PORT = 4173;
+const DESKTOP = { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } };
 const isCI = Boolean(process.env.CI);
 
 export default defineConfig({
@@ -21,7 +22,14 @@ export default defineConfig({
       name: 'read-only',
       testDir: './tests/read-only',
       dependencies: ['sign-in'],
-      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+      use: DESKTOP,
+    },
+    // Uploads and invoices change the seeded figures, so these come last, one at a time.
+    {
+      name: 'changes',
+      testDir: './tests/changes',
+      dependencies: ['read-only'],
+      use: DESKTOP,
     },
   ],
   webServer: [
