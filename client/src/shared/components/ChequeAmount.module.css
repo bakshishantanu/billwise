@@ -62,15 +62,3 @@
     min-height: 2lh;
   }
 }
-
-/* The moment an invoice exists, its lines are printed, left to right; the amount is there at once. */
-@media (prefers-reduced-motion: no-preference) {
-  .printed {
-    clip-path: inset(0);
-    transition: clip-path var(--bw-print) var(--bw-ease-in-out);
-
-    @starting-style {
-      clip-path: inset(0 100% 0 0);
-    }
-  }
-}

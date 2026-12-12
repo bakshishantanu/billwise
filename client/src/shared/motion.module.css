@@ -1,18 +1,47 @@
 /*
- * The few things that move when they appear. Each ends where it would have stood
- * anyway, so nothing waits for it. DESIGN.md says what moves and what never does.
+ * The few things that move. Each can be turned round halfway, and no figure
+ * waits for it. DESIGN.md says what moves and what never does.
  */
+
+/*
+ * Room that opens for what is new, and closes again; the rest slides out of its
+ * way; `data-folded` closes it. Takes one child, without padding. Halfway, a
+ * row of less than 1fr is lower than its grid, so the child keeps its own
+ * height and the grid cuts it.
+ */
+.unfolds {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  & > * {
+    align-self: start;
+    min-width: 0;
+    min-height: 0;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  /* What opens under a table row, out of the row above it. */
-  .opens {
+  .unfolds {
+    /* Not `hidden`: that would cut what sticks to the side of a wide table loose. */
+    overflow-y: clip;
     transition:
-      opacity var(--bw-appear) var(--bw-ease-out),
-      transform var(--bw-appear) var(--bw-ease-out);
+      grid-template-rows var(--bw-open) var(--bw-ease-settle),
+      opacity var(--bw-open) var(--bw-ease-settle);
+
+    &[data-folded] {
+      grid-template-rows: 0fr;
+      opacity: 0;
+    }
 
     @starting-style {
+      grid-template-rows: 0fr;
       opacity: 0;
-      transform: translateY(-4px);
     }
+  }
+
+  /* Goes round what folds: once `hidden`, it stays until the folding is done. */
+  .leaves {
+    transition: display var(--bw-open) allow-discrete;
   }
 
   /* An answer that was waited for. Figures in it stay where they are. */
@@ -23,9 +52,19 @@
       opacity: 0;
     }
   }
+
+  /* Cheque lines, printed from left to right as they appear. */
+  .printed {
+    clip-path: inset(0);
+    transition: clip-path var(--bw-print) var(--bw-ease-in-out);
+
+    @starting-style {
+      clip-path: inset(0 100% 0 0);
+    }
+  }
 }
 
-/* Opened with the keyboard, it is simply there. */
-table:has([aria-expanded='true']:focus-visible) .opens {
+/* What the keyboard opens or closes is simply there, or gone. */
+table:has([aria-expanded]:focus-visible) :is(.unfolds, .leaves) {
   transition: none;
 }

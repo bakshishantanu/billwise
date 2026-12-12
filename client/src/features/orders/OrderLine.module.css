@@ -1,11 +1,9 @@
 /* One rule under each line, not between its own rows. */
 .line {
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+
   & tr {
     border: 0;
-  }
-
-  & > tr:last-child {
-    border-bottom: 1px solid var(--mantine-color-gray-2);
   }
 }
 
@@ -34,8 +32,4 @@
     flex: none;
     margin-top: 0.1875rem;
   }
-}
-
-.trace {
-  padding: 0 0.5rem 1.25rem 1.875rem;
 }

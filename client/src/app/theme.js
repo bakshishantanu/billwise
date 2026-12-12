@@ -24,16 +24,19 @@ const gold = ['#fdf9ee', '#faf2dc', '#f2e3b4', '#e9d7a3', '#d9b957', '#c9a032', 
 /** Starts fast and settles: what appears, leaves or gives way. */
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 
-/** Windows come a hair closer as they open, and leave faster than they came. */
+/** Starts at once and takes its time to settle: what is large or opens room for itself. */
+const EASE_SETTLE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+
+/** Windows rise into place as they open, and leave faster than they came. */
 const WINDOW_MOTION = {
   transition: {
-    in: { opacity: 1, transform: 'scale(1)' },
-    out: { opacity: 0, transform: 'scale(0.98)' },
+    in: { opacity: 1, transform: 'none' },
+    out: { opacity: 0, transform: 'translateY(2rem) scale(0.96)' },
     transitionProperty: 'opacity, transform',
   },
-  duration: 250,
-  exitDuration: 150,
-  timingFunction: EASE_OUT,
+  duration: 400,
+  exitDuration: 200,
+  timingFunction: EASE_SETTLE,
 };
 
 export const theme = createTheme({
@@ -92,9 +95,12 @@ export const cssVariablesResolver = () => ({
     '--bw-tint-mint': '#a9d6c6',
     '--bw-ease-out': EASE_OUT,
     '--bw-ease-in-out': 'cubic-bezier(0.77, 0, 0.175, 1)',
-    '--bw-press': '150ms',
-    '--bw-appear': '180ms',
-    '--bw-print': '700ms',
+    '--bw-ease-settle': EASE_SETTLE,
+    '--bw-press': '60ms',
+    '--bw-release': '300ms',
+    '--bw-open': '400ms',
+    '--bw-appear': '400ms',
+    '--bw-print': '1400ms',
   },
   light: {
     '--mantine-color-dimmed': gray[6],

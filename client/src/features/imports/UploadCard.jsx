@@ -1,4 +1,4 @@
-import { Group, Paper, Skeleton, Stack, Text } from '@mantine/core';
+import { Box, Group, Paper, Skeleton, Stack, Text } from '@mantine/core';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useId } from 'react';
 import { LoadError } from '../../shared/components/LoadError.jsx';
@@ -11,16 +11,20 @@ import { ImportCounts, ImportFindings } from './ImportReport.jsx';
 export function UploadCard({ upload: { fileId, fileName, status } }) {
   const nameId = useId();
   return (
-    <Paper component="li" p="md" aria-labelledby={nameId} style={{ listStyle: 'none' }}>
-      <Text id={nameId} fw={600} style={{ overflowWrap: 'anywhere' }}>
-        {fileName}
-      </Text>
-      {status === 'already_imported' ? (
-        <Text size="sm">This file was already imported, so nothing changed.</Text>
-      ) : (
-        <FollowedImport fileId={fileId} />
-      )}
-    </Paper>
+    <li aria-labelledby={nameId} className={motion.unfolds}>
+      <Paper>
+        <Box p="md">
+          <Text id={nameId} fw={600} style={{ overflowWrap: 'anywhere' }}>
+            {fileName}
+          </Text>
+          {status === 'already_imported' ? (
+            <Text size="sm">This file was already imported, so nothing changed.</Text>
+          ) : (
+            <FollowedImport fileId={fileId} />
+          )}
+        </Box>
+      </Paper>
+    </li>
   );
 }
 
