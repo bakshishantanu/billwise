@@ -9,9 +9,8 @@ import { menuFor } from './pages.js';
 
 /** @param {{ page: import('./pages.js').Page, onOpen: () => void }} props */
 function MenuLink({ page, onOpen }) {
-  const here = useMatch(page.path) !== null;
-  // A list stays marked while one of its items is open; the start page is part of every address.
-  const inside = useMatch({ path: page.path, end: false }) !== null && page.path !== '/';
+  // A list stays marked while one of its items is open. Every address is inside `/`, so that one must match whole.
+  const active = useMatch({ path: page.path, end: page.path === '/' }) !== null;
   return (
     <NavLink
       component={Link}
@@ -19,8 +18,8 @@ function MenuLink({ page, onOpen }) {
       label={page.label}
       leftSection={page.icon && <page.icon size={18} strokeWidth={1.75} aria-hidden />}
       classNames={{ root: classes.link }}
-      active={here || inside}
-      aria-current={here ? 'page' : inside || undefined}
+      active={active}
+      aria-current={active ? 'page' : undefined}
       onClick={onOpen}
     />
   );

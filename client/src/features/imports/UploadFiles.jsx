@@ -41,8 +41,9 @@ export function UploadFiles() {
       {problem && <Alert color="red" icon={<CircleAlert aria-hidden />} title={problem} />}
       {upload.data && (
         <Stack component="ul" gap="sm" m={0} p={0} aria-label="Files just uploaded">
-          {upload.data.map((file) => (
-            <UploadCard key={file.fileId} upload={file} />
+          {upload.data.map((file, place) => (
+            // Two copies of a file in one upload share their id.
+            <UploadCard key={`${place} ${file.fileId}`} upload={file} />
           ))}
         </Stack>
       )}

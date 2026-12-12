@@ -56,6 +56,15 @@ describe('imports page', () => {
     expect(fetchMock.mock.calls.some(([url]) => url.includes('/f1'))).toBe(false);
   });
 
+  it('answers for both copies of a file that is in the upload twice', async () => {
+    open({
+      'POST /api/imports': { status: 202, body: ['a', 'b'].map((fileName) => ({ ...queued(`${fileName}.csv`).body[0], status: 'already_imported' })) },
+    });
+    await upload(csv('a.csv'), csv('b.csv'));
+    const cards = within(await screen.findByRole('list', { name: 'Files just uploaded' })).getAllByRole('listitem');
+    expect(cards.map((card) => card.getAttribute('aria-labelledby')).filter(Boolean)).toHaveLength(2);
+  });
+
   it('shows which row a rejected file fails on', async () => {
     open({
       'POST /api/imports': queued(),

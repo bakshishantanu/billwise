@@ -32,7 +32,7 @@ describe('invoice pages', () => {
       /Mini centrifuge, 6-place.*shipped approved substitute.*2 EA.*₹24,900\.00.*₹49,800\.00/,
     );
     expect(screen.getByRole('link', { name: 'SO-5010' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Invoices' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'Invoices' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
   });
 
