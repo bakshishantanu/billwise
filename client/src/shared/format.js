@@ -19,6 +19,29 @@ export function formatDate(day) {
   return `${date} ${MONTHS[month - 1]} ${year}`;
 }
 
+const signedRupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', signDisplay: 'exceptZero' });
+
+/**
+ * A difference, with its sign.
+ * @param {number} paise whole paise
+ * @returns {string} e.g. "+₹3,34,000.00", "−₹2,18,800.00", "₹0.00"
+ */
+export const formatDifference = (paise) => signedRupees.format(paise / 100).replace('-', '−');
+
+const OFFICE = 'Asia/Kolkata';
+const officeDay = new Intl.DateTimeFormat('en-CA', { timeZone: OFFICE });
+const officeTime = new Intl.DateTimeFormat('en-GB', { timeZone: OFFICE, hour: 'numeric', minute: '2-digit', hour12: true });
+
+/**
+ * A moment, in the office's own time.
+ * @param {string} instant ISO 8601
+ * @returns {string} e.g. "11 Dec 2026, 6:10 pm"
+ */
+export function formatMoment(instant) {
+  const date = new Date(instant);
+  return `${formatDate(officeDay.format(date))}, ${officeTime.format(date)}`;
+}
+
 /**
  * @param {number} count
  * @param {string} one

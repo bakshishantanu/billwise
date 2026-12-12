@@ -23,6 +23,20 @@ export function ChequeAmount({ label, paise, children }) {
   );
 }
 
+/**
+ * An amount nobody vouches for: the same figures and words without the lines,
+ * to stand beside one that can be invoiced.
+ * @param {{ label: string, paise: number }} props
+ */
+export const PlainAmount = ({ label, paise }) => (
+  <div className={classes.plain}>
+    <div className={classes.content}>
+      <p className={classes.label}>{label}</p>
+      <Amount paise={paise} />
+    </div>
+  </div>
+);
+
 /** @param {{ paise: number }} props */
 function Amount({ paise }) {
   const text = formatMoney(paise);

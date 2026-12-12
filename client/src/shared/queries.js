@@ -17,7 +17,17 @@ export const refreshBilling = (queryClient) => queryClient.invalidateQueries({ q
  * @typedef {import('../../../server/src/modules/billing/application/views.js').OrderView} OrderView
  * @typedef {import('../../../server/src/modules/billing/application/views.js').InvoicePreview} InvoicePreview
  * @typedef {import('../../../server/src/modules/billing/application/views.js').InvoiceView} InvoiceView
+ * @typedef {import('../../../server/src/modules/billing/application/views.js').InvoiceListView} InvoiceListView
+ * @typedef {import('../../../server/src/modules/billing/application/views.js').SpreadsheetCheckView} SpreadsheetCheckView
  * @typedef {{ id: string, name: string, email: string, role: import('./labels.js').Role }} User
+ */
+
+/**
+ * A supplier's file and how its import went. JSON carries the upload time as text.
+ * @typedef {Omit<import('../../../server/src/modules/shipments/application/ports.js').ImportJob, 'uploadedAt'> & { uploadedAt: string }} ImportJob
+ * @typedef {ImportJob & { lineWarnings: import('../../../server/src/modules/shipments/application/ports.js').LineWarning[] }} ImportView
+ *   one import also says what the rules make of its order lines
+ * @typedef {{ items: ImportJob[], page: number, pageSize: number, total: number }} ImportListView
  */
 
 export const meQuery = () =>
@@ -67,3 +77,58 @@ export const invoicePreviewQuery = (soNumber) =>
     staleTime: Infinity,
     refetchOnReconnect: false,
   });
+
+/** @param {string} page */
+export const invoicesQuery = (page) =>
+  queryOptions({
+    queryKey: [...BILLING, 'invoices', page],
+    queryFn: /** @returns {Promise<InvoiceListView>} */ () => apiFetch(`/api/invoices?page=${page}`),
+    placeholderData: keepPreviousData,
+  });
+
+/** @param {string} invoiceNumber */
+export const invoiceQuery = (invoiceNumber) =>
+  queryOptions({
+    queryKey: [...BILLING, 'invoice', invoiceNumber],
+    queryFn: /** @returns {Promise<InvoiceView>} */ () => apiFetch(`/api/invoices/${encodeURIComponent(invoiceNumber)}`),
+  });
+
+export const spreadsheetCheckQuery = () =>
+  queryOptions({
+    queryKey: [...BILLING, 'spreadsheet-check'],
+    queryFn: /** @returns {Promise<SpreadsheetCheckView>} */ () => apiFetch('/api/spreadsheet-check'),
+  });
+
+const IMPORTS = ['imports'];
+const POLL_MS = 1000;
+const UNFINISHED = new Set(['queued', 'processing']);
+
+/** @param {ImportJob} job */
+export const isUnfinished = ({ status }) => UNFINISHED.has(status);
+
+/** The files suppliers sent, newest first. Asks again only while one is being imported. @param {string} page */
+export const importsQuery = (page) =>
+  queryOptions({
+    queryKey: [...IMPORTS, 'list', page],
+    queryFn: /** @returns {Promise<ImportListView>} */ () => apiFetch(`/api/imports?page=${page}`),
+    placeholderData: keepPreviousData,
+    refetchInterval: ({ state }) => (state.data?.items.some(isUnfinished) ? POLL_MS : false),
+  });
+
+/** One import and its report. Asks again only while it is unfinished. @param {string} fileId */
+export const importQuery = (fileId) =>
+  queryOptions({
+    queryKey: [...IMPORTS, 'one', fileId],
+    queryFn: /** @returns {Promise<ImportView>} */ () => apiFetch(`/api/imports/${fileId}`),
+    refetchInterval: ({ state }) => (state.data && isUnfinished(state.data) ? POLL_MS : false),
+  });
+
+/**
+ * After an upload: the list has new files, and an old report may be out of date,
+ * because a rejected file that is sent again keeps its id.
+ * @param {import('@tanstack/react-query').QueryClient} queryClient
+ */
+export const refreshImports = (queryClient) => {
+  queryClient.removeQueries({ queryKey: [...IMPORTS, 'one'], type: 'inactive' });
+  return queryClient.invalidateQueries({ queryKey: IMPORTS });
+};

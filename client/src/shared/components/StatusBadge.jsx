@@ -1,12 +1,12 @@
-import { LINE_STATUS_LABELS, ORDER_STATUS_LABELS } from '../labels.js';
+import { IMPORT_STATUS_LABELS, LINE_STATUS_LABELS, ORDER_STATUS_LABELS } from '../labels.js';
 import classes from './StatusBadge.module.css';
 
-const STATUS_LABELS = { ...LINE_STATUS_LABELS, ...ORDER_STATUS_LABELS };
+const STATUS_LABELS = { ...LINE_STATUS_LABELS, ...ORDER_STATUS_LABELS, ...IMPORT_STATUS_LABELS };
 
 /**
- * The status of an order or a line: a small mark with its own shape, and words.
+ * The status of an order, a line or an import: a small mark with its own shape, and words.
  * @param {{
- *   code: import('../labels.js').RepStatusCode | import('../labels.js').LineStatus,
+ *   code: keyof typeof STATUS_LABELS,
  *   label?: string,
  * }} props `label` when there is room for the server's full phrase
  */

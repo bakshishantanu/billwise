@@ -18,7 +18,7 @@ export const RuledList = ({ children }) => <dl className={classes.list}>{childre
  * @param {{
  *   label: string,
  *   note?: string,
- *   kind?: 'total' | 'warning' | 'apart',
+ *   kind?: 'total' | 'sum' | 'warning' | 'apart',
  *   children?: import('react').ReactNode,
  * }} props `children` is the amount
  */

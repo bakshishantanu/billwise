@@ -1,5 +1,6 @@
 import { Table } from '@mantine/core';
-import { QuietChip } from '../../shared/components/Chip.jsx';
+import { Chip } from '../../shared/components/Chip.jsx';
+import { InvoiceNumber } from '../../shared/components/InvoiceNumber.jsx';
 import { Money } from '../../shared/components/Money.jsx';
 import { formatDate } from '../../shared/format.js';
 import classes from './LineTrace.module.css';
@@ -102,13 +103,13 @@ const ShipmentRows = ({ shipmentLines }) => (
 const Ignored = ({ duplicateOf }) =>
   duplicateOf ? (
     <>
-      <QuietChip>Duplicate, ignored</QuietChip>
+      <Chip kind="quiet">Duplicate, ignored</Chip>
       <div className={classes.repeats}>
         Repeats row {duplicateOf.rowNumber} of {duplicateOf.fileName} ({duplicateOf.shipmentId})
       </div>
     </>
   ) : (
-    <QuietChip>Not counted</QuietChip>
+    <Chip kind="quiet">Not counted</Chip>
   );
 
 /** @param {{ invoiceLines: OrderLine['trace']['invoiceLines'], unit: string }} props */
@@ -127,7 +128,9 @@ const InvoiceRows = ({ invoiceLines, unit }) => (
       {invoiceLines.map(({ invoiceNumber, invoiceDate, qty, amountPaise, note }) => (
         <Table.Tr key={invoiceNumber}>
           <Table.Td>{formatDate(invoiceDate)}</Table.Td>
-          <Table.Td>{invoiceNumber}</Table.Td>
+          <Table.Td>
+            <InvoiceNumber invoiceNumber={invoiceNumber} />
+          </Table.Td>
           <Table.Td ta="right">
             {qty} {unit}
           </Table.Td>
