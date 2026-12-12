@@ -43,6 +43,18 @@
     }
   }
 
+  /* Under what it adds up. */
+  &[data-kind='sum'] {
+    border-top: 1px solid var(--mantine-color-gray-5);
+    border-bottom: 0;
+    font-size: var(--mantine-font-size-md);
+    font-weight: 600;
+
+    & dt {
+      color: inherit;
+    }
+  }
+
   &[data-kind='warning'] dt {
     color: var(--bw-warning-text);
   }

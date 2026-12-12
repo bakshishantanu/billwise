@@ -9,7 +9,8 @@ import { menuFor } from './pages.js';
 
 /** @param {{ page: import('./pages.js').Page, onOpen: () => void }} props */
 function MenuLink({ page, onOpen }) {
-  const active = useMatch(page.path) !== null;
+  // A list stays marked while one of its items is open. Every address is inside `/`, so that one must match whole.
+  const active = useMatch({ path: page.path, end: page.path === '/' }) !== null;
   return (
     <NavLink
       component={Link}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countOf, formatDate, formatMoney } from './format.js';
+import { countOf, formatDate, formatDifference, formatMoment, formatMoney } from './format.js';
 
 describe('formatMoney', () => {
   it.each([
@@ -21,6 +21,23 @@ describe('formatDate', () => {
     ['2026-09-30', '30 Sep 2026'],
   ])('shows %s as %s, whatever the time zone', (day, text) => {
     expect(formatDate(day)).toBe(text);
+  });
+});
+
+describe('formatDifference', () => {
+  it.each([
+    [33_400_000, '+₹3,34,000.00'],
+    [-21_880_000, '−₹2,18,800.00'],
+    [0, '₹0.00'],
+  ])('shows %i paise as %s', (paise, text) => {
+    expect(formatDifference(paise)).toBe(text);
+  });
+});
+
+describe('formatMoment', () => {
+  it('shows the time in the office, also when it is already tomorrow there', () => {
+    expect(formatMoment('2026-09-30T20:05:00.000Z')).toBe('1 Oct 2026, 1:35 am');
+    expect(formatMoment('2026-09-11T12:40:00.000Z')).toBe('11 Sep 2026, 6:10 pm');
   });
 });
 

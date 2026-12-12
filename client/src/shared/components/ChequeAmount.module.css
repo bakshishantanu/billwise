@@ -6,6 +6,12 @@
   background: var(--mantine-color-white);
 }
 
+.plain {
+  border: 1px solid var(--mantine-color-gray-3);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-gray-0);
+}
+
 /* Faint under the words, full strength where nothing is written. */
 .lines {
   mask-image: linear-gradient(90deg, rgb(0 0 0 / 12%) 0, rgb(0 0 0 / 18%) 45%, #000 78%);

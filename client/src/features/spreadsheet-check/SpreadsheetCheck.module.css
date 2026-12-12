@@ -1,0 +1,38 @@
+/* Sheet and Billwise, words and sums: everything here comes in two halves. */
+.halves {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+
+  @media (max-width: 70em) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.day {
+  margin: -1rem 0 0.75rem;
+  color: var(--mantine-color-gray-6);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.causes {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+
+  & li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.125rem 0.5rem;
+  }
+
+  & li + li {
+    margin-top: 0.25rem;
+  }
+}
+
+.note {
+  margin: 0.25rem 0 0;
+  color: var(--mantine-color-gray-6);
+}

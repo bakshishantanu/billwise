@@ -9,30 +9,6 @@
   }
 }
 
-.toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: inherit;
-  font-weight: 600;
-  white-space: nowrap;
-  border-radius: var(--mantine-radius-xs);
-
-  & svg {
-    flex: none;
-    color: var(--mantine-color-gray-6);
-  }
-
-  &[aria-expanded='true'] svg {
-    rotate: 90deg;
-  }
-
-  &:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-}
-
 .number {
   min-width: 0.75rem;
   font-weight: 400;

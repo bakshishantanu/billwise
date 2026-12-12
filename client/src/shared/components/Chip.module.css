@@ -13,6 +13,11 @@
     color: var(--bw-hold-text);
   }
 
+  &[data-kind='error'] {
+    background: var(--mantine-color-red-1);
+    color: var(--mantine-color-red-8);
+  }
+
   &[data-kind='quiet'] {
     background: var(--mantine-color-gray-1);
     color: var(--mantine-color-gray-7);

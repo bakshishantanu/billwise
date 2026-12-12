@@ -19,6 +19,9 @@ export const HOLD_LABELS = {
   CANCELLED_BUT_SHIPPED: 'Cancelled but shipped',
 };
 
+/** @type {Record<string, string>} what the rules can say about the lines of a supplier's file */
+export const LINE_WARNING_LABELS = { ...HOLD_LABELS, OVER_SHIPPED: 'More shipped than ordered' };
+
 /** @type {Record<string, string>} */
 export const WARNING_LABELS = {
   MISSING_BILLING_CONTACT: 'No billing contact',
@@ -45,6 +48,20 @@ export const LINE_STATUS_LABELS = {
   UNKNOWN_UOM: 'On hold',
   CANCELLED: 'Cancelled',
   CANCELLED_BUT_SHIPPED: 'Cancelled but shipped',
+};
+
+/** @type {Record<import('../../../server/src/modules/shipments/application/ports.js').ImportStatus, string>} */
+export const IMPORT_STATUS_LABELS = {
+  queued: 'Waiting',
+  processing: 'Reading',
+  completed: 'Imported',
+  failed: 'Rejected',
+};
+
+/** @type {Record<import('../../../server/src/modules/billing/domain/types.js').Cause['kind'], string>} */
+export const CAUSE_LABELS = {
+  OVER_BILLING: 'Over-billing risk',
+  MISSED_REVENUE: 'Missed revenue',
 };
 
 /** @type {Record<Role, string>} also names the owner of a hold: who acts next */

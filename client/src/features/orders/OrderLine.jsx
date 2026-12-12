@@ -1,8 +1,9 @@
-import { Table, UnstyledButton, VisuallyHidden } from '@mantine/core';
+import { Table, VisuallyHidden } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { ChevronRight, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import { useId } from 'react';
 import { Money } from '../../shared/components/Money.jsx';
+import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { Hold } from './Hold.jsx';
 import { LineTrace } from './LineTrace.jsx';
@@ -21,11 +22,10 @@ export function OrderLine({ line, columns }) {
     <Table.Tbody className={classes.line}>
       <Table.Tr>
         <Table.Td>
-          <UnstyledButton className={classes.toggle} aria-expanded={open} aria-controls={open ? traceId : undefined} onClick={toggle}>
-            <ChevronRight size={16} aria-hidden />
+          <RowToggle open={open} controls={traceId} onClick={toggle}>
             <VisuallyHidden>Line </VisuallyHidden>
             <span className={classes.number}>{line.soLine}</span> {line.part}
-          </UnstyledButton>
+          </RowToggle>
         </Table.Td>
         <Table.Td>{line.description}</Table.Td>
         <Table.Td ta="right" className={classes.quantity}>

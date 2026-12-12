@@ -28,6 +28,7 @@ export default defineConfig({
     {
       name: 'changes',
       testDir: './tests/changes',
+      workers: 1,
       dependencies: ['read-only'],
       use: DESKTOP,
     },

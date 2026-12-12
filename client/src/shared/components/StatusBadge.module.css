@@ -12,12 +12,12 @@
   border: 2px solid var(--mark);
   background: var(--mark);
 
-  &:is([data-code='WAITING_ON_SUPPLIER'], [data-code='NOT_SHIPPED']) {
+  &:is([data-code='WAITING_ON_SUPPLIER'], [data-code='NOT_SHIPPED'], [data-code='queued']) {
     --mark: var(--bw-warning);
     background: none;
   }
 
-  &:is([data-code='PARTLY_SHIPPED'], [data-code='PARTIALLY_SHIPPED']) {
+  &:is([data-code='PARTLY_SHIPPED'], [data-code='PARTIALLY_SHIPPED'], [data-code='processing']) {
     --mark: var(--bw-moving);
     background: linear-gradient(90deg, var(--mark) 50%, transparent 50%);
   }
@@ -37,8 +37,14 @@
     border-radius: 1px;
   }
 
-  &:is([data-code='BILLED'], [data-code='INVOICED']) {
+  &:is([data-code='BILLED'], [data-code='INVOICED'], [data-code='completed']) {
     --mark: var(--bw-quiet);
+  }
+
+  &[data-code='failed'] {
+    --mark: var(--mantine-color-red-6);
+    border-radius: 1px;
+    rotate: 45deg;
   }
 
   &[data-code='CANCELLED'] {

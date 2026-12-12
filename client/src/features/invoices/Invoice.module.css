@@ -1,0 +1,35 @@
+.invoice {
+  max-width: 60rem;
+}
+
+.note {
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-gray-6);
+}
+
+/* The last row of the sheet: the amount in words, then in figures under its column. */
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 2rem;
+  padding: 0.875rem 0.5rem 0;
+  border-top: 1px solid var(--mantine-color-gray-4);
+
+  & p {
+    margin: 0;
+  }
+}
+
+.words {
+  font-size: var(--mantine-font-size-md);
+  font-weight: 500;
+}
+
+.amount {
+  margin-left: auto;
+  font-size: 1.625rem;
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}

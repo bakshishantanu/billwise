@@ -1,8 +1,12 @@
-import { LayoutDashboard, ListChecks } from 'lucide-react';
+import { FileText, FileUp, LayoutDashboard, ListChecks, Scale } from 'lucide-react';
 import { matchPath } from 'react-router';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
+import { ImportsPage } from '../features/imports/ImportsPage.jsx';
+import { InvoicePage } from '../features/invoices/InvoicePage.jsx';
+import { InvoicesPage } from '../features/invoices/InvoicesPage.jsx';
 import { MyOrdersPage } from '../features/my-orders/MyOrdersPage.jsx';
 import { OrderPage } from '../features/orders/OrderPage.jsx';
+import { SpreadsheetCheckPage } from '../features/spreadsheet-check/SpreadsheetCheckPage.jsx';
 
 /** @typedef {import('../shared/labels.js').Role} Role */
 
@@ -32,6 +36,22 @@ export const PAGES = [
     label: 'Sales order',
     roles: ['owner', 'billing', 'purchasing', 'sales_rep'],
     Component: OrderPage,
+  },
+  {
+    path: '/imports',
+    label: 'Imports',
+    icon: FileUp,
+    roles: ['owner', 'billing', 'purchasing'],
+    Component: ImportsPage,
+  },
+  { path: '/invoices', label: 'Invoices', icon: FileText, roles: ['owner', 'billing'], Component: InvoicesPage },
+  { path: '/invoices/:number', label: 'Invoice', roles: ['owner', 'billing'], Component: InvoicePage },
+  {
+    path: '/spreadsheet-check',
+    label: 'Spreadsheet check',
+    icon: Scale,
+    roles: ['owner', 'billing'],
+    Component: SpreadsheetCheckPage,
   },
 ];
 
