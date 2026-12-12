@@ -92,7 +92,7 @@ const InvoiceTo = ({ preview: { customer, customerPo, warnings, allowPartialInvo
     <Text size="sm">
       To <strong>{customer.name}</strong>
       {customer.billingContact && ` (${customer.billingContact.name}, ${customer.billingContact.email})`}, for their purchase
-      order <strong style={{ display: 'inline-block', maxWidth: '100%' }}>{customerPo}</strong>.
+      order <strong style={{ display: 'inline-block', maxWidth: '100%' }}>{customerPo}.</strong>
     </Text>
     {warnings.map(({ code, explanation }) => (
       <Notice key={code} kind="warning">

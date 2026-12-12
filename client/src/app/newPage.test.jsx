@@ -20,6 +20,14 @@ describe('moving between pages', () => {
     expect(screen.getByRole('main')).toHaveFocus();
   });
 
+  it('leaves no page name in the tab after signing out', async () => {
+    renderApp('/', { as: 'billing', replies });
+    await waitFor(() => expect(document.title).toBe('Dashboard – Billwise'));
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    await waitFor(() => expect(document.title).toBe('Billwise'));
+  });
+
   it('offers to skip the menu first', async () => {
     renderApp('/', { as: 'billing', replies });
     await screen.findByRole('link', { name: 'Skip to content' });

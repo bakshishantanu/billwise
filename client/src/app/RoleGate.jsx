@@ -13,6 +13,9 @@ export function RoleGate({ page }) {
   const { role } = useOutletContext();
   useEffect(() => {
     document.title = `${page.label} – Billwise`;
+    return () => {
+      document.title = 'Billwise';
+    };
   }, [page.label]);
   if (page.roles.includes(role)) {
     return <page.Component />;
