@@ -15,6 +15,7 @@ export function InvoicesPage() {
     <Stack>
       <Title order={1}>Invoices</Title>
       <PagedTable
+        label="Invoices"
         result={useQuery(invoicesQuery(page))}
         columns={['Invoice', 'Date', 'Customer', 'Customer PO', 'Order']}
         amounts={['Total']}

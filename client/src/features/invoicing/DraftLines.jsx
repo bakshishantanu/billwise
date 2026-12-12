@@ -1,5 +1,6 @@
 import { Checkbox, NumberInput, Table, Text } from '@mantine/core';
 import { Money } from '../../shared/components/Money.jsx';
+import { WideTable } from '../../shared/components/WideTable.jsx';
 import { linePaise } from './draft.js';
 
 /** @typedef {import('./draft.js').DraftLine} DraftLine */
@@ -16,7 +17,7 @@ import { linePaise } from './draft.js';
 export function DraftLines({ draft, disabled, onChange }) {
   const editable = draft.preview.allowPartialInvoices;
   return (
-    <Table.ScrollContainer minWidth={600} type="native">
+    <WideTable label="Lines to invoice" minWidth={600}>
       <Table>
         <Table.Thead>
           <Table.Tr>
@@ -59,7 +60,7 @@ export function DraftLines({ draft, disabled, onChange }) {
           ))}
         </Table.Tbody>
       </Table>
-    </Table.ScrollContainer>
+    </WideTable>
   );
 }
 

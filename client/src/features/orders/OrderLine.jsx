@@ -5,6 +5,7 @@ import { useId } from 'react';
 import { Money } from '../../shared/components/Money.jsx';
 import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
+import { StaysInView } from '../../shared/components/WideTable.jsx';
 import { Hold } from './Hold.jsx';
 import { LineTrace } from './LineTrace.jsx';
 import classes from './OrderLine.module.css';
@@ -47,16 +48,18 @@ export function OrderLine({ line, columns }) {
       {hasMore && (
         <Table.Tr>
           <Table.Td colSpan={columns} className={classes.more}>
-            {line.holds.map((hold) => (
-              <Hold key={`${hold.code} ${hold.unit}`} hold={hold} />
-            ))}
-            {line.flags.map(({ explanation }) => (
-              <p key={explanation} className={classes.flag}>
-                <Info size={15} aria-hidden />
-                {explanation}
-              </p>
-            ))}
-            {line.lineNote && <p className={classes.flag}>Note on the order: {line.lineNote}</p>}
+            <StaysInView>
+              {line.holds.map((hold) => (
+                <Hold key={`${hold.code} ${hold.unit}`} hold={hold} />
+              ))}
+              {line.flags.map(({ explanation }) => (
+                <p key={explanation} className={classes.flag}>
+                  <Info size={15} aria-hidden />
+                  {explanation}
+                </p>
+              ))}
+              {line.lineNote && <p className={classes.flag}>Note on the order: {line.lineNote}</p>}
+            </StaysInView>
           </Table.Td>
         </Table.Tr>
       )}

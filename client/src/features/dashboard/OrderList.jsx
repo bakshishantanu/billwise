@@ -2,6 +2,7 @@ import { Button, Group, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { LoadError } from '../../shared/components/LoadError.jsx';
+import { NoSuchPage } from '../../shared/components/NoSuchPage.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
 import { TablePager } from '../../shared/components/TablePager.jsx';
 import { ordersQuery } from '../../shared/queries.js';
@@ -28,6 +29,8 @@ export function OrderList() {
         <LoadError error={error} onRetry={refetch} />
       ) : data?.total === 0 ? (
         <NoOrders filtered={hasFilters(params)} onShowAll={() => setParams({})} />
+      ) : data?.items.length === 0 ? (
+        <NoSuchPage page={data.page} onFirstPage={() => change({ page: null })} />
       ) : (
         <>
           <OrderTable orders={data?.items} sort={sort} onSort={(field) => change({ sort: nextSort(sort, field) })} />

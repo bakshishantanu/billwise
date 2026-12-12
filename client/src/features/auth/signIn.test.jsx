@@ -90,7 +90,7 @@ describe('a page of another role', () => {
   it('says who may open it instead of showing it', async () => {
     renderApp('/my-orders', { as: 'billing' });
 
-    expect(await screen.findByRole('heading', { name: "You can't open this page" })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'You can’t open this page' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toBeInTheDocument();
   });
 

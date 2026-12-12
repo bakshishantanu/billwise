@@ -7,7 +7,7 @@ import { CircleAlert } from 'lucide-react';
  */
 export function LoadError({ error, onRetry }) {
   return (
-    <Alert color="red" icon={<CircleAlert aria-hidden />} title="This couldn't be loaded">
+    <Alert color="red" icon={<CircleAlert aria-hidden />} title="This couldn’t be loaded">
       <Stack gap="sm" align="flex-start">
         <Text size="sm">{error.message}</Text>
         <Button variant="default" size="xs" onClick={() => onRetry()}>

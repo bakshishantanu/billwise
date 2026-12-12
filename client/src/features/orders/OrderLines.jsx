@@ -1,4 +1,5 @@
 import { Table, Text, Title } from '@mantine/core';
+import { WideTable } from '../../shared/components/WideTable.jsx';
 import { OrderLine } from './OrderLine.jsx';
 
 const COLUMNS = ['Line', 'Description'];
@@ -13,7 +14,7 @@ export const OrderLines = ({ lines }) => (
     <Text size="sm" c="dimmed" mb="xs">
       Open a line to see the purchase order, shipments and invoices behind its figures.
     </Text>
-    <Table.ScrollContainer minWidth={900} type="native">
+    <WideTable label="Lines" minWidth={900}>
       <Table>
         <Table.Thead>
           <Table.Tr>
@@ -32,6 +33,6 @@ export const OrderLines = ({ lines }) => (
           <OrderLine key={line.soLine} line={line} columns={COLUMNS.length + AMOUNTS.length + 1} />
         ))}
       </Table>
-    </Table.ScrollContainer>
+    </WideTable>
   </section>
 );

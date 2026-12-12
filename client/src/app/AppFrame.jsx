@@ -68,11 +68,11 @@ export function AppFrame({ user, children }) {
         <Burger opened={menuOpen} onClick={menu.toggle} size="sm" aria-label="Menu" />
         <span className={classes.name}>Billwise</span>
       </AppShell.Header>
-      <AppShell.Navbar component="div" className={classes.menu}>
+      <AppShell.Navbar aria-label="Main menu" className={classes.menu}>
         <Text className={classes.name} visibleFrom="md" px="sm" pb="lg">
           Billwise
         </Text>
-        <AppShell.Section grow component="nav" aria-label="Main menu">
+        <AppShell.Section grow>
           {menuFor(user.role).map((page) => (
             <MenuLink key={page.path} page={page} onOpen={menu.close} />
           ))}

@@ -62,6 +62,14 @@ describe('create invoice window', () => {
     ]);
   });
 
+  it('takes the keyboard to the invoice that was created', async () => {
+    const { dialog, confirm } = await openWindow();
+    await within(dialog).findByRole('textbox', { name: /line 1/ });
+    await confirm();
+
+    expect(await within(dialog).findByRole('group', { name: 'Invoice INV-1003 is created' })).toHaveFocus();
+  });
+
   it('cannot be raised above what can be invoiced', async () => {
     const { dialog } = await openWindow();
     const qty = await within(dialog).findByRole('textbox', { name: 'Quantity of line 1, MON-24' });

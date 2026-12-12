@@ -28,6 +28,8 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
+  min-height: 1.5rem;
+  margin-block: -0.125rem;
   vertical-align: bottom;
   font: inherit;
   color: inherit;
@@ -37,12 +39,21 @@
     opacity: 0.55;
   }
 
-  &:hover,
   &[data-sorted] {
     color: var(--mantine-color-ink-9);
 
     & svg {
       opacity: 1;
+    }
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--mantine-color-ink-9);
+
+      & svg {
+        opacity: 1;
+      }
     }
   }
 }

@@ -1,8 +1,22 @@
 /* What no single component owns. */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Nothing that takes focus ends up under the bar of a narrow screen. */
+  @media (max-width: $mantine-breakpoint-md) {
+    scroll-padding-top: 4.25rem;
+  }
+}
+
 body {
   font-variant-numeric: tabular-nums lining-nums;
   accent-color: var(--mantine-color-ink-8);
   caret-color: var(--mantine-color-ink-8);
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {

@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import { Chip } from '../../shared/components/Chip.jsx';
 import { Money } from '../../shared/components/Money.jsx';
 import { OrderNumber } from '../../shared/components/OrderNumber.jsx';
+import { WideTable } from '../../shared/components/WideTable.jsx';
 import { countOf, formatDifference, formatMoney } from '../../shared/format.js';
 import { CAUSE_LABELS } from '../../shared/labels.js';
 import classes from './SpreadsheetCheck.module.css';
@@ -19,7 +20,7 @@ export function DifferingOrders({ orders }) {
         {countOf(differing.length, 'order differs', 'orders differ')}
       </Title>
       {differing.length > 0 && (
-        <Table.ScrollContainer minWidth={760} type="native">
+        <WideTable label="Orders that differ" minWidth={760}>
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -36,7 +37,7 @@ export function DifferingOrders({ orders }) {
               ))}
             </Table.Tbody>
           </Table>
-        </Table.ScrollContainer>
+        </WideTable>
       )}
       {agreeing.length > 0 && (
         <Text size="sm" mt="md" px="0.5rem">

@@ -1,4 +1,5 @@
-import { Alert, Button, createTheme, Modal, Paper, Skeleton, Table } from '@mantine/core';
+import { Alert, Button, Checkbox, createTheme, Input, Modal, Paper, Skeleton, Table } from '@mantine/core';
+import controlClasses from './controls.module.css';
 import skeletonClasses from './skeleton.module.css';
 import tableClasses from './table.module.css';
 
@@ -44,6 +45,8 @@ export const theme = createTheme({
   components: {
     Alert: Alert.extend({ defaultProps: { variant: 'light' } }),
     Button: Button.extend({ defaultProps: { size: 'sm' } }),
+    Checkbox: Checkbox.extend({ classNames: { input: controlClasses.checkbox } }),
+    Input: Input.extend({ classNames: { wrapper: controlClasses.field, input: controlClasses.input } }),
     Modal: Modal.extend({
       defaultProps: { centered: true, overlayProps: { backgroundOpacity: 0.35 } },
       styles: { title: { fontSize: '1.125rem', fontWeight: 650 } },
@@ -57,6 +60,7 @@ export const theme = createTheme({
 /** @type {import('@mantine/core').CSSVariablesResolver} colours named for what they mean */
 export const cssVariablesResolver = () => ({
   variables: {
+    '--bw-control': '#7c918c',
     '--bw-ready': '#1f8a63',
     '--bw-ready-text': '#146548',
     '--bw-ready-soft': '#e3f3ec',

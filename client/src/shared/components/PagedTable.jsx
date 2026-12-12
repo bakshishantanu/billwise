@@ -1,8 +1,10 @@
 import { Table } from '@mantine/core';
 import { useSearchParams } from 'react-router';
 import { LoadError } from './LoadError.jsx';
+import { NoSuchPage } from './NoSuchPage.jsx';
 import { SkeletonRows } from './SkeletonRows.jsx';
 import { TablePager } from './TablePager.jsx';
+import { WideTable } from './WideTable.jsx';
 
 /** The page of a list that the address asks for. */
 export const usePageNumber = () => useSearchParams()[0].get('page') ?? '1';
@@ -12,6 +14,7 @@ export const usePageNumber = () => useSearchParams()[0].get('page') ?? '1';
  * failed, empty or there.
  * @template Item
  * @param {{
+ *   label: string,
  *   result: import('@tanstack/react-query').UseQueryResult<{ items: Item[], page: number, pageSize: number, total: number }>,
  *   columns: string[],
  *   amounts: string[],
@@ -20,7 +23,7 @@ export const usePageNumber = () => useSearchParams()[0].get('page') ?? '1';
  *   row: (item: Item) => import('react').ReactNode,
  * }} props `amounts` are the headings of the number columns, which come last; `row` gives an item's keyed table row
  */
-export function PagedTable({ result: { data, error, refetch }, columns, amounts, minWidth, empty, row }) {
+export function PagedTable({ label, result: { data, error, refetch }, columns, amounts, minWidth, empty, row }) {
   const [, setParams] = useSearchParams();
   if (error) {
     return <LoadError error={error} onRetry={refetch} />;
@@ -28,9 +31,12 @@ export function PagedTable({ result: { data, error, refetch }, columns, amounts,
   if (data?.total === 0) {
     return empty;
   }
+  if (data?.items.length === 0) {
+    return <NoSuchPage page={data.page} onFirstPage={() => setParams({})} />;
+  }
   return (
     <div>
-      <Table.ScrollContainer minWidth={minWidth} type="native">
+      <WideTable label={label} minWidth={minWidth}>
         <Table highlightOnHover>
           <Table.Thead>
             <Table.Tr>
@@ -48,7 +54,7 @@ export function PagedTable({ result: { data, error, refetch }, columns, amounts,
             {data ? data.items.map((item) => row(item)) : <SkeletonRows rows={5} columns={columns.length + amounts.length} />}
           </Table.Tbody>
         </Table>
-      </Table.ScrollContainer>
+      </WideTable>
       {data && <TablePager {...data} onChange={(page) => setParams({ page: String(page) })} />}
     </div>
   );

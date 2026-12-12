@@ -1,0 +1,10 @@
+.box {
+  container-type: inline-size;
+}
+
+/* 1.875rem: the indent of what belongs to a row above it. */
+.stays {
+  position: sticky;
+  left: 1.875rem;
+  width: calc(100cqi - 2.375rem);
+}

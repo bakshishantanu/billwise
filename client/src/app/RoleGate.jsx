@@ -20,5 +20,5 @@ export function RoleGate({ page }) {
   if (page.path === '/') {
     return <Navigate to={startPath(role)} replace />;
   }
-  return <MessagePage title="You can't open this page">“{page.label}” isn’t part of your role’s menu.</MessagePage>;
+  return <MessagePage title="You can’t open this page">“{page.label}” isn’t part of your role’s menu.</MessagePage>;
 }
