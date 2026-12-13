@@ -54,24 +54,27 @@ test('the panel follows the mouse, and the filters stay on one line', async ({ p
   await page.goto('/');
   const { section, button, customer } = parts(page);
   await expect(page.getByText('11 sales orders', { exact: true })).toBeVisible();
-  const tops = await page
-    .getByRole('search')
-    .locator('> *')
-    .evaluateAll((filters) => filters.filter((filter) => filter.checkVisibility()).map((filter) => filter.getBoundingClientRect()).map(({ top, height }) => Math.round(top + height / 2)));
-  expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+  const supplier = page.getByRole('combobox', { name: 'Supplier' });
+  const inLine = async () => {
+    const [filter, next] = [await supplier.boundingBox(), await button.boundingBox()];
+    expect(next.y).toBeCloseTo(filter.y, 0);
+    expect(next.x).toBeGreaterThan(filter.x + filter.width);
+  };
+  await inLine();
 
   await button.hover();
   await expect(section).toBeInViewport({ ratio: 1 });
-  await customer('Pune').hover();
+  await customer('Western Ghats').hover();
   await page.waitForTimeout(400);
   await expect(section).toBeVisible();
   const before = await button.boundingBox();
-  await customer('Pune').click();
-  await expect(page.getByText('1 sales order', { exact: true })).toBeVisible();
+  await customer('Western Ghats').click();
+  await expect(page.getByText('2 sales orders', { exact: true })).toBeVisible();
   expect(await button.boundingBox()).toEqual(before);
+  await inLine();
   await page.getByRole('link', { name: 'Dashboard' }).hover();
   await expect(section).toBeHidden();
-  await expect(page).toHaveURL('/?customer=PUNEML');
+  await expect(page).toHaveURL('/?customer=WGRC');
 
   // A click keeps it there.
   await button.click();
@@ -192,3 +195,39 @@ test('says so when nothing is ready, and when the figures don’t come', async (
   await expect(section).toContainText('The figures are out.');
   await expect(section.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
+
+for (const [width, view] of [
+  [1280, 'chart'],
+  [1280, 'table'],
+  [390, 'chart'],
+  [390, 'table'],
+]) {
+  test(`at ${width} px, a long ${view} scrolls inside the panel, with every customer in it`, async ({ page, signInAs }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await signInAs(USERS.billing);
+    const billableByCustomer = Array.from({ length: 40 }, (_, index) => ({
+      customer: { code: `C${index + 1}`, name: `Customer number ${index + 1}` },
+      amountPaise: 40_000_000 - index * 900_000,
+      orders: 1,
+    }));
+    await page.route('**/api/dashboard', async (route) => {
+      const response = await route.fetch();
+      return route.fulfill({ response, json: { ...(await response.json()), billableByCustomer } });
+    });
+    await page.goto(`/?view=${view}`);
+    const { section, button, customer } = parts(page);
+    await button.click();
+    await expect(customer(/number 1\b/)).toBeInViewport();
+    expect((await section.boundingBox()).height).toBeLessThan(500);
+    await expect(section.getByRole('button')).toHaveCount(40);
+    expect(await fits(page)).toBe(true);
+    await page.screenshot(screenshot(`ready-by-customer-long-${view}-${width}`));
+
+    const last = customer(/number 40/);
+    await expect(last).not.toBeInViewport();
+    await customer(/number 39/).focus();
+    await page.keyboard.press('Tab');
+    await expect(last).toBeInViewport({ ratio: 0.9 });
+    await expect(page.getByRole('radio', { name: 'Chart' })).toBeInViewport();
+  });
+}

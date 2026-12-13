@@ -21,6 +21,11 @@
     row-gap: 0.25rem;
   }
 
+  /* Inside the row: the box it scrolls in would cut it off. */
+  &:focus-visible {
+    outline-offset: -2px;
+  }
+
   &[aria-pressed='true'] {
     background: var(--mantine-color-ink-1);
   }
@@ -70,7 +75,7 @@
   /* Drawn from the left as the panel opens. The amount beside it doesn't wait. */
   @media (prefers-reduced-motion: no-preference) {
     clip-path: inset(0);
-    transition: clip-path var(--bw-open) var(--bw-ease-settle);
+    transition: clip-path var(--bw-draw) var(--bw-ease-settle);
 
     @starting-style {
       clip-path: inset(0 100% 0 0);

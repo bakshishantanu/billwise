@@ -1,4 +1,4 @@
-import { Group, SegmentedControl, Text, Title } from '@mantine/core';
+import { Group, ScrollArea, SegmentedControl, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
@@ -54,7 +54,10 @@ export function ReadyByCustomer() {
           <Text size="sm">Customers appear here once their goods have shipped and nothing holds them back.</Text>
         </Nothing>
       ) : (
-        <View customers={data?.billableByCustomer} chosen={chosen} onChoose={choose} />
+        // About ten customers; the others are further down.
+        <ScrollArea.Autosize mah="min(22rem, 45dvh)" scrollbars="y" type="never" scrollFade="y">
+          <View customers={data?.billableByCustomer} chosen={chosen} onChoose={choose} />
+        </ScrollArea.Autosize>
       )}
     </>
   );

@@ -1,10 +1,5 @@
-/* One of the filters beside it, by its edge and its height. */
-.button {
-  border-color: var(--bw-control);
-
-  &[aria-expanded='true'] {
-    background: var(--mantine-color-ink-1);
-  }
+.button[aria-expanded='true'] {
+  background: var(--mantine-color-ink-1);
 }
 
 .panel {

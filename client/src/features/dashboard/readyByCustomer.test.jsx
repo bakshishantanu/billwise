@@ -65,13 +65,14 @@ describe('the button of the panel', () => {
     expect(panel()).not.toBeInTheDocument();
   });
 
-  it('closes it when the keyboard goes on to the filters', async () => {
+  it('comes after the filters, and closes when the keyboard goes on to the orders', async () => {
     renderApp('/', { as: 'billing', replies });
     await userEvent.click(await button());
     (await customer(await screen.findByRole('dialog', { name: NAME }), /Pune/)).focus();
+    expect(screen.getByRole('combobox', { name: 'Supplier' }).compareDocumentPosition(await button())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     await userEvent.tab();
 
-    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Order' })).toHaveFocus();
     await waitFor(() => expect(panel()).not.toBeInTheDocument());
   });
 

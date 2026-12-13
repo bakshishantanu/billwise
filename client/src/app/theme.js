@@ -73,7 +73,7 @@ export const theme = createTheme({
     },
   },
   components: {
-    ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'default', size: 'input-sm' }, classNames: { root: controlClasses.button } }),
+    ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'subtle', size: 'input-sm' }, classNames: { root: controlClasses.button } }),
     Alert: Alert.extend({ defaultProps: { variant: 'light' } }),
     Button: Button.extend({ defaultProps: { size: 'sm' }, classNames: { root: controlClasses.button } }),
     Checkbox: Checkbox.extend({ classNames: { input: controlClasses.checkbox } }),
@@ -129,6 +129,7 @@ export const cssVariablesResolver = () => ({
     '--bw-appear': '400ms',
     '--bw-fade': '320ms',
     '--bw-leave': '120ms',
+    '--bw-draw': '800ms',
     '--bw-print': '1400ms',
   },
   light: {

@@ -63,7 +63,7 @@ export function ReadyByCustomerButton() {
         withinPortal={false}
         // On a small screen one scrolls past the button to read the rest.
         hideDetached={false}
-        position="bottom-start"
+        position="bottom-end"
         width="min(42rem, 100vw - 2rem)"
         shadow="md"
       >

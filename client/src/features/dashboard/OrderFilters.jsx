@@ -28,15 +28,13 @@ export function OrderFilters({ params, onChange, total }) {
     { key: 'supplier', label: 'Supplier', all: 'All suppliers', data: choices.suppliers },
   ];
   return (
-    <Group gap="xs" mb="sm" role="search" aria-label="Find sales orders">
+    <Group className={classes.filters} gap="xs" mb="sm" role="search" aria-label="Find sales orders">
       <SearchField
         label="Search order, customer, PO or part"
         hint="Order, customer, PO or part"
         value={params.get('q') ?? ''}
         onChange={(q) => onChange({ q }, { replace: true })}
       />
-      {/* Before the filters: they grow with what is chosen, and would push it away from the pointer. */}
-      <ReadyByCustomerButton />
       {filters.map(({ key, label, all, data }) => (
         <Select
           key={key}
@@ -51,9 +49,13 @@ export function OrderFilters({ params, onChange, total }) {
           comboboxProps={{ width: 'max-content', position: 'bottom-start' }}
         />
       ))}
-      <Text size="sm" c="dimmed" ml="auto" miw="7em" ta="right" role="status">
-        {total !== undefined && countOf(total, 'sales order')}
-      </Text>
+      {/* Keeps to the right edge, so that a filter that grows doesn't push the button away from the pointer. */}
+      <Group gap="xs" wrap="nowrap" ml="auto" flex="none">
+        <ReadyByCustomerButton />
+        <Text size="sm" c="dimmed" miw="7em" ta="right" role="status">
+          {total !== undefined && countOf(total, 'sales order')}
+        </Text>
+      </Group>
     </Group>
   );
 }
