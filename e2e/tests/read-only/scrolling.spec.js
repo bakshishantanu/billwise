@@ -119,12 +119,14 @@ test('the tabs of a narrow screen show no scrollbar, and bring the chosen one in
   await signInAs(USERS.purchasing);
   await page.goto('/exceptions');
   const tabs = page.getByRole('tablist');
-  await expect(tabs).toBeVisible();
+  // With its count, which makes a tab wider.
+  const last = page.getByRole('tab', { name: /^Handled\s*\d+$/ });
+  await expect(last).toBeVisible();
   expect(await scrollbars(page)).toEqual([]);
 
   await page.getByRole('tab').first().focus();
   await page.keyboard.press('End');
-  await expect(page.getByRole('tab', { name: /^Handled/ })).toBeInViewport();
+  await expect(last).toBeInViewport();
   const end = await leftOf(tabs);
   expect(end).toBeGreaterThan(100);
   await swipe(page, tabs, { x: 600 });
