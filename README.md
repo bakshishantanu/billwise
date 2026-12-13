@@ -221,7 +221,7 @@ How it was used:
 ### 3. The Exceptions page, from API to screen
 
 - **How it helped:** it built a whole feature from one approved plan: the six queues, "Mark handled", the page and its tests.
-- **What was checked:** the branch had a strict review before any pull request. It found 12 problems. The worst: purchase order lines still to come were counted with the sales order's figures, so one that had fully arrived was still listed.
+- **What was checked:** the branch had a strict review before any pull request. It found 12 problems. The worst: purchase order lines still to come were counted with the sales order's figures, so one that had fully arrived was still listed. After the merge, Code0's [graph of the code](docs/images/code0-graph.png) showed that the new module imports nothing from billing or shipments; only `app.js` connects them.
 - **Outcome:** Code0 fixed all 12, with a failing test first for each change in behaviour. A second review ran all 898 tests again before the merge. ([pull request](https://github.com/bakshishantanu/billwise/pull/28))
 
 ### 4. A review of the billing rules
