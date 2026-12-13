@@ -1,6 +1,43 @@
 # Code0 log
 
-One entry per development activity done with Code0, written while the work happened (template in [`code0-tasks.md`](code0-tasks.md)).
+One entry per development activity done with Code0, written while the work happened (template in [`code0-tasks.md`](code0-tasks.md)). The Task 1 and Task 5 entries were added afterwards, from their commits, PRs and Code0 plan notes, because the log file was started at Task 2.
+
+## Task 1 — Edge-case tests for the rules engine
+- **Date/time:** Sat 12 Dec 2026, early morning, finished about 02:00 IST.
+- **Goal:** pin down engine cases the existing rule and status tests did not cover, without changing any file under `server/src/`. If a test fails, stop and report rather than fix the engine.
+- **Code0 features used:** Code0's dependency view of `server/src/modules/billing/domain/` to check that the domain imports nothing outside itself; Plan mode (cases listed in the plan before any code, plan approved in the Code0 panel, run as one task with evidence); Git (Code0 created the `code0/billing-engine-edge-tests` branch on approval). Agent CLI: Claude Code.
+- **Prompt:** the Task 1 prompt in [`code0-tasks.md`](code0-tasks.md#task-1-edge-case-tests-for-the-rules-engine), unchanged.
+- **What Code0 produced:**
+  - Dependency check: every import in `billing/domain/` points to another file in the same folder (`money.js`, `unitConversion.js`, `countShipments.js`, `lineStatus.js`, `explain.js`), so the domain rule of design §6.2 holds.
+  - `server/test/unit/billing/engine.edge.test.js`: 31 tests, each with its expected values worked out by hand in a comment. Cases: a duplicate removed by `classifyShipmentLines` so shipped equals ordered; over-shipment on a partly and on a fully invoiced line; a conversion giving a fraction (held as `UNKNOWN_UOM`, not rounded); a part-specific conversion winning over a generic one, both ways; a substitute approved, then revoked; a no-partial customer whose only unshipped line is cancelled; invoiced greater than shipped (billable 0, never negative); every row of the status-precedence table.
+  - No engine code changed. `npm test -w server` 191/191 passed; `npm run lint` clean. Commit `1dac256 test(billing): cover engine edge cases`, merged as PR #1.
+  - While working out the unknown-unit cases, Code0 pointed out that a held quantity in another unit was priced at the order's unit price (15 EA held on a box line valued as 15 boxes). It reported this instead of changing the engine.
+- **What I checked myself:** *(fill in: the 3 expected values recomputed by hand, and the test run)*
+- **What I changed or rejected, and why:**
+  - The unknown-unit pricing point was a real engine bug, so it went to Claude Code as a separate fix: held quantity is now converted into the order's unit before it is priced, and has no money value when no conversion rule exists (`3aa0286 fix(billing): value held quantity in the order's unit`, PR #3, rule added to design §7.1).
+  - Code0's automatic commit on the task was redone before pushing: it was not in conventional-commit form, carried an attribution trailer and swept in untracked files.
+- **Outcome:** the engine passed every edge case as written. One pricing bug was found next to the tests and fixed separately with its own tests.
+
+## Task 5 — Code review / explanation of the billing domain
+- **Date/time:** Sat 12 Dec 2026, about 03:50–04:15 IST. Run after Task 1 and after the PR #3 fix, not before Task 1 as first planned, so the review saw the updated engine.
+- **Goal:** explain `billing/domain/` to a reviewer, then review it against PRD §6 (R1–R7) and design §7.1: contradictions, untested branches, and money not held in integer paise. No files edited by Code0.
+- **Code0 features used:** Chat in Auto mode with Code0's repository index (code search, file reads, call tracing) across `billing/domain/` and its tests. Agent CLI: Claude Code. No plan; read-only.
+- **Prompt:** the Task 5 prompt in [`code0-tasks.md`](code0-tasks.md#task-5-code-review--explanation-of-the-billing-domain).
+- **What Code0 produced:**
+  - A walkthrough of `computeOrderBillability`, then four findings with file:line references:
+    1. Hold quantities, and a cancelled line's `shipped`, added up quantities in different units (e.g. 3 EA + 2 PK shown as "5").
+    2. An order whose lines were all cancelled showed the rep status "Billed".
+    3. The rep status ignored `CANCELLED_BUT_SHIPPED`, against the wording of design §7.1.
+    4. Design row 1 said "counted shipped", but the code also counted wrong-part and unknown-unit shipments.
+  - Untested branches were found by reading the tests, because coverage reports don't work (`@vitest/coverage-v8` is not installed).
+- **What I checked myself:** *(fill in: which findings I checked against the code, and how)*
+- **What I changed or rejected, and why:** all four findings were valid; none was wrong.
+  - #1 valid → fixed in code: holds carry a unit, and quantities in different units become separate holds.
+  - #2 valid → fixed in code: an order with no active lines now shows "Cancelled".
+  - #3 valid → fixed in the design wording: leaving cancelled lines out of the rep status is on purpose, so the code was kept and design §7.1 and the glossary now say so.
+  - #4 valid → fixed in code: row 1 now fires when anything at all was shipped against a cancelled line.
+  - All four landed in `16b8a6d fix(billing): keep held quantities in one unit and show all-cancelled orders as cancelled` (PR #4), with tests in `engine.rules.test.js`, `engine.status.test.js`, `explain.test.js` and `engine.edge.test.js`.
+- **Outcome:** four real problems found by the review were fixed and tested (three in code, one in the design text). No money was handled outside integer paise.
 
 ## Task 2 — Harden CSV import against malformed files
 - **Date/time:** Sat 12 Dec 2026, about 12:00–12:40 IST.
@@ -39,3 +76,18 @@ One entry per development activity done with Code0, written while the work happe
   - Code0's automatic commit on the task was redone before pushing: it was not in conventional-commit form and included unrelated files (`e2e/screenshots/`, `.code0/tasks/`).
   - Accepted Code0's assumption that a header-only file is valid ("nothing shipped"), as the spec is silent.
 - **Outcome:** every malformed case on the list was already handled as the design says except very large quantities, which are now rejected. The import has a regression test per case.
+
+## Task 3 — Build F10, the purchasing exceptions queue (API + page)
+- **Date/time:** Sun 13 Dec 2026. First build in the early morning (its commits are from about 03:20–03:35 IST); review fixes later the same day.
+- **Goal:** build the exceptions module end to end. `GET /api/exceptions` works out six queues on every read, and `POST /api/exceptions/:kind/:refId/handle` marks an item handled with a note, for good. On the client, `/exceptions` has one tab per queue plus Handled. Billing figures are read only through billing's application functions.
+- **Code0 features used:** Plan mode (plan written, approved in the Code0 panel, run with "Run all", task by task with evidence); Code0's repository index (code search, find references, definitions) to read the billing and shipments modules before planning and to check who reads `listOrderFigures` before changing it; Git (work on the `code0/exceptions-module` branch). Agent CLI: Claude Code. The Code Graph check named in the task card was not run.
+- **Prompt:** the Task 3 prompt in [`code0-tasks.md`](code0-tasks.md#task-3-build-f10-the-purchasing-exceptions-queue-api--page), unchanged.
+- **What Code0 produced:**
+  - Server: a new `exceptions` module (domain / application / adapters). `listOrderFigures` (billing) and `findUnmatchedShipmentLines` (shipments) are the only ways in, wired in `app.js`. Acknowledgements are stored with a unique index on kind + refId; each one writes an audit event in the same transaction. Routes are behind `requirePermission('exceptions:manage')`.
+  - Client: the `/exceptions` page with counts on each tab, the "Mark handled" window with a required note, loading, empty and error states, and "Record approval" links to the substitution form.
+  - Tests: unit tests for the queues, supertest integration tests against the seed (SO-5004 line 2 cancelled but shipped, SO-5011 an unapproved substitute, the 12-04 outage row a duplicate, 404 / 409 / 422, two equal requests at once, permissions), client tests, and Playwright specs for the counts and for marking an item handled.
+- **What I checked myself:** *(fill in)*
+- **What I changed or rejected, and why:**
+  - Code0's automatic commits were redone before pushing: they were not in conventional-commit form, carried an attribution trailer, and swept an unrelated edit to this log into a feature commit.
+  - A review of the first build found 12 problems, all fixed test-first on the same branch. The main one: outstanding PO lines used the SO line's figures, so PO-7013:1 (all 4 UPS units arrived, as another part) showed as outstanding. Each PO line now uses its own ordered and arrived quantities, converted to its unit, and says which rows it could not convert. The seed shows 5 outstanding PO lines, not 6. Others: the shipped parts of an unapproved substitute now come from the engine's hold; gone items on the Handled tab are still named; types per kind; smaller functions; one shared status message; labelled "Mark handled" buttons; the seven tabs kept on one row.
+- **Outcome:** the exceptions page is built, with the queue figures derived on every read and a handled list that is never deleted.

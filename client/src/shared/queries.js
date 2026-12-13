@@ -103,6 +103,17 @@ export const approvalsQuery = (page) =>
     placeholderData: keepPreviousData,
   });
 
+/**
+ * The purchasing exceptions, worked out afresh by the server on every read.
+ * Under the billing key: an import, an invoice or an approval changes them.
+ * @typedef {Awaited<ReturnType<ReturnType<typeof import('../../../server/src/modules/exceptions/application/listExceptions.js').createListExceptions>['listExceptions']>>} ExceptionsView
+ */
+export const exceptionsQuery = () =>
+  queryOptions({
+    queryKey: [...BILLING, 'exceptions'],
+    queryFn: /** @returns {Promise<ExceptionsView>} */ () => apiFetch('/api/exceptions'),
+  });
+
 export const spreadsheetCheckQuery = () =>
   queryOptions({
     queryKey: [...BILLING, 'spreadsheet-check'],

@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router';
 import { ActionWindow, isByKeyboard } from '../../shared/components/ActionWindow.jsx';
 import { ApprovalForm } from './ApprovalForm.jsx';
 import { ApprovalList } from './ApprovalList.jsx';
-import { Outcome } from './Outcome.jsx';
+import { ApprovalOutcome } from './Outcome.jsx';
 import { RevokeQuestion } from './RevokeQuestion.jsx';
 import { useIsSending } from './useChangeApprovals.js';
 
@@ -54,7 +54,7 @@ export function SubstitutionsPage() {
           Record approval
         </Button>
       </Group>
-      {outcome && <Outcome approval={outcome} />}
+      {outcome && <ApprovalOutcome approval={outcome} />}
       <ApprovalList
         onRevoke={(approval, event) => {
           startOver(event);

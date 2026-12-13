@@ -83,6 +83,13 @@
  * @property {(fileId: string, lines: ClassifiedLine[], session: Session) => Promise<void>} insert
  * @property {(poLines: Array<{ poNumber: string, poLine: number }>) => Promise<StoredShipmentLine[]>} findByPoLines
  *   duplicates included, by file date, then row
+ * @property {() => Promise<UnmatchedShipmentLine[]>} findUnmatched by file date, then row
+ */
+
+/**
+ * A shipment line that names no known PO line.
+ * @typedef {Pick<StoredShipmentLine, 'id' | 'fileName' | 'fileDate' | 'rowNumber' | 'shipmentId' | 'poNumber'
+ *   | 'poLine' | 'partShipped' | 'qty' | 'uom' | 'shipDate' | 'tracking'> & { supplier: string }} UnmatchedShipmentLine
  */
 
 /**

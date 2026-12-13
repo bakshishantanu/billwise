@@ -24,6 +24,7 @@ import { computeOrderBillability, explain } from '../domain/index.js';
  * @property {ShippedPoLine[]} poLines
  * @property {Invoice[]} invoices
  * @property {OrderBillability} result
+ * @property {UnitConversion[]} conversions the unit rules the figures used
  */
 
 /** @typedef {ReturnType<typeof createLoadBillability>} LoadBillability */
@@ -94,7 +95,7 @@ const poLineKey = ({ poNumber, poLine }) => `${poNumber}|${poLine}`;
 const bySoNumber = ({ soNumber }) => soNumber;
 
 /**
- * @param {Omit<OrderWithBillability, 'result'> & { approvals: Approval[], conversions: UnitConversion[] }} facts
+ * @param {Omit<OrderWithBillability, 'result'> & { approvals: Approval[] }} facts
  * @returns {OrderWithBillability}
  */
 function withFigures({ order, customer, poLines, invoices, approvals, conversions }) {
@@ -107,7 +108,7 @@ function withFigures({ order, customer, poLines, invoices, approvals, conversion
     approvals,
     conversions,
   });
-  return { order, customer, poLines, invoices, result: withDuplicateFlags(result, poLines) };
+  return { order, customer, poLines, invoices, conversions, result: withDuplicateFlags(result, poLines) };
 }
 
 /**
