@@ -1,4 +1,4 @@
-import { Alert, Button, Checkbox, Combobox, createTheme, Input, Modal, Paper, Select, Skeleton, Table } from '@mantine/core';
+import { ActionIcon, Alert, Button, Checkbox, Combobox, createTheme, Input, Modal, Paper, Popover, Select, Skeleton, Table } from '@mantine/core';
 import controlClasses from './controls.module.css';
 import skeletonClasses from './skeleton.module.css';
 import tableClasses from './table.module.css';
@@ -39,7 +39,7 @@ const WINDOW_MOTION = {
   timingFunction: EASE_SETTLE,
 };
 
-/** Lists unroll from the field they belong to, solid from the start: what is below never shines through. The wide edges leave room for their shadow. */
+/** Lists and panels unroll from the field or button they belong to, solid from the start: what is below never shines through. The wide edges leave room for their shadow. */
 const LIST_MOTION = {
   transition: {
     in: { clipPath: 'inset(-1rem -2rem -3rem)', transform: 'none' },
@@ -73,6 +73,7 @@ export const theme = createTheme({
     },
   },
   components: {
+    ActionIcon: ActionIcon.extend({ defaultProps: { variant: 'subtle', size: 'input-sm' }, classNames: { root: controlClasses.button } }),
     Alert: Alert.extend({ defaultProps: { variant: 'light' } }),
     Button: Button.extend({ defaultProps: { size: 'sm' }, classNames: { root: controlClasses.button } }),
     Checkbox: Checkbox.extend({ classNames: { input: controlClasses.checkbox } }),
@@ -86,6 +87,7 @@ export const theme = createTheme({
       styles: { title: { fontSize: '1.125rem', fontWeight: 650 } },
     }),
     Paper: Paper.extend({ defaultProps: { withBorder: true } }),
+    Popover: Popover.extend({ defaultProps: { transitionProps: LIST_MOTION } }),
     // The tick has its place before something is chosen: the words never make room for it.
     Select: Select.extend({
       defaultProps: {
@@ -127,6 +129,7 @@ export const cssVariablesResolver = () => ({
     '--bw-appear': '400ms',
     '--bw-fade': '320ms',
     '--bw-leave': '120ms',
+    '--bw-draw': '800ms',
     '--bw-print': '1400ms',
   },
   light: {

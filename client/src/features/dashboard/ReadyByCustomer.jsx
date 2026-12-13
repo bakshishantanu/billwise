@@ -1,4 +1,4 @@
-import { Group, SegmentedControl, Text, Title } from '@mantine/core';
+import { Group, ScrollArea, SegmentedControl, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
@@ -17,7 +17,6 @@ import { changeSearch, changeView, readView } from './orderSearch.js';
  * @property {(code: string) => void} onChoose
  */
 
-const TITLE = 'Ready to invoice, by customer';
 const VIEWS = { chart: CustomerBars, table: CustomerTable };
 const VIEW_CHOICES = [
   { value: 'chart', label: 'Chart' },
@@ -36,9 +35,9 @@ export function ReadyByCustomer() {
   const choose = (code) => setParams((current) => changeSearch(current, { customer: code === chosen ? null : code }));
 
   return (
-    <section aria-label={TITLE}>
+    <>
       <Group justify="space-between" mb="xs">
-        <Title order={2}>{TITLE}</Title>
+        <Title order={2}>Ready to invoice, by customer</Title>
         <SegmentedControl
           aria-label="Show as"
           size="xs"
@@ -55,8 +54,11 @@ export function ReadyByCustomer() {
           <Text size="sm">Customers appear here once their goods have shipped and nothing holds them back.</Text>
         </Nothing>
       ) : (
-        <View customers={data?.billableByCustomer} chosen={chosen} onChoose={choose} />
+        // About ten customers; the others are further down.
+        <ScrollArea.Autosize mah="min(22rem, 45dvh)" scrollbars="y" type="never" scrollFade="y">
+          <View customers={data?.billableByCustomer} chosen={chosen} onChoose={choose} />
+        </ScrollArea.Autosize>
       )}
-    </section>
+    </>
   );
 }

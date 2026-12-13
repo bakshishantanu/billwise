@@ -1,0 +1,12 @@
+/* The mouse opens the panel: one colour for both, or it would change twice. */
+.button {
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--mantine-color-ink-1);
+  }
+}
+
+.panel {
+  padding: 1rem;
+  container-type: inline-size;
+}

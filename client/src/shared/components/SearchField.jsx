@@ -29,8 +29,7 @@ export function SearchField({ label, hint, value, onChange }) {
       placeholder={hint}
       leftSection={<Search size={16} aria-hidden />}
       maxLength={100}
-      flex="1 1 14rem"
-      maw="16.5rem"
+      flex="0 1 14rem"
       value={text}
       onChange={(event) => {
         setText(event.currentTarget.value);

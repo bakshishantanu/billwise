@@ -24,7 +24,7 @@ export function CustomerBars({ customers, chosen, onChoose }) {
             </span>
             <Check className={classes.mark} size={16} aria-hidden />
             <span className={classes.track}>
-              <span data-bar className={classes.bar} style={{ width: `${(100 * amountPaise) / largestPaise}%` }} />
+              <span data-bar className={classes.bar} style={{ '--share': `${(100 * amountPaise) / largestPaise}%` }} />
             </span>
             <span className={classes.amount}>
               <Money paise={amountPaise} strong />

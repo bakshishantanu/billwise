@@ -176,6 +176,7 @@ Few things move, but each is slow enough to be seen: a movement nobody notices i
 | The invoice window | rises 2rem from 96% and clear, 400 ms; leaves in 200 ms | it comes to the front |
 | What opens under a table row | unrolls from the row and rolls back, 400 ms; the rows below slide along and the arrow turns | it belongs to that row |
 | The list of a filter | unrolls from its field, solid, 280 ms; rolls up in 220 ms | it belongs to that field |
+| A panel behind a button | unrolls from it and rolls up like the list of a filter, while its bars are drawn from the left, 800 ms; their amounts are there at once | it belongs to that button |
 | The demo accounts | unroll under their button and roll back, 400 ms, while the arrow turns | they belong to that button |
 | The menu of a narrow screen | slides in from its side and out again, 400 ms, while its button becomes a cross | it waits beside the page |
 | The card of a file just brought in | unrolls where the list begins, 400 ms; its report fades in, 400 ms | the file was taken, then the wait is over |
@@ -218,7 +219,10 @@ No box, no stripes. Quiet headings over a rule, hairlines between rows, a light 
 Pairs of words and amounts, one per line, split by hairlines. Used where other products would use cards.
 
 ### Amount bars
-One bar per name, largest first, all from the same line: the name and its count, the bar in a lighter ink, the amount at the right. Everything is written out, so there is no axis, no legend and nothing to hover for, and a switch shows the same figures as a table. The whole row is a button. The chosen one lies on the ink tint with a tick, whose place is kept free. Bars never grow or slide. They are ink, not green: green stays the mark of a status.
+One bar per name, largest first, all from the same line: the name and its count, the bar, the amount at the right. A bar is rows of ink dots, without an outline, like the print on a cheque; the chosen one is solid ink, on the ink tint, with a tick whose place is kept free. Everything is written out, so there is no axis and no legend, and a switch shows the same figures as a table. The whole row is a button. A list of more than about ten scrolls under its title and fades where it goes on; no name is left out. Not green: green stays the mark of a status.
+
+### Panel behind a button
+Something to look up now and then, such as the amount bars, waits behind a small button with an icon and no edge, at the right end of the filters, where nothing that is chosen moves it. It opens under the mouse and closes once the mouse has left both; a click, a tap or Enter keeps it open until the next one, Escape, or a click elsewhere.
 
 ### Facts
 Short facts side by side, each under its quiet name, such as the customer's PO, the rep and the contact. They wrap; they are never put in boxes.
@@ -233,7 +237,7 @@ Where a line's figures come from, opened under the line: purchase order, shipmen
 Something to know before going on: an icon and a sentence, on the ink tint, or on pale gold when it is a warning.
 
 ### Inputs
-White, 1 px control edge, 8 px corners, 36 px high. In focus the edge turns to ink and is 2 px thick. A filter that is not set reads as a choice ("All customers"), not as a hint; a set one grows with the name that was chosen.
+White, 1 px control edge, 8 px corners, 36 px high. In focus the edge turns to ink and is 2 px thick. A filter that is not set reads as a choice ("All customers"), not as a hint; a set one grows with the name that was chosen, as far as the line has room.
 
 ### Drop zone
 A dashed control edge on the ground colour. Under the pointer or a dragged file it turns to the ink tint; the edge is solid while a file is over it.

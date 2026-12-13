@@ -44,7 +44,7 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 
 ## What it does
 
-- **Dashboard.** The total that can be invoiced, what is held and why, and every order with search, filters and sorting. A bar chart, or a table, shows which customer to invoice first; a click on a customer shows their orders.
+- **Dashboard.** The total that can be invoiced, what is held and why, and every order with search, filters and sorting. The chart button beside the filters shows which customer to invoice first, as bars or as a table; a click on a customer shows their orders.
 - **Order page.** Each line can be opened to see where its figures come from: the purchase order, every shipment row (with file and row number) and the invoices.
 - **Imports.** Upload up to ten supplier files. Each gets a report. One bad row rejects the whole file, so nothing is half imported.
 - **Substitute approvals.** When a customer agrees to another part than the one ordered, record who agreed and when. What shipped of it can then be invoiced. An approval can be revoked until its goods are invoiced.
