@@ -1,12 +1,12 @@
 import { Badge, Stack, Tabs, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { ActionWindow, isByKeyboard } from '../../shared/components/ActionWindow.jsx';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
 import { Outcome } from '../../shared/components/Outcome.jsx';
 import { exceptionsQuery } from '../../shared/queries.js';
+import { useAddressSearch } from '../../shared/useAddressSearch.js';
 import { HandledTable } from './HandledTable.jsx';
 import { MarkHandled, useIsHandling } from './MarkHandled.jsx';
 import { QueueTable } from './QueueTable.jsx';
@@ -16,11 +16,11 @@ import { nameOf, QUEUES, tabOf } from './queues.js';
 
 /** The open tab, kept in the address so that it can be linked to. */
 function useTab() {
-  const [search, setSearch] = useSearchParams();
+  const [search, setSearch] = useAddressSearch();
   return {
     tab: tabOf(search.get('tab')),
     /** @param {string | null} tab */
-    setTab: (tab) => setSearch(tab ? { tab } : {}, { replace: true, preventScrollReset: true }),
+    setTab: (tab) => setSearch(tab ? { tab } : {}, { replace: true }),
   };
 }
 

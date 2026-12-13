@@ -1,7 +1,7 @@
 import { Button, Group, Stack, Title } from '@mantine/core';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router';
 import { ActionWindow, isByKeyboard } from '../../shared/components/ActionWindow.jsx';
+import { useAddressSearch } from '../../shared/useAddressSearch.js';
 import { ApprovalForm } from './ApprovalForm.jsx';
 import { ApprovalList } from './ApprovalList.jsx';
 import { ApprovalOutcome } from './Outcome.jsx';
@@ -15,13 +15,12 @@ import { useIsSending } from './useChangeApprovals.js';
  * another page can link to it: `/substitutions?order=SO-5011&line=1&part=UPS-1K5`.
  */
 function useFormLink() {
-  const [link, setLink] = useSearchParams();
-  const stayHere = { replace: true, preventScrollReset: true };
+  const [link, setLink] = useAddressSearch();
   return {
     link,
     opened: link.has('order'),
-    open: () => setLink({ ...Object.fromEntries(link), order: '' }, stayHere),
-    close: () => setLink(link.has('page') ? { page: link.get('page') } : {}, stayHere),
+    open: () => setLink({ ...Object.fromEntries(link), order: '' }, { replace: true }),
+    close: () => setLink(link.has('page') ? { page: link.get('page') } : {}, { replace: true }),
   };
 }
 

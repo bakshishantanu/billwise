@@ -17,7 +17,7 @@ export function OrderHeader({ order }) {
           <StatusBadge code={order.status.code} label={order.status.label} />
         </Group>
         <Text size="lg">
-          <CustomerName customer={order.customer} fromOrder={order.soNumber} />
+          <CustomerName customer={order.customer} />
         </Text>
       </div>
       {canInvoice(user?.role) && <CreateInvoice soNumber={order.soNumber} blockedBy={nothingToInvoice(order)} />}

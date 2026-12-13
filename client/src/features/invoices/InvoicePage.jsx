@@ -8,7 +8,7 @@ import { Invoice } from './Invoice.jsx';
 export function InvoicePage() {
   const { number } = useParams();
   return (
-    <RecordPage query={invoiceQuery(number)} skeleton={<InvoiceSkeleton />} back={{ to: '/invoices', label: 'See all invoices' }}>
+    <RecordPage query={invoiceQuery(number)} skeleton={<InvoiceSkeleton />}>
       {(invoice) => <Invoice invoice={invoice} />}
     </RecordPage>
   );

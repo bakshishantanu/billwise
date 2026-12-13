@@ -1,7 +1,7 @@
 import { Anchor, Group } from '@mantine/core';
 import { canApproveSubstitutes } from '../permissions.js';
 import { useMe } from '../useSignedIn.js';
-import { PageLink } from './PageLink.jsx';
+import { OnwardLink } from './PageLink.jsx';
 
 /**
  * From parts that came instead of the ordered one to the form that approves
@@ -19,7 +19,7 @@ export function ApproveLinks({ soNumber, soLine, parts, mt = 'xs' }) {
       {parts.map((part) => (
         <Anchor
           key={part}
-          component={PageLink}
+          component={OnwardLink}
           to={`/substitutions?${new URLSearchParams({ order: soNumber, line: String(soLine), part })}`}
           size="sm"
           fw={600}

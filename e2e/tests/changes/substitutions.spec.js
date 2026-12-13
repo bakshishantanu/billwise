@@ -27,7 +27,7 @@ test('an approval makes the goods billable, and revoking it holds them again', a
   await expect(money).toContainText(/Ready to invoice\s*₹31,200\.00/);
   await expect(page.getByRole('link', { name: /Record approval/ })).toHaveCount(0);
 
-  await page.getByRole('link', { name: 'Substitute approvals' }).click();
+  await page.getByRole('link', { name: 'Back to substitute approvals' }).click();
   await page.getByRole('button', { name: 'Revoke UPS-1K5 on SO-5011, line 1' }).click();
   await expect(dialog).toContainText('what shipped of it is held');
   await page.screenshot(screenshot('substitution-revoke'));

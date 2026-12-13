@@ -1,7 +1,7 @@
 import { Anchor, Text, Title } from '@mantine/core';
 import { RuledList, RuledRow } from '../../shared/components/AmountBand.jsx';
 import { Money } from '../../shared/components/Money.jsx';
-import { PageLink } from '../../shared/components/PageLink.jsx';
+import { OnwardLink } from '../../shared/components/PageLink.jsx';
 import { formatDifference, formatMoney } from '../../shared/format.js';
 import { CAUSE_LABELS } from '../../shared/labels.js';
 import classes from './SpreadsheetCheck.module.css';
@@ -30,7 +30,7 @@ export const Gap = ({ check }) => (
       )}
       <Text size="sm" mt="md" c="dimmed">
         Ready to invoice today: <strong>{formatMoney(check.liveBillablePaise)}</strong>, as on the{' '}
-        <Anchor component={PageLink} to="/" inherit underline="always">
+        <Anchor component={OnwardLink} to="/" inherit underline="always">
           dashboard
         </Anchor>
       </Text>

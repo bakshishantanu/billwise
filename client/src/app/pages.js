@@ -82,6 +82,15 @@ export const PAGES = [
 export const menuFor = (role) => PAGES.filter((page) => page.icon && page.roles.includes(role));
 
 /**
+ * The menu page an address belongs to: a list keeps its items. Every address is
+ * inside `/`, so that one must match whole.
+ * @param {Role} role
+ * @param {string} pathname
+ */
+export const menuPageOf = (role, pathname) =>
+  menuFor(role).find(({ path }) => matchPath({ path, end: path === '/' }, pathname));
+
+/**
  * The page a role lands on after signing in: the first one in its menu.
  * @param {Role} role
  */

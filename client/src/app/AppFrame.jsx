@@ -2,21 +2,22 @@ import { AppShell, Burger, Button, NavLink, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { LogOut } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { matchPath, ScrollRestoration, useLocation } from 'react-router';
+import { ScrollRestoration, useLocation } from 'react-router';
 import { PageLink } from '../shared/components/PageLink.jsx';
 import { ROLE_LABELS } from '../shared/labels.js';
 import { endSession } from '../shared/session.js';
 import classes from './AppFrame.module.css';
-import { menuFor } from './pages.js';
+import { menuFor, menuPageOf } from './pages.js';
 
 /**
  * The links to the pages of a menu. The mark of the open one slides from link to link.
- * @param {{ pages: import('./pages.js').Page[], onOpen: () => void }} props
+ * @param {{ role: import('./pages.js').Role, onOpen: () => void }} props
  */
-function MenuLinks({ pages, onOpen }) {
+function MenuLinks({ role, onOpen }) {
   const { pathname } = useLocation();
-  // A list stays marked while one of its items is open. Every address is inside `/`, so that one must match whole.
-  const open = pages.findIndex(({ path }) => matchPath({ path, end: path === '/' }, pathname));
+  const pages = menuFor(role);
+  // A list stays marked while one of its items is open.
+  const open = pages.indexOf(menuPageOf(role, pathname));
   return (
     <div className={classes.links} style={{ '--open': open }}>
       {open !== -1 && <span className={classes.mark} />}
@@ -86,7 +87,7 @@ export function AppFrame({ user, children }) {
           Billwise
         </Text>
         <AppShell.Section grow>
-          <MenuLinks pages={menuFor(user.role)} onOpen={menu.close} />
+          <MenuLinks role={user.role} onOpen={menu.close} />
         </AppShell.Section>
         <AppShell.Section>
           <Text size="sm" fw={600} px="sm">
