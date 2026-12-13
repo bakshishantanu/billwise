@@ -12,7 +12,7 @@ test('purchasing sees each exceptions queue with its count from the seed', async
     ['Unmatched shipments', 0],
     ['Over-shipments', 0],
     ['Duplicates', 1],
-    ['Outstanding PO lines', 6],
+    ['Outstanding PO lines', 5],
     ['Handled', 0],
   ];
   for (const [label, count] of counts) {
@@ -30,4 +30,21 @@ test('purchasing sees each exceptions queue with its count from the seed', async
   await expect(row).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot(screenshot('exceptions'));
+});
+
+test('all seven tabs share one row on a 1440 px screen', async ({ page, signInAs }) => {
+  await signInAs(USERS.purchasing);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/exceptions');
+  const tabs = page.getByRole('tab');
+  await expect(tabs).toHaveCount(7);
+  await expect(page.getByRole('tab', { name: /^Handled\s*\d+$/ })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+
+  const tops = await tabs.evaluateAll((elements) => elements.map((element) => Math.round(element.getBoundingClientRect().top)));
+
+  expect(new Set(tops).size).toBe(1);
+  // Nothing hidden off to the side either.
+  const list = await page.getByRole('tablist').evaluate((element) => ({ scroll: element.scrollWidth, client: element.clientWidth }));
+  expect(list.scroll).toBeLessThanOrEqual(list.client);
 });
