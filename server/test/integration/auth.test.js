@@ -12,6 +12,23 @@ const UNAUTHENTICATED = {
   error: { code: 'UNAUTHENTICATED', message: 'Please sign in.', details: [] },
 };
 
+/**
+ * Signs in with nothing filled in, eleven times, and answers the last status.
+ * @param {import('express').Express} target
+ * @param {(attempt: number) => string} forwardedFor
+ */
+const eleventhStatus = async (target, forwardedFor) => {
+  let status = 0;
+  for (let attempt = 1; attempt <= 11; attempt += 1) {
+    const res = await request(target)
+      .post('/api/auth/login')
+      .set('X-Forwarded-For', forwardedFor(attempt))
+      .send({});
+    status = res.status;
+  }
+  return status;
+};
+
 describe('/api/auth', () => {
   /** @type {Awaited<ReturnType<typeof startTestApp>>} */
   let api;
@@ -112,6 +129,23 @@ describe('/api/auth', () => {
       });
       const elsewhere = await request(api.newApp()).post('/api/auth/login').send(attempt);
       expect(elsewhere.status).toBe(422);
+    });
+
+    describe('behind a proxy', () => {
+      it('counts each visitor on their own', async () => {
+        const proxied = api.newApp({ TRUST_PROXY_HOPS: '1' });
+
+        expect(await eleventhStatus(proxied, () => '203.0.113.1')).toBe(429);
+
+        const other = await request(proxied).post('/api/auth/login').set('X-Forwarded-For', '203.0.113.2').send({});
+        expect(other.status).toBe(422);
+      });
+
+      it('is not fooled by an address the visitor made up', async () => {
+        const proxied = api.newApp({ TRUST_PROXY_HOPS: '1' });
+
+        expect(await eleventhStatus(proxied, (attempt) => `198.51.100.${attempt}, 203.0.113.1`)).toBe(429);
+      });
     });
   });
 

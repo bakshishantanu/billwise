@@ -19,8 +19,11 @@ export function testEnv(overrides = {}) {
   };
 }
 
-/** @returns {import('../../src/shared/config.js').Config} */
-export const testConfig = () => loadConfig(testEnv());
+/**
+ * @param {Record<string, string | undefined>} [overrides]
+ * @returns {import('../../src/shared/config.js').Config}
+ */
+export const testConfig = (overrides) => loadConfig(testEnv(overrides));
 
 export const silentLogger = () => createLogger('silent');
 

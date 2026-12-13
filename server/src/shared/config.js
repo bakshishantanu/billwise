@@ -7,6 +7,7 @@ import { z } from 'zod';
  * @property {string} mongoUri
  * @property {string} jwtSecret
  * @property {Array<string>} corsOrigins Browser origins allowed to call the API.
+ * @property {number} trustProxyHops How many proxies of the host stand between a visitor and this server.
  * @property {'fatal' | 'error' | 'warn' | 'info' | 'debug' | 'trace' | 'silent'} logLevel
  */
 
@@ -26,6 +27,7 @@ const EnvSchema = z.object({
         .map((origin) => origin.trim())
         .filter(Boolean),
     ),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(10).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -48,6 +50,7 @@ export function loadConfig(env) {
     mongoUri: vars.MONGO_URI,
     jwtSecret: vars.JWT_SECRET,
     corsOrigins: vars.CORS_ORIGINS,
+    trustProxyHops: vars.TRUST_PROXY_HOPS,
     logLevel: vars.LOG_LEVEL,
   };
 }
