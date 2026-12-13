@@ -19,6 +19,9 @@ const PROTECTED = [
   ['GET', '/api/substitutions'],
   ['POST', '/api/substitutions'],
   ['POST', '/api/substitutions/507f1f77bcf86cd799439011/revoke'],
+  ['GET', '/api/customers'],
+  ['GET', '/api/customers/DECCAN'],
+  ['PATCH', '/api/customers/DECCAN/policy'],
   ['GET', '/api/exceptions'],
   ['POST', '/api/exceptions/duplicate/507f1f77bcf86cd799439011/handle'],
 ];
@@ -33,7 +36,7 @@ describe('who can reach what', () => {
   afterAll(() => api.connection.close());
 
   it.each(PROTECTED)('%s %s answers 401 without a token', async (method, path) => {
-    const res = await request(api.app)[method === 'GET' ? 'get' : 'post'](path);
+    const res = await request(api.app)[method.toLowerCase()](path);
 
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHENTICATED');

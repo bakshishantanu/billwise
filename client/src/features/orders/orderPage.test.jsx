@@ -112,6 +112,17 @@ describe('order page', () => {
     expect(screen.getByRole('row', { name: /INV-1001/ })).toHaveTextContent(/2 Dec 2026.*₹55,000\.00/);
   });
 
+  it('leads to the customer, for those who may open that page', async () => {
+    open(order(), 'billing');
+    expect(await screen.findByRole('link', { name: 'Sahyadri General Hospital' })).toHaveAttribute('href', '/customers/SAHYADRI');
+  });
+
+  it.each(['purchasing', 'sales_rep'])('only names the customer to %s', async (role) => {
+    open(order(), role);
+    expect(await screen.findByText('Sahyadri General Hospital')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Sahyadri General Hospital' })).not.toBeInTheDocument();
+  });
+
   it("says in the server's words that there is no such order", async () => {
     renderApp('/orders/SO-9999', {
       as: 'sales_rep',

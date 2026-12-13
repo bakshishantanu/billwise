@@ -1,5 +1,7 @@
-import { FileText, FileUp, LayoutDashboard, ListChecks, Replace, Scale, TriangleAlert } from 'lucide-react';
+import { Building2, FileText, FileUp, LayoutDashboard, ListChecks, Replace, Scale, TriangleAlert } from 'lucide-react';
 import { matchPath } from 'react-router';
+import { CustomerPage } from '../features/customers/CustomerPage.jsx';
+import { CustomersPage } from '../features/customers/CustomersPage.jsx';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
 import { ExceptionsPage } from '../features/exceptions/ExceptionsPage.jsx';
 import { ImportsPage } from '../features/imports/ImportsPage.jsx';
@@ -62,6 +64,8 @@ export const PAGES = [
   },
   { path: '/invoices', label: 'Invoices', icon: FileText, roles: ['owner', 'billing'], Component: InvoicesPage },
   { path: '/invoices/:number', label: 'Invoice', roles: ['owner', 'billing'], Component: InvoicePage },
+  { path: '/customers', label: 'Customers', icon: Building2, roles: ['owner', 'billing'], Component: CustomersPage },
+  { path: '/customers/:code', label: 'Customer', roles: ['owner', 'billing'], Component: CustomerPage },
   {
     path: '/spreadsheet-check',
     label: 'Spreadsheet check',
