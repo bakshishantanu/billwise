@@ -1,7 +1,7 @@
 import { expect, test, USERS } from '../support.js';
 
-/** @param {import('@playwright/test').Page} page */
-const moving = (page) => page.evaluate(() => document.getAnimations().length);
+/** How much moves by itself; the edge of a wide table fades only as far as it is scrolled. @param {import('@playwright/test').Page} page */
+const moving = (page) => page.evaluate(() => document.getAnimations().filter(({ timeline }) => timeline === document.timeline).length);
 
 /**
  * What a click sets in motion, as `{ property: milliseconds }`.

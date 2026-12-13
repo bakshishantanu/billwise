@@ -1,0 +1,50 @@
+/*
+ * A box that scrolls sideways fades at the edge where it goes on, since no
+ * scrollbar says so. How far it is scrolled drives the fade; without anything
+ * to scroll there is none. A browser that can't do this shows a hard edge.
+ */
+
+@property --fade-before {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-after {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@supports (animation-timeline: scroll()) {
+  .sideways {
+    mask-image: linear-gradient(to right, transparent, black var(--fade-before) calc(100% - var(--fade-after)), transparent);
+    animation: fade-edges linear both;
+    animation-timeline: scroll(self inline);
+
+    /* The ring around a box that has the focus is whole. */
+    &:focus-visible {
+      mask-image: none;
+    }
+  }
+}
+
+@keyframes fade-edges {
+  from {
+    --fade-before: 0px;
+    --fade-after: 1.25rem;
+  }
+
+  10% {
+    --fade-before: 1.25rem;
+  }
+
+  90% {
+    --fade-after: 1.25rem;
+  }
+
+  to {
+    --fade-before: 1.25rem;
+    --fade-after: 0px;
+  }
+}

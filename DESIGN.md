@@ -158,7 +158,7 @@ Ink on paper, with a trace of green in every grey, and three print tints that ap
 
 A menu of 220 px on the left, the page on white beside it with 24 px of padding. The leading amount takes the free width; the ruled list beside it is 360 px wide with a 32 px gap. Tables use the full width; amounts sit in right-hand columns, aligned right. Vertical rhythm is 20 px between blocks and 10 px inside table rows.
 
-Below 1120 px the ruled list moves under the leading amount. Below 992 px the menu folds behind a button in a 52 px bar. Wide tables scroll inside their own box; the page itself never scrolls sideways. A sentence that belongs to a row stays in view while its table scrolls, and wraps to what is visible.
+Below 1120 px the ruled list moves under the leading amount. Below 992 px the menu folds behind a button in a 52 px bar. Wide tables scroll inside their own box; the page itself never scrolls sideways. No scrollbar is shown anywhere: a table, a row of tabs or a list fades at the edge where it goes on. A sentence that belongs to a row stays in view while its table scrolls, and wraps to what is visible.
 
 Long values wrap: a customer's name, a purchase order number, a part. Amounts, dates and counts never break or get cut; the table scrolls first.
 
@@ -191,7 +191,7 @@ Every movement can be turned round halfway: a window that is closed while it ope
 
 The threads are drawn 60 times a second at most, and not at all while they are out of sight: decoration may not keep a processor busy. They don't answer to the pointer: they are paper, not a control.
 
-Nothing else moves either. The scrollbar is always there, so a page that grows is never pushed sideways. A page opens at its top, and Back returns to where one was. Choosing in a list moves neither the words in it nor the page. Columns keep their width whatever rows they hold. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
+Nothing else moves either. No scrollbar takes up room, so a page that grows is never pushed sideways. A page opens at its top, and Back returns to where one was. Choosing in a list moves neither the words in it nor the page. Columns keep their width whatever rows they hold. Loading bars are as wide and as high as what will stand there, a window keeps its top edge when its content changes, and the stand-in font has the measurements of Figtree.
 
 ## Shapes
 

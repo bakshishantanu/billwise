@@ -6,6 +6,7 @@ import { LoadError } from '../../shared/components/LoadError.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
 import { Outcome } from '../../shared/components/Outcome.jsx';
 import { exceptionsQuery } from '../../shared/queries.js';
+import { sideways } from '../../shared/sideways.module.css';
 import { useAddressSearch } from '../../shared/useAddressSearch.js';
 import { HandledTable } from './HandledTable.jsx';
 import { MarkHandled, useIsHandling } from './MarkHandled.jsx';
@@ -72,7 +73,7 @@ export function ExceptionsPage() {
       {handled && <Outcome text={`${nameOf(handled)} is marked handled.`}>It is on the Handled tab.</Outcome>}
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
         {/* All seven on one row on a desktop screen; narrower ones scroll sideways. */}
-        <Tabs.List style={{ flexWrap: 'nowrap', overflowX: 'auto' }}>
+        <Tabs.List className={sideways} style={{ flexWrap: 'nowrap', overflowX: 'auto' }}>
           {QUEUES.map(({ kind, label }) => (
             <Tabs.Tab key={kind} value={kind} {...TAB} rightSection={<Count count={data?.queues[kind].length} />}>
               {label}
