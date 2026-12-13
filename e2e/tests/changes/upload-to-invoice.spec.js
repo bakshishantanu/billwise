@@ -18,10 +18,18 @@ test('the missing docks arrive, and SO-5001 is invoiced', async ({ page, signInA
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('does not accept partial invoices, so every line is invoiced in full');
   await expect(dialog.getByRole('textbox')).toHaveCount(0);
+  const drawnIn = await page.evaluateHandle(() => {
+    const seen = [];
+    document.addEventListener('transitionrun', ({ propertyName, target }) => target.matches('canvas') && seen.push(propertyName));
+    return seen;
+  });
   await dialog.getByRole('button', { name: 'Create invoice' }).click();
 
   await expect(dialog).toContainText('Invoice INV-1003 is created');
   await expect(dialog).toContainText('Rupees eleven lakh seventy-seven thousand two hundred only');
+  // Its cheque lines are there at once; drawing them in fought with their drifting.
+  await expect(dialog.locator('canvas')).toBeVisible();
+  expect(await drawnIn.jsonValue()).toEqual([]);
   await page.screenshot(screenshot('invoice-created'));
   await dialog.getByRole('button', { name: 'Done' }).click();
 
