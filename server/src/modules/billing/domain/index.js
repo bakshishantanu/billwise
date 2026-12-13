@@ -8,6 +8,7 @@
  * @typedef {import('./types.js').Flag} Flag
  * @typedef {import('./types.js').Cause} Cause
  * @typedef {import('./unitConversion.js').UnitConversion} UnitConversion
+ * @typedef {import('./poLineArrival.js').PoLineArrival} PoLineArrival
  */
 
 export { checkInvoiceRequest } from './checkInvoiceRequest.js';
@@ -16,4 +17,5 @@ export { isSubstituteBilled } from './isSubstituteBilled.js';
 export { findCauses } from './findCauses.js';
 export { REP_STATUS_CODES, explain, itemName, repStatusLabel, substitutionNote } from './explain.js';
 export { convertQuantity } from './unitConversion.js';
+export { poLineArrival } from './poLineArrival.js';
 export { addPaise, formatInr, multiplyPaise, parsePaise, sumPaise } from './money.js';

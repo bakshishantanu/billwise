@@ -95,13 +95,36 @@ describe('/api/exceptions on the seed data', () => {
         ['Vega Scientific', 'PO-7002:1'],
         ['Vega Scientific', 'PO-7007:1'],
         ['Vega Scientific', 'PO-7011:1'],
-        ['Vega Scientific', 'PO-7013:1'],
       ]);
-      expect(open['outstanding-po-line'][0]).toMatchObject({ soNumber: 'SO-5002', ordered: 24, shipped: 12, outstanding: 12 });
+      // Part shipped: 12 of 24 monitors came; the resent 12 are a duplicate.
+      expect(open['outstanding-po-line'][0]).toMatchObject({
+        soNumber: 'SO-5002',
+        ordered: 24,
+        arrived: 12,
+        outstanding: 12,
+        unit: 'EA',
+        unconverted: [],
+      });
+    });
+
+    it('does not list a PO line whose goods all came, even as another part', async () => {
+      // PO-7013:1: 4 UPS-1K ordered, 4 VG-UPS-1K5 came. Not billable, but nothing is to come.
+      const { queues: open } = await queues(api);
+
+      expect(refIds(open['outstanding-po-line'])).not.toContain('PO-7013:1');
     });
 
     it('has nothing handled yet', async () => {
       expect((await queues(api)).handled).toEqual([]);
+    });
+
+    it('names a user who no longer exists by their id', async () => {
+      const gone = '507f1f77bcf86cd799439011';
+      await api.connection
+        .model('ExceptionAck')
+        .create({ kind: 'duplicate', refId: 'x', note: 'Checked.', handledBy: gone, handledAt: new Date(NOW) });
+
+      expect((await queues(api)).handled).toEqual([expect.objectContaining({ refId: 'x', handledBy: { id: gone, name: gone }, item: null })]);
     });
   });
 
@@ -196,7 +219,7 @@ describe('/api/exceptions on the seed data', () => {
   describe('who may', () => {
     it.each(['vikram', 'neha', 'farhan'])('%s reads and handles', async (name) => {
       expect((await api.signedIn(name).get('/api/exceptions')).status).toBe(200);
-      expect((await handle('outstanding-po-line', 'PO-7013:1', undefined, name)).status).toBe(201);
+      expect((await handle('outstanding-po-line', 'PO-7007:1', undefined, name)).status).toBe(201);
       await api.connection.model('ExceptionAck').deleteMany({});
     });
 
@@ -205,7 +228,7 @@ describe('/api/exceptions on the seed data', () => {
 
       expect(read.status).toBe(403);
       expect(read.body).toEqual({ error: { code: 'FORBIDDEN', message: "Your role doesn't allow this.", details: [] } });
-      expect((await handle('outstanding-po-line', 'PO-7013:1', undefined, 'sana')).status).toBe(403);
+      expect((await handle('outstanding-po-line', 'PO-7007:1', undefined, 'sana')).status).toBe(403);
     });
   });
 });

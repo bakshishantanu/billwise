@@ -3,8 +3,8 @@
  * rules engine's figures and the shipment rows. Nothing here is stored except
  * the acknowledgements, which only decide what counts as handled.
  *
- * The types below describe only what this module reads; the billing and
- * shipments modules hand over values of these shapes.
+ * The facts come from billing and shipments; their types are imported for
+ * documentation only, so the domain still runs on plain values.
  */
 
 export const KINDS = /** @type {const} */ ([
@@ -19,83 +19,111 @@ export const KINDS = /** @type {const} */ ([
 /** @typedef {typeof KINDS[number]} Kind */
 
 /**
- * @typedef {object} Line
- * @property {number} soLine
- * @property {string} part
- * @property {string} description
- * @property {string} unit
- * @property {boolean} cancelled
- * @property {number} ordered
- * @property {number} shipped counted, in `unit`
- * @property {Array<{ code: string, qty: number, unit: string, explanation: string }>} holds
- * @property {Array<{ code: string, qty?: number, explanation: string }>} flags
- */
-
-/**
- * @typedef {object} Row
- * @property {string} id
- * @property {string} fileName
- * @property {number} rowNumber
- * @property {string} shipmentId
- * @property {string} partShipped
- * @property {string} normalisedPart
- * @property {number} qty
- * @property {string} uom
- * @property {string} shipDate
- * @property {string} tracking
- * @property {boolean} counted
- * @property {{ fileName: string, rowNumber: number, shipmentId: string } | null} duplicateOf
- */
-
-/**
- * @typedef {object} PoLine
- * @property {string} poNumber
- * @property {number} poLine
- * @property {number} soLine
- * @property {string} supplierCode
- * @property {Row[]} shipmentLines
- */
-
-/**
- * @typedef {object} Order
- * @property {string} soNumber
- * @property {string} customerName
- * @property {Line[]} lines
- * @property {PoLine[]} poLines
- */
-
-/**
- * @typedef {object} UnmatchedRow
- * @property {string} id
- * @property {string} supplier supplier code
- * @property {string} fileName
- * @property {number} rowNumber
- * @property {string} shipmentId
- * @property {string} poNumber
- * @property {number} poLine
- * @property {string} partShipped
- * @property {number} qty
- * @property {string} uom
- * @property {string} shipDate
- * @property {string} tracking
+ * @typedef {import('../../billing/application/listOrderFigures.js').OrderFigures} Order
+ * @typedef {import('../../billing/application/listOrderFigures.js').LineFigures} Line
+ * @typedef {import('../../billing/application/listOrderFigures.js').PoLineFigures} PoLine
+ * @typedef {import('../../billing/application/listOrderFigures.js').ShipmentRow} Row
+ * @typedef {import('../../shipments/application/ports.js').UnmatchedShipmentLine} UnmatchedRow
  */
 
 /** @typedef {{ code: string, name: string }} Supplier */
-
-/** @typedef {{ kind: Kind, refId: string } & Record<string, unknown>} Item */
-
-/** @typedef {Record<Kind, Item[]>} Queues */
+/** @typedef {{ qty: number, unit: string }} Quantity */
 
 /**
- * @typedef {object} Ack
- * @property {Kind} kind
- * @property {string} refId
- * @property {string} note
- * @property {{ id: string, name: string }} handledBy
- * @property {string} handledAt ISO time
+ * What every item about an SO line says about it.
+ * @typedef {object} LineFacts
+ * @property {string} soNumber
+ * @property {number} soLine
+ * @property {string} customerName
+ * @property {string} part
+ * @property {string} description
+ * @property {Array<Supplier & { poNumber: string, poLine: number }>} suppliers who it was bought from
  */
 
-/** @typedef {Ack & { item: Item | null }} HandledItem `item` is null once nothing matches the refId any more */
+/**
+ * @typedef {{ kind: 'cancelled-but-shipped', refId: string, held: Quantity[], explanation: string } & LineFacts} CancelledButShippedItem
+ * @typedef {{ kind: 'unapproved-substitution', refId: string, held: Quantity[], explanation: string, shippedParts: string[] } & LineFacts} UnapprovedSubstitutionItem
+ * @typedef {{ kind: 'over-shipment', refId: string, ordered: number, shipped: number, excess: number, unit: string, explanation: string } & LineFacts} OverShipmentItem
+ */
+
+/**
+ * @typedef {object} UnmatchedShipmentItem
+ * @property {'unmatched-shipment'} kind
+ * @property {string} refId the row's id
+ * @property {Supplier} supplier
+ * @property {string} fileName
+ * @property {number} rowNumber
+ * @property {string} shipmentId
+ * @property {string} poNumber the PO it names, which doesn't exist
+ * @property {number} poLine
+ * @property {string} partShipped
+ * @property {number} qty
+ * @property {string} uom
+ * @property {string} shipDate
+ * @property {string} tracking
+ */
+
+/**
+ * @typedef {object} DuplicateItem
+ * @property {'duplicate'} kind
+ * @property {string} refId the repeated row's id
+ * @property {string} soNumber
+ * @property {number} soLine
+ * @property {string} poNumber
+ * @property {number} poLine
+ * @property {Supplier} supplier
+ * @property {string} fileName
+ * @property {number} rowNumber
+ * @property {string} shipmentId
+ * @property {string} partShipped
+ * @property {number} qty
+ * @property {string} uom
+ * @property {string} shipDate
+ * @property {string} tracking
+ * @property {{ fileName: string, rowNumber: number, shipmentId: string }} duplicateOf the row it repeats
+ */
+
+/**
+ * @typedef {object} OutstandingPoLineItem
+ * @property {'outstanding-po-line'} kind
+ * @property {string} refId `PO:line`
+ * @property {string} poNumber
+ * @property {number} poLine
+ * @property {Supplier} supplier
+ * @property {string} soNumber
+ * @property {number} soLine
+ * @property {string} customerName
+ * @property {string} part
+ * @property {string} description
+ * @property {number} ordered on the PO line, in `unit`
+ * @property {number} arrived in `unit`
+ * @property {number} outstanding still to come, in `unit`
+ * @property {string} unit the PO line's unit
+ * @property {Quantity[]} unconverted rows that came in a unit that can't be put in `unit`; not in `arrived`
+ */
+
+/**
+ * @typedef {CancelledButShippedItem | UnapprovedSubstitutionItem | UnmatchedShipmentItem
+ *   | OverShipmentItem | DuplicateItem | OutstandingPoLineItem} Item
+ */
+
+/**
+ * @typedef {{
+ *   'cancelled-but-shipped': CancelledButShippedItem[],
+ *   'unapproved-substitution': UnapprovedSubstitutionItem[],
+ *   'unmatched-shipment': UnmatchedShipmentItem[],
+ *   'over-shipment': OverShipmentItem[],
+ *   duplicate: DuplicateItem[],
+ *   'outstanding-po-line': OutstandingPoLineItem[]
+ * }} Queues
+ */
+
+/**
+ * An SO line with its order and the PO lines bought for it.
+ * @typedef {{ order: Order, line: Line, poLines: PoLine[] }} Entry
+ */
+
+/** @typedef {(code: string) => Supplier} NameSupplier */
 
 /**
  * Every supplier code the queues will name.
@@ -116,174 +144,195 @@ export function supplierCodes({ orders, unmatched }) {
  * @returns {Queues}
  */
 export function deriveQueues({ orders, unmatched, supplierNames }) {
-  /** @param {string} code @returns {Supplier} */
+  /** @type {NameSupplier} */
   const supplier = (code) => ({ code, name: supplierNames.get(code) ?? code });
-
-  const lines = orders.flatMap((order) =>
-    order.lines.map((line) => ({
-      order,
-      line,
-      poLines: order.poLines.filter((poLine) => poLine.soLine === line.soLine),
-    })),
+  /** @type {Entry[]} */
+  const entries = orders.flatMap((order) =>
+    order.lines.map((line) => ({ order, line, poLines: order.poLines.filter((poLine) => poLine.soLine === line.soLine) })),
   );
-
-  /**
-   * What every line-based item says about its SO line.
-   * @param {typeof lines[number]} entry
-   * @param {Kind} kind
-   */
-  const lineItem = ({ order, line, poLines }, kind) => ({
-    kind,
-    refId: `${order.soNumber}:${line.soLine}`,
-    soNumber: order.soNumber,
-    soLine: line.soLine,
-    customerName: order.customerName,
-    part: line.part,
-    description: line.description,
-    suppliers: poLines.map(({ supplierCode, poNumber, poLine }) => ({ ...supplier(supplierCode), poNumber, poLine })),
-  });
-
-  /**
-   * An item for each line holding quantity under `code`.
-   * @param {Kind} kind
-   * @param {string} code
-   * @param {(entry: typeof lines[number]) => Record<string, unknown>} [extra]
-   */
-  const heldUnder = (kind, code, extra = () => ({})) =>
-    lines.flatMap((entry) => {
-      const holds = entry.line.holds.filter((hold) => hold.code === code);
-      if (holds.length === 0) {
-        return [];
-      }
-      return [
-        {
-          ...lineItem(entry, kind),
-          ...extra(entry),
-          held: holds.map(({ qty, unit }) => ({ qty, unit })),
-          explanation: holds.map((hold) => hold.explanation).join(' '),
-        },
-      ];
-    });
-
   return {
-    'cancelled-but-shipped': heldUnder('cancelled-but-shipped', 'CANCELLED_BUT_SHIPPED'),
-    'unapproved-substitution': heldUnder('unapproved-substitution', 'SUBSTITUTION_UNAPPROVED', ({ line, poLines }) => ({
-      shippedParts: [
-        ...new Set(
-          poLines
-            .flatMap((poLine) => poLine.shipmentLines)
-            .filter((row) => row.counted && row.normalisedPart.toUpperCase() !== line.part.toUpperCase())
-            .map((row) => row.partShipped),
-        ),
-      ],
-    })),
-    'unmatched-shipment': unmatched.map((row) => ({
-      kind: 'unmatched-shipment',
-      refId: row.id,
-      supplier: supplier(row.supplier),
-      fileName: row.fileName,
-      rowNumber: row.rowNumber,
-      shipmentId: row.shipmentId,
-      poNumber: row.poNumber,
-      poLine: row.poLine,
-      partShipped: row.partShipped,
-      qty: row.qty,
-      uom: row.uom,
-      shipDate: row.shipDate,
-      tracking: row.tracking,
-    })),
-    'over-shipment': lines.flatMap((entry) =>
-      entry.line.flags
-        .filter((flag) => flag.code === 'OVER_SHIPPED')
-        .map((flag) => ({
-          ...lineItem(entry, 'over-shipment'),
-          ordered: entry.line.ordered,
-          shipped: entry.line.shipped,
-          excess: flag.qty ?? entry.line.shipped - entry.line.ordered,
-          unit: entry.line.unit,
-          explanation: flag.explanation,
-        })),
-    ),
-    duplicate: lines.flatMap(({ order, line, poLines }) =>
-      poLines.flatMap((poLine) =>
-        poLine.shipmentLines
-          .filter((row) => row.duplicateOf)
-          .map(({ id, fileName, rowNumber, shipmentId, partShipped, qty, uom, shipDate, tracking, duplicateOf }) => ({
-            kind: 'duplicate',
-            refId: id,
-            soNumber: order.soNumber,
-            soLine: line.soLine,
-            poNumber: poLine.poNumber,
-            poLine: poLine.poLine,
-            supplier: supplier(poLine.supplierCode),
-            fileName,
-            rowNumber,
-            shipmentId,
-            partShipped,
-            qty,
-            uom,
-            shipDate,
-            tracking,
-            duplicateOf,
-          })),
+    'cancelled-but-shipped': cancelledButShipped(entries, supplier),
+    'unapproved-substitution': unapprovedSubstitutions(entries, supplier),
+    'unmatched-shipment': unmatched.map((row) => unmatchedShipment(row, supplier)),
+    'over-shipment': overShipments(entries, supplier),
+    duplicate: duplicates(entries, supplier),
+    'outstanding-po-line': outstandingPoLines(entries, supplier),
+  };
+}
+
+/**
+ * @param {Entry} entry
+ * @param {NameSupplier} supplier
+ * @returns {LineFacts}
+ */
+const lineFacts = ({ order, line, poLines }, supplier) => ({
+  soNumber: order.soNumber,
+  soLine: line.soLine,
+  customerName: order.customerName,
+  part: line.part,
+  description: line.description,
+  suppliers: poLines.map(({ supplierCode, poNumber, poLine }) => ({ ...supplier(supplierCode), poNumber, poLine })),
+});
+
+/** @param {Entry} entry */
+const lineRef = ({ order, line }) => `${order.soNumber}:${line.soLine}`;
+
+/**
+ * The line's holds under `code`, as one held list and one explanation.
+ * @param {Line} line
+ * @param {import('../../billing/domain/index.js').Hold['code']} code
+ */
+function heldUnder(line, code) {
+  const holds = line.holds.filter((hold) => hold.code === code);
+  return {
+    holds,
+    held: holds.map(({ qty, unit }) => ({ qty, unit })),
+    explanation: holds.map((hold) => hold.explanation).join(' '),
+  };
+}
+
+/**
+ * @param {Entry[]} entries
+ * @param {NameSupplier} supplier
+ * @returns {CancelledButShippedItem[]}
+ */
+function cancelledButShipped(entries, supplier) {
+  return entries.flatMap((entry) => {
+    const { holds, held, explanation } = heldUnder(entry.line, 'CANCELLED_BUT_SHIPPED');
+    return holds.length === 0
+      ? []
+      : [{ kind: 'cancelled-but-shipped', refId: lineRef(entry), ...lineFacts(entry, supplier), held, explanation }];
+  });
+}
+
+/**
+ * The parts that came instead are the engine's: only unapproved ones are held.
+ * @param {Entry[]} entries
+ * @param {NameSupplier} supplier
+ * @returns {UnapprovedSubstitutionItem[]}
+ */
+function unapprovedSubstitutions(entries, supplier) {
+  return entries.flatMap((entry) => {
+    const { holds, held, explanation } = heldUnder(entry.line, 'SUBSTITUTION_UNAPPROVED');
+    if (holds.length === 0) {
+      return [];
+    }
+    const shippedParts = [...new Set(holds.flatMap((hold) => hold.shippedParts ?? []))];
+    return [{ kind: 'unapproved-substitution', refId: lineRef(entry), ...lineFacts(entry, supplier), held, explanation, shippedParts }];
+  });
+}
+
+/**
+ * @param {UnmatchedRow} row
+ * @param {NameSupplier} supplier
+ * @returns {UnmatchedShipmentItem}
+ */
+const unmatchedShipment = (row, supplier) => ({
+  kind: 'unmatched-shipment',
+  refId: row.id,
+  supplier: supplier(row.supplier),
+  fileName: row.fileName,
+  rowNumber: row.rowNumber,
+  shipmentId: row.shipmentId,
+  poNumber: row.poNumber,
+  poLine: row.poLine,
+  partShipped: row.partShipped,
+  qty: row.qty,
+  uom: row.uom,
+  shipDate: row.shipDate,
+  tracking: row.tracking,
+});
+
+/**
+ * @param {Entry[]} entries
+ * @param {NameSupplier} supplier
+ * @returns {OverShipmentItem[]}
+ */
+function overShipments(entries, supplier) {
+  return entries.flatMap((entry) => {
+    const { ordered, shipped, unit, flags } = entry.line;
+    return flags
+      .filter((flag) => flag.code === 'OVER_SHIPPED')
+      .map((flag) => ({
+        kind: /** @type {const} */ ('over-shipment'),
+        refId: lineRef(entry),
+        ...lineFacts(entry, supplier),
+        ordered,
+        shipped,
+        excess: flag.qty ?? shipped - ordered,
+        unit,
+        explanation: flag.explanation,
+      }));
+  });
+}
+
+/**
+ * @param {Entry[]} entries
+ * @param {NameSupplier} supplier
+ * @returns {DuplicateItem[]}
+ */
+function duplicates(entries, supplier) {
+  return entries.flatMap(({ order, line, poLines }) =>
+    poLines.flatMap((poLine) =>
+      poLine.shipmentLines.flatMap(({ id, duplicateOf, ...row }) =>
+        duplicateOf
+          ? [
+              {
+                kind: /** @type {const} */ ('duplicate'),
+                refId: id,
+                soNumber: order.soNumber,
+                soLine: line.soLine,
+                poNumber: poLine.poNumber,
+                poLine: poLine.poLine,
+                supplier: supplier(poLine.supplierCode),
+                fileName: row.fileName,
+                rowNumber: row.rowNumber,
+                shipmentId: row.shipmentId,
+                partShipped: row.partShipped,
+                qty: row.qty,
+                uom: row.uom,
+                shipDate: row.shipDate,
+                tracking: row.tracking,
+                duplicateOf,
+              },
+            ]
+          : [],
       ),
     ),
-    'outstanding-po-line': lines
-      .filter(({ line }) => !line.cancelled && line.shipped < line.ordered)
-      .flatMap(({ order, line, poLines }) =>
-        poLines.map((poLine) => ({
-          kind: 'outstanding-po-line',
-          refId: `${poLine.poNumber}:${poLine.poLine}`,
-          poNumber: poLine.poNumber,
-          poLine: poLine.poLine,
-          supplier: supplier(poLine.supplierCode),
+  );
+}
+
+/**
+ * A PO line is outstanding while less has arrived against it than it ordered,
+ * and its SO line still wants the goods. Its own figures count, not the SO
+ * line's: one SO line can be bought on several POs.
+ * @param {Entry[]} entries
+ * @param {NameSupplier} supplier
+ * @returns {OutstandingPoLineItem[]}
+ */
+function outstandingPoLines(entries, supplier) {
+  return entries
+    .filter(({ line }) => !line.cancelled)
+    .flatMap(({ order, line, poLines }) =>
+      poLines
+        .filter(({ arrival }) => arrival.arrived < arrival.ordered)
+        .map(({ poNumber, poLine, supplierCode, arrival }) => ({
+          kind: /** @type {const} */ ('outstanding-po-line'),
+          refId: `${poNumber}:${poLine}`,
+          poNumber,
+          poLine,
+          supplier: supplier(supplierCode),
           soNumber: order.soNumber,
           soLine: line.soLine,
           customerName: order.customerName,
           part: line.part,
           description: line.description,
-          ordered: line.ordered,
-          shipped: line.shipped,
-          outstanding: line.ordered - line.shipped,
-          unit: line.unit,
+          ordered: arrival.ordered,
+          arrived: arrival.arrived,
+          outstanding: arrival.ordered - arrival.arrived,
+          unit: arrival.unit,
+          unconverted: arrival.unconverted,
         })),
-      )
-      .toSorted(
-        (a, b) =>
-          a.supplier.name.localeCompare(b.supplier.name) || a.poNumber.localeCompare(b.poNumber) || a.poLine - b.poLine,
-      ),
-  };
+    )
+    .toSorted((a, b) => a.supplier.name.localeCompare(b.supplier.name) || a.poNumber.localeCompare(b.poNumber) || a.poLine - b.poLine);
 }
-
-/**
- * @param {Queues} queues
- * @param {Kind} kind
- * @param {string} refId
- * @returns {Item | null}
- */
-export function findItem(queues, kind, refId) {
-  return queues[kind].find((item) => item.refId === refId) ?? null;
-}
-
-/**
- * Moves every acknowledged item out of its queue into `handled`, newest first.
- * An acknowledgement stays even when its item has since gone.
- * @param {Queues} queues
- * @param {Ack[]} acks
- * @returns {{ queues: Queues, handled: HandledItem[] }}
- */
-export function splitHandled(queues, acks) {
-  const acked = new Set(acks.map(ackKey));
-  /** @type {Queues} */
-  const open = { ...queues };
-  for (const kind of KINDS) {
-    open[kind] = queues[kind].filter((item) => !acked.has(ackKey(item)));
-  }
-  const handled = acks
-    .map((ack) => ({ ...ack, item: findItem(queues, ack.kind, ack.refId) }))
-    .toSorted((a, b) => b.handledAt.localeCompare(a.handledAt));
-  return { queues: open, handled };
-}
-
-/** @param {{ kind: Kind, refId: string }} item */
-const ackKey = ({ kind, refId }) => `${kind}|${refId}`;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KINDS, deriveQueues, findItem, splitHandled, supplierCodes } from '../../../src/modules/exceptions/domain/queues.js';
+import { KINDS, deriveQueues, supplierCodes } from '../../../src/modules/exceptions/domain/queues.js';
 
 /** @param {object} [overrides] */
 const line = (overrides = {}) => ({
@@ -33,6 +33,12 @@ const row = (overrides = {}) => ({
   ...overrides,
 });
 
+/**
+ * What came against a PO line, as billing works it out.
+ * @param {number} ordered @param {number} arrived @param {Array<{ qty: number, unit: string }>} [unconverted]
+ */
+const arrival = (ordered, arrived, unconverted = []) => ({ ordered, arrived, unit: 'EA', unconverted });
+
 /** @param {object} [overrides] */
 const poLine = (overrides = {}) => ({
   poNumber: 'PO-7013',
@@ -42,9 +48,13 @@ const poLine = (overrides = {}) => ({
   part: 'UPS-1K',
   qty: 4,
   uom: 'EA',
+  arrival: arrival(4, 4),
   shipmentLines: [row()],
   ...overrides,
 });
+
+/** A PO line nothing has come against yet. */
+const shortPoLine = (overrides = {}) => poLine({ arrival: arrival(4, 0), shipmentLines: [], ...overrides });
 
 /** @param {object} [overrides] */
 const order = (overrides = {}) => ({
@@ -111,17 +121,14 @@ describe('deriving the exception queues', () => {
     ]);
   });
 
-  it('names the part that came instead on an unapproved substitution', () => {
+  it('names the part that came instead on an unapproved substitution, as the engine holds it', () => {
     const queues = derive([
       order({
-        lines: [line({ status: 'SUBSTITUTION_UNAPPROVED', shipped: 0, holds: [hold('SUBSTITUTION_UNAPPROVED', 4)] })],
-        poLines: [
-          poLine({
-            shipmentLines: [
-              row({ partShipped: 'VG-UPS-1K5', normalisedPart: 'UPS-1K5' }),
-              row({ id: 'R-2', partShipped: 'VG-UPS-1K5', normalisedPart: 'UPS-1K5' }),
-              row({ id: 'R-3', partShipped: 'VG-UPS-2K', normalisedPart: 'UPS-2K', counted: false }),
-            ],
+        lines: [
+          line({
+            status: 'SUBSTITUTION_UNAPPROVED',
+            shipped: 0,
+            holds: [{ ...hold('SUBSTITUTION_UNAPPROVED', 4), shippedParts: ['VG-UPS-1K5'] }],
           }),
         ],
       }),
@@ -137,6 +144,33 @@ describe('deriving the exception queues', () => {
         suppliers: [{ code: 'VEGA', name: 'Vega Scientific', poNumber: 'PO-7013', poLine: 1 }],
       }),
     ]);
+  });
+
+  it('lists only the unapproved one of two substitutes on a line', () => {
+    // UPS-1K5 is approved and counted; UPS-2K is not approved, so only it is held.
+    const approved = { code: 'SUBSTITUTION_APPROVED', qty: 2, substitutePart: 'UPS-1K5', explanation: 'Approved.' };
+    const queues = derive([
+      order({
+        lines: [
+          line({
+            status: 'SUBSTITUTION_UNAPPROVED',
+            shipped: 2,
+            flags: [approved],
+            holds: [{ ...hold('SUBSTITUTION_UNAPPROVED', 2), shippedParts: ['VG-UPS-2K'] }],
+          }),
+        ],
+        poLines: [
+          poLine({
+            shipmentLines: [
+              row({ qty: 2, partShipped: 'VG-UPS-1K5', normalisedPart: 'UPS-1K5' }),
+              row({ id: 'R-2', qty: 2, partShipped: 'VG-UPS-2K', normalisedPart: 'UPS-2K' }),
+            ],
+          }),
+        ],
+      }),
+    ]);
+
+    expect(queues['unapproved-substitution']).toEqual([expect.objectContaining({ shippedParts: ['VG-UPS-2K'], held: [{ qty: 2, unit: 'EA' }] })]);
   });
 
   it('lists an over-shipped line with its excess', () => {
@@ -227,14 +261,16 @@ describe('deriving the exception queues', () => {
       order({
         soNumber: 'SO-5001',
         lines: [line({ ordered: 6, shipped: 0, part: 'DCK-USBC', description: 'USB-C dock', status: 'NOT_SHIPPED' })],
-        poLines: [poLine({ poNumber: 'PO-7002', part: 'DCK-USBC', shipmentLines: [] })],
+        poLines: [shortPoLine({ poNumber: 'PO-7002', part: 'DCK-USBC', arrival: arrival(6, 0) })],
       }),
       order({
         soNumber: 'SO-5002',
         lines: [line({ ordered: 24, shipped: 12, part: 'MON-24' }), line({ soLine: 2, cancelled: true, ordered: 3, shipped: 0 })],
         poLines: [
-          poLine({ poNumber: 'PO-7003', poLine: 10, supplierCode: 'ARAVALI', part: 'MON-24' }),
-          poLine({ poNumber: 'PO-7003', poLine: 20, soLine: 2, supplierCode: 'ARAVALI' }),
+          // Part shipped: still listed, with what is still to come.
+          poLine({ poNumber: 'PO-7003', poLine: 10, supplierCode: 'ARAVALI', part: 'MON-24', arrival: arrival(24, 12) }),
+          // Short, but its SO line is cancelled: nothing more is wanted.
+          shortPoLine({ poNumber: 'PO-7003', poLine: 20, soLine: 2, supplierCode: 'ARAVALI' }),
         ],
       }),
       order({ soNumber: 'SO-5006' }),
@@ -253,14 +289,52 @@ describe('deriving the exception queues', () => {
       part: 'MON-24',
       description: 'UPS 1 kVA',
       ordered: 24,
-      shipped: 12,
+      arrived: 12,
       outstanding: 12,
       unit: 'EA',
+      unconverted: [],
     });
   });
 
+  it("goes by each PO line's own figures, not its SO line's", () => {
+    // One SO line of 10, bought on two POs: 6 of 6 came on the first, 0 of 4 on the second.
+    const queues = derive([
+      order({
+        lines: [line({ ordered: 10, shipped: 6, status: 'PARTIALLY_SHIPPED' })],
+        poLines: [
+          poLine({ poNumber: 'PO-7020', qty: 6, arrival: arrival(6, 6) }),
+          shortPoLine({ poNumber: 'PO-7021', qty: 4, arrival: arrival(4, 0) }),
+        ],
+      }),
+    ]);
+
+    expect(queues['outstanding-po-line']).toEqual([
+      expect.objectContaining({ refId: 'PO-7021:1', ordered: 4, arrived: 0, outstanding: 4 }),
+    ]);
+  });
+
+  it('does not list a PO line whose goods all came as another part', () => {
+    // The SO line counts nothing shipped (the substitute is not approved), but the supplier sent all 4.
+    const queues = derive([
+      order({
+        lines: [line({ shipped: 0, status: 'SUBSTITUTION_UNAPPROVED', holds: [hold('SUBSTITUTION_UNAPPROVED', 4)] })],
+        poLines: [poLine({ arrival: arrival(4, 4) })],
+      }),
+    ]);
+
+    expect(queues['outstanding-po-line']).toEqual([]);
+  });
+
+  it('says which rows it could not put in the PO line unit', () => {
+    const queues = derive([order({ lines: [line({ shipped: 0 })], poLines: [shortPoLine({ arrival: arrival(4, 0, [{ qty: 3, unit: 'PK' }]) })] })]);
+
+    expect(queues['outstanding-po-line']).toEqual([
+      expect.objectContaining({ refId: 'PO-7013:1', outstanding: 4, unconverted: [{ qty: 3, unit: 'PK' }] }),
+    ]);
+  });
+
   it('names a supplier it does not know by its code', () => {
-    const queues = derive([order({ lines: [line({ shipped: 0 })], poLines: [poLine({ supplierCode: 'NOVA' })] })]);
+    const queues = derive([order({ lines: [line({ shipped: 0 })], poLines: [shortPoLine({ supplierCode: 'NOVA' })] })]);
 
     expect(queues['outstanding-po-line'][0].supplier).toEqual({ code: 'NOVA', name: 'NOVA' });
   });
@@ -272,54 +346,5 @@ describe('deriving the exception queues', () => {
     });
 
     expect(codes.toSorted()).toEqual(['ARAVALI', 'NOVA', 'VEGA']);
-  });
-});
-
-describe('finding one item', () => {
-  it('finds an item by kind and refId, and nothing for another kind', () => {
-    const queues = derive([order({ lines: [line({ shipped: 0 })] })]);
-
-    expect(findItem(queues, 'outstanding-po-line', 'PO-7013:1')).toMatchObject({ refId: 'PO-7013:1' });
-    expect(findItem(queues, 'over-shipment', 'PO-7013:1')).toBeNull();
-  });
-});
-
-const ack = (kind, refId, handledAt, note = 'Asked Vega for a pickup.') => ({
-  kind,
-  refId,
-  note,
-  handledBy: { id: 'U-3', name: 'Farhan Ali' },
-  handledAt,
-});
-
-describe('splitting off what was handled', () => {
-  it('moves handled items out of their queue, newest first, and keeps the ones whose item is gone', () => {
-    const queues = derive([order({ lines: [line({ shipped: 0 })] })]);
-
-    const { queues: open, handled } = splitHandled(queues, [
-      ack('outstanding-po-line', 'PO-7013:1', '2026-12-12T09:00:00.000Z'),
-      ack('duplicate', 'gone', '2026-12-12T10:00:00.000Z', 'Checked.'),
-    ]);
-
-    expect(open['outstanding-po-line']).toEqual([]);
-    expect(handled).toEqual([
-      { kind: 'duplicate', refId: 'gone', note: 'Checked.', handledBy: { id: 'U-3', name: 'Farhan Ali' }, handledAt: '2026-12-12T10:00:00.000Z', item: null },
-      {
-        kind: 'outstanding-po-line',
-        refId: 'PO-7013:1',
-        note: 'Asked Vega for a pickup.',
-        handledBy: { id: 'U-3', name: 'Farhan Ali' },
-        handledAt: '2026-12-12T09:00:00.000Z',
-        item: expect.objectContaining({ refId: 'PO-7013:1', outstanding: 4 }),
-      },
-    ]);
-  });
-
-  it('keeps an item whose refId was handled under another kind', () => {
-    const queues = derive([order({ lines: [line({ shipped: 0 })] })]);
-
-    const { queues: open } = splitHandled(queues, [ack('over-shipment', 'PO-7013:1', '2026-12-12T09:00:00.000Z')]);
-
-    expect(open['outstanding-po-line']).toHaveLength(1);
   });
 });

@@ -1,4 +1,6 @@
-import { deriveQueues, splitHandled, supplierCodes } from '../domain/queues.js';
+import { splitHandled } from '../domain/handled.js';
+import { deriveQueues, supplierCodes } from '../domain/queues.js';
+import { toHandledView } from './handledView.js';
 
 /**
  * Works out the exception queues afresh on every call (nothing but the
@@ -21,20 +23,14 @@ export function createListExceptions({ listOrderFigures, findUnmatchedShipmentLi
 
   /**
    * @param {import('./ports.js').Viewer} viewer
-   * @returns {Promise<{ queues: import('../domain/queues.js').Queues, handled: import('../domain/queues.js').HandledItem[] }>}
+   * @returns {Promise<{ queues: import('../domain/queues.js').Queues, handled: import('../domain/handled.js').HandledItem[] }>}
    */
   async function listExceptions(viewer) {
     const [queues, stored] = await Promise.all([currentQueues(viewer), acks.list()]);
     const names = await findUserNames([...new Set(stored.map((ack) => ack.handledBy))]);
     return splitHandled(
       queues,
-      stored.map(({ kind, refId, note, handledBy, handledAt }) => ({
-        kind,
-        refId,
-        note,
-        handledBy: { id: handledBy, name: names.get(handledBy) ?? '' },
-        handledAt: handledAt.toISOString(),
-      })),
+      stored.map((ack) => toHandledView(ack, names)),
     );
   }
 

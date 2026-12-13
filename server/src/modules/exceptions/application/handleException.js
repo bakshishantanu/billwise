@@ -1,5 +1,6 @@
 import { AppError } from '../../../shared/errors.js';
-import { findItem } from '../domain/queues.js';
+import { findItem } from '../domain/handled.js';
+import { toHandledView } from './handledView.js';
 
 /**
  * Marks one exception item as handled, with a note. The item stays in the
@@ -17,7 +18,7 @@ export function createHandleException({ currentQueues, acks, findUserNames, reco
   /**
    * @param {import('./ports.js').Viewer} viewer
    * @param {{ kind: import('../domain/queues.js').Kind, refId: string, note: string }} request
-   * @returns {Promise<import('../domain/queues.js').HandledItem>}
+   * @returns {Promise<import('../domain/handled.js').HandledItem>}
    */
   return async (viewer, { kind, refId, note }) => {
     const item = findItem(await currentQueues(viewer), kind, refId);
@@ -43,14 +44,6 @@ export function createHandleException({ currentQueues, acks, findUserNames, reco
       );
     });
 
-    const names = await findUserNames([viewer.id]);
-    return {
-      kind,
-      refId,
-      note,
-      handledBy: { id: viewer.id, name: names.get(viewer.id) ?? '' },
-      handledAt: ack.handledAt.toISOString(),
-      item,
-    };
+    return { ...toHandledView(ack, await findUserNames([viewer.id])), item };
   };
 }
