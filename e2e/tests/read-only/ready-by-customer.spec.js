@@ -196,6 +196,29 @@ test('says so when nothing is ready, and when the figures don’t come', async (
   await expect(section.getByRole('button', { name: 'Try again' })).toBeVisible();
 });
 
+test('the button has one colour under the mouse and while its panel is open', async ({ page, signInAs }) => {
+  await signInAs(USERS.billing);
+  await page.goto('/');
+  const { section, button, customer } = parts(page);
+  await button.evaluate((element) => {
+    window.colours = [];
+    (function look() {
+      const { backgroundColor } = getComputedStyle(element);
+      if (window.colours.at(-1) !== backgroundColor) {
+        window.colours.push(backgroundColor);
+      }
+      requestAnimationFrame(look);
+    })();
+  });
+  await button.hover();
+  await expect(section).toBeVisible();
+  await customer('Western Ghats').hover();
+  await page.waitForTimeout(400);
+
+  // At rest, then the one colour.
+  expect(await page.evaluate(() => window.colours)).toEqual(['rgba(0, 0, 0, 0)', 'rgb(223, 234, 231)']);
+});
+
 for (const [width, view] of [
   [1280, 'chart'],
   [1280, 'table'],

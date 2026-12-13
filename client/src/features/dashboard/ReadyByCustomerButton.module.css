@@ -1,5 +1,9 @@
-.button[aria-expanded='true'] {
-  background: var(--mantine-color-ink-1);
+/* The mouse opens the panel: one colour for both, or it would change twice. */
+.button {
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--mantine-color-ink-1);
+  }
 }
 
 .panel {
