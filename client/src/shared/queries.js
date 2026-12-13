@@ -3,8 +3,8 @@ import { apiFetch } from './api.js';
 
 /**
  * Everything the client reads from the API, in one place. What an invoice, an
- * import or an approval can change is kept under one key, so it is refreshed in
- * one go.
+ * import, an approval or a billing policy can change is kept under one key, so
+ * it is refreshed in one go.
  */
 
 const BILLING = ['billing'];
@@ -21,6 +21,8 @@ export const refreshBilling = (queryClient) => queryClient.invalidateQueries({ q
  * @typedef {import('../../../server/src/modules/billing/application/views.js').InvoiceListView} InvoiceListView
  * @typedef {import('../../../server/src/modules/billing/application/views.js').SpreadsheetCheckView} SpreadsheetCheckView
  * @typedef {{ items: import('../../../server/src/modules/substitutions/application/viewApprovals.js').ApprovalView[], page: number, pageSize: number, total: number }} ApprovalListView
+ * @typedef {import('../../../server/src/modules/catalog/application/findCustomers.js').Customer} Customer
+ * @typedef {{ items: Customer[], page: number, pageSize: number, total: number }} CustomerListView
  * @typedef {{ id: string, name: string, email: string, role: import('./labels.js').Role }} User
  */
 
@@ -101,6 +103,21 @@ export const approvalsQuery = (page) =>
     queryKey: [...BILLING, 'substitutions', page],
     queryFn: /** @returns {Promise<ApprovalListView>} */ () => apiFetch(`/api/substitutions?page=${page}`),
     placeholderData: keepPreviousData,
+  });
+
+/** Who is billed, and how, by name. @param {string} page */
+export const customersQuery = (page) =>
+  queryOptions({
+    queryKey: [...BILLING, 'customers', page],
+    queryFn: /** @returns {Promise<CustomerListView>} */ () => apiFetch(`/api/customers?page=${page}`),
+    placeholderData: keepPreviousData,
+  });
+
+/** @param {string} code */
+export const customerQuery = (code) =>
+  queryOptions({
+    queryKey: [...BILLING, 'customer', code],
+    queryFn: /** @returns {Promise<Customer>} */ () => apiFetch(`/api/customers/${encodeURIComponent(code)}`),
   });
 
 /**

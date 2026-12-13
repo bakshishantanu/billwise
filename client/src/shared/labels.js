@@ -67,6 +67,9 @@ export const CAUSE_LABELS = {
   MISSED_REVENUE: 'Missed revenue',
 };
 
+/** Whether a customer takes an invoice for part of an order. @param {{ allowPartialInvoices: boolean }} policy */
+export const partialInvoicesLabel = ({ allowPartialInvoices }) => (allowPartialInvoices ? 'Accepted' : 'Not accepted');
+
 /** @type {Record<Role, string>} also names the owner of a hold: who acts next */
 export const ROLE_LABELS = {
   owner: 'Owner',
