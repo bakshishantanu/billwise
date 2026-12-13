@@ -72,7 +72,7 @@ Further choices (can be changed): Vitest for server and client tests (one runner
 ```
 billwise/                      (repo root)
   package.json                 npm workspaces: server, client, e2e
-  docker-compose.yml           mongo (rs0, healthcheck runs rs.initiate() if needed) + app (runs `seed --if-empty`, then starts)
+  docker-compose.yml           mongo (rs0, healthcheck runs rs.initiate() if needed) + app (runs `server/seed/start.sh`: `seed --if-empty`, then the server)
   .github/workflows/ci.yml     unit + integration + golden on Node 24
   Dockerfile                   builds client, runs server which also serves client/dist
   data/seed/                   CSV + JSON seed files (§9)
