@@ -3,7 +3,7 @@
 > **Shipment-to-invoice reconciliation for a B2B reseller.**
 > A MERN-stack application.
 >
-> This document is the single source of truth for brainstorming and planning. It is self-contained: the project constraints and the engineering ideas we care about are all stated here.
+> This document is self-contained: the project constraints and the engineering ideas we care about are all stated here.
 >
 > All companies, people, customers, suppliers, products and prices below are fictional.
 
@@ -32,21 +32,12 @@ The application uses the **MERN stack**: **MongoDB**, **Express.js**, **React.js
 
 ### 1.3 AI-assisted development with Code0
 - Development uses the **Code0 VS Code extension** (marketplace: `https://marketplace.visualstudio.com/items?itemName=frigga.code0`) for activities such as understanding the application, building components, creating APIs, database integration, debugging, refactoring or testing.
-- **3–5 development activities** where Code0 was used are documented: how it helped, what was independently verified, and the final outcome.
-- Notes are kept **while building** (prompt, what Code0 produced, what was changed or checked, result), not reconstructed afterwards.
+- The development activities done with Code0 are documented: how it helped, what was independently verified, and the final outcome.
+- Notes are kept **while building** (prompt, what Code0 produced, what was changed or checked, result).
 
 ### 1.4 Repository and README
-- A **public GitHub repository**.
-- The README contains:
-  1. Project name and description.
-  2. Features and functionality.
-  3. Technologies used.
-  4. Application architecture.
-  5. Setup and installation instructions.
-  6. Instructions to run the application.
-  7. Screenshots or a short demo.
-  8. AI development experience: how Code0 was used.
-  9. 3–5 specific tasks where Code0 was used.
+- A public GitHub repository.
+- The README covers what Billwise is and does, the technologies and architecture, how to set it up and run it, screenshots or a short demo, and how Code0 was used.
 
 ### 1.5 Guiding principle
 **Prefer a smaller system we fully understand over a larger one we can't explain.** Every component must be explainable line by line, and every technology must earn its place.
@@ -304,7 +295,7 @@ Emailing invoices, PDF generation, payments, tax/GST calculations (amounts are p
 Everything below should serve the product and be explainable. These are candidates, not obligations.
 
 ### 10.1 Stack (fixed)
-- **Frontend:** React (Vite). TypeScript optional; it's a judgement call against the 72-hour limit. A component library or Tailwind for a clean, professional UI. React Query (or similar) for server state. React Router.
+- **Frontend:** React (Vite). TypeScript optional; it's a judgement call (ADR-0002 chose plain JavaScript). A component library or Tailwind for a clean, professional UI. React Query (or similar) for server state. React Router.
 - **Backend:** Node.js + Express.
 - **Database:** MongoDB (Mongoose). Transactions need a replica set, which affects the local and Docker setup.
 
@@ -330,9 +321,9 @@ Everything below should serve the product and be explainable. These are candidat
 | Load balancing | NGINX in front of 2+ API instances (Docker Compose) | Optional showcase; needs stateless API + shared Redis |
 | Data consistency | Unique indexes (invoice number, file hash, shipment dedupe key), transactions for invoice creation, atomic counter | Directly prevents duplicate billing |
 | Containerisation | Docker Compose: mongo (replica set), redis, api ×N, worker, nginx, web | One-command local run |
-| Docs | README (the 9 sections in §1.4), OpenAPI/Swagger, architecture diagram, ER diagram | Makes the project easy to understand and run |
+| Docs | README (§1.4), OpenAPI/Swagger, architecture diagram, ER diagram | Makes the project easy to understand and run |
 
-**Caution:** Redis, BullMQ, NGINX and multiple instances add setup and explanation cost. The core (rules engine, import, invoices, role views, tests) comes first; infrastructure is layered on only if time allows and only if it can be explained.
+**Caution:** Redis, BullMQ, NGINX and multiple instances add setup and explanation cost. The core (rules engine, import, invoices, role views, tests) comes first; infrastructure is added only if the product needs it and it can be explained.
 
 ---
 
@@ -403,7 +394,7 @@ Keep a few files out of the seed for live demos:
 ---
 
 ## 13. Code0 usage plan
-Candidate activities to document (pick 3–5, record as we go):
+Candidate activities (recorded as we go):
 1. Understanding and refining the domain: having Code0 help derive or check eligibility rules and edge cases.
 2. Generating the rules engine's unit tests from the rule table, then verifying them against hand-calculated expectations.
 3. Building the CSV import pipeline and validation; verifying with malformed files.
@@ -414,10 +405,10 @@ For each: the prompt or goal, what Code0 produced, what we checked or changed ou
 
 ---
 
-## 14. Risks and open questions (for brainstorming)
-1. **Scope vs 72 hours:** which "Should/Could" items and which infrastructure pieces (Redis, BullMQ, NGINX, multiple instances) make the cut?
+## 14. Risks and open questions
+1. **Scope:** which "Should/Could" items and which infrastructure pieces (Redis, BullMQ, NGINX, multiple instances) make the cut?
 2. **Mongo transactions** need a replica set: Docker Compose with a single-node replica set, or `mongodb-memory-server` (replica-set mode) for tests and local runs?
-3. **Auth:** real JWT login with seeded passwords (shows more skill) vs a simple user switcher (faster)? Leaning towards real JWT.
+3. **Auth:** real JWT login with seeded passwords vs a simple user switcher (faster)? Leaning towards real JWT.
 4. **TypeScript or JavaScript?**
 5. **Background jobs:** BullMQ + Redis vs a Mongo-backed queue vs in-process.
 6. **UI kit:** Tailwind + shadcn/ui, MUI, or Mantine.

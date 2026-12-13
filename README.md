@@ -60,6 +60,8 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 | ![SO-5001: the customer does not accept partial invoices](docs/images/order-on-hold.png) | ![Invoice INV-1003](docs/images/invoice-created.png) |
 | <p align="center"><strong>The dashboard</strong></p> | <p align="center"><strong>Recording a substitute approval</strong></p> |
 | ![What can be invoiced now, what is held and why, and every sales order](docs/images/dashboard.png) | ![The customer of SO-5011 agrees to another UPS than the one ordered](docs/images/substitute-approval.png) |
+| <p align="center"><strong>Exceptions, for purchasing</strong></p> | <p align="center"><strong>A supplier file, uploaded</strong></p> |
+| ![PO lines still to come, by supplier, each with a button to mark it handled](docs/images/exceptions.png) | ![The report on one supplier file, above the list of all files](docs/images/supplier-file.png) |
 
 ### The billing rules
 
@@ -195,7 +197,40 @@ Each push runs all of these on GitHub, and also starts the Docker setup from not
 
 ## Built with Code0
 
-Parts of Billwise were built and checked with the Code0 extension for VS Code. The [Code0 log](docs/code0-log.md) has the prompt, the result and the checks for each task.
+[Code0](https://marketplace.visualstudio.com/items?itemName=frigga.code0) is a VS Code extension. It indexes the repository, and runs an AI coding agent that can use that index; here the agent is Claude Code. The core of Billwise (the first version of the billing rules, the import, invoices and most of the web client) was built with Claude Code directly. The four tasks below were done in Code0.
+
+How it was used:
+
+- **Index:** Code0 is connected to this repository, and its index follows what is pushed. It searched the index to find who calls what before it planned a change.
+- **Plan first:** for tasks that change code, Code0 wrote a plan and waited. It touched nothing until the plan was approved, then worked through it step by step, with test results for each. The plan notes are in [`.code0/tasks/`](.code0/tasks).
+- **Chat:** for questions and review, with no files changed.
+- **Limits:** the prompts for tests and review said which files Code0 could change, if any, and what to leave alone.
+
+### 1. Edge cases for the billing rules
+
+- **How it helped:** it confirmed that the billing rules depend on nothing outside their own folder. Then it wrote 31 tests for cases the first tests had missed, such as a substitute approved and later revoked, with the expected figures worked out in comments.
+- **What was checked:** that duplicates go through the real duplicate check in the test, and not past it. All 191 server tests were run again after the merge.
+- **Outcome:** the rules passed every case. On the way, Code0 noticed that 15 loose pieces on an order for boxes of ten were valued as 15 boxes. That was a real bug, and it was fixed separately. ([tests](https://github.com/bakshishantanu/billwise/pull/1), [fix](https://github.com/bakshishantanu/billwise/pull/3))
+
+### 2. Supplier files that are badly made
+
+- **How it helped:** it traced an upload from the API to the database, then wrote 12 awkward files and 15 tests: missing columns, impossible dates, odd line endings, quantities like `1e3`.
+- **What was checked:** one test was passing without testing anything, because its file had been saved with the wrong line endings. A byte check showed it, and the file was corrected by hand.
+- **Outcome:** one gap. A quantity of 99,999,999,999 was accepted, and Code0 suggested leaving it. The decision went the other way: anything above 1,000,000 is now rejected with its row number. ([pull request](https://github.com/bakshishantanu/billwise/pull/8))
+
+### 3. The Exceptions page, from API to screen
+
+- **How it helped:** it built a whole feature from one approved plan: the six queues, "Mark handled", the page and its tests.
+- **What was checked:** the branch had a strict review before any pull request. It found 12 problems. The worst: purchase order lines still to come were counted with the sales order's figures, so one that had fully arrived was still listed.
+- **Outcome:** Code0 fixed all 12, with a failing test first for each change in behaviour. A second review ran all 898 tests again before the merge. ([pull request](https://github.com/bakshishantanu/billwise/pull/28))
+
+### 4. A review of the billing rules
+
+- **How it helped:** it explained the rules step by step for two orders, then compared the code with the requirements and listed what didn't match, with file and line.
+- **What was checked:** the review was run twice, because the code changed during the first run. Each finding was then checked against the code before anything was changed.
+- **Outcome:** four findings, all real. Two were bugs: quantities in different units were added together, and an order with every line cancelled showed as "Billed". In the other two the code was right and the design text was wrong. ([pull request](https://github.com/bakshishantanu/billwise/pull/4))
+
+The [Code0 log](docs/code0-log.md) has the prompt, the result, and what was changed or rejected for each task.
 
 ## More to read
 

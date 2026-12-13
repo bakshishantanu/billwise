@@ -20,7 +20,8 @@
 <text x="647.0" y="267.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">rules, invoices, spreadsheet check</text>
 <path d="M786 108H806V364H786" fill="none" stroke="#7d9196" stroke-width="1.6" marker-end="url(#arrow)"/>
 <rect x="508" y="340" width="278" height="48" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
-<text x="647.0" y="370.0" font-size="12.5" font-weight="600" fill="#12343b" text-anchor="middle">orders · catalog · auth · substitutions · audit</text>
+<text x="647.0" y="360.0" font-size="12.5" font-weight="600" fill="#12343b" text-anchor="middle">orders · catalog · auth</text>
+<text x="647.0" y="377.0" font-size="12.5" font-weight="600" fill="#12343b" text-anchor="middle">substitutions · exceptions · audit</text>
 <rect x="856" y="185" width="120" height="70" rx="8" fill="#fff" stroke="#12343b" stroke-width="1.4"/>
 <text x="916.0" y="216.0" font-size="17" font-weight="600" fill="#12343b" text-anchor="middle">MongoDB</text>
 <text x="916.0" y="237.0" font-size="14" font-weight="400" fill="#52666b" text-anchor="middle">via Mongoose</text>

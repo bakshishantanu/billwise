@@ -1,33 +1,13 @@
-# Code0 tasks: allotment and prompts
+# Code0 tasks: briefs and prompts
 
-The project documents **3–5 development activities** with Code0 (PRD §1.3). This plan has **5**, so one can slip and we still have 4. Each task:
+The development tasks planned for Code0, with the prompt given for each. Each task touches only its own files, and has a check to do before it counts. What happened is in the [Code0 log](code0-log.md): Tasks 1, 2, 3 and 5 were done; Task 4 was not needed.
 
-- is **off the critical path**: nothing Claude Code builds waits on it;
-- touches **its own files** (listed), so it never collides with core work;
-- has a **check you do yourself** before it counts;
-- gets a log entry in `docs/code0-log.md`, written **during** the task (template at the end).
-
-**What Code0 is** (from its marketplace page, v2.3.0): a VS Code workspace from Frigga Labs that runs an agent CLI you pick (Claude Code, Codex, Copilot CLI or Cursor). On top of that it adds a **Code Graph** (modules and dependencies), **Feature Mapping** (trace a feature through the code), context-aware **Chat**, a **Git** view, and **plans/tasks** with Auto Mode. It needs a Frigga account, an organisation, and a connected, **indexed** repository. Each task below uses at least one Code0 feature of its own, not just the underlying agent, so the README can say exactly what Code0 contributed.
-
----
-
-## Task 0 (setup, tonight, not counted): make Code0 usable
-
-**When:** Fri 11 Dec, before core work starts. **Time:** 30–45 min.
-
-1. Install the extension (`frigga.code0`). Sign in, create the organisation.
-2. Create the public GitHub repo (empty or with the scaffold), connect it in Code0, and wait for indexing to finish.
-3. Pick the agent CLI (see round-2 Q1) and check it's on PATH and signed in.
-4. Smoke test: open Chat and ask "Summarise this repository's structure." It must answer from the index.
-5. Save a screenshot of the connected repo + Code Graph for the README.
-
-If any step fails, tell Claude Code straight away. This is the one Code0 risk that can block all five tasks.
+**What Code0 is** (v2.3.0): a VS Code workspace that runs an agent CLI you pick (here Claude Code). On top of that it adds a **Code Graph** (modules and dependencies), **Feature Mapping** (trace a feature through the code), context-aware **Chat**, a **Git** view, and **plans/tasks** with Auto Mode. It works on a connected, **indexed** repository.
 
 ---
 
 ## Task 1: Edge-case tests for the rules engine
 
-**When:** Sat 12 Dec morning (engine exists from Fri night). **Time:** ~1.5 h.
 **Files:** `server/test/unit/billing/engine.edge.test.js` (new file only). No changes to `server/src/`.
 **Code0 features:** Code Graph to show the billing domain's dependencies (it must import nothing outside itself), plus Plan mode.
 
@@ -55,13 +35,12 @@ For each test, write the expected value as a hand calculation in a comment.
 If a test fails, stop and report it. Do not "fix" the engine.
 ```
 
-**Your check:** recompute 3 of the expected values by hand. Run `npm test -w server`. Every failing test is either a real engine bug (send it to Claude Code; it can become Task 4) or a wrong expectation (fix the test and say so in the log).
+**Your check:** recompute 3 of the expected values by hand. Run `npm test -w server`. Every failing test is either a real engine bug (fix it separately) or a wrong expectation (fix the test and say so in the log).
 
 ---
 
 ## Task 2: Harden CSV import against malformed files
 
-**When:** Sat 12 Dec afternoon (import pipeline exists from the morning). **Time:** ~1.5 h.
 **Files:** `server/test/fixtures/malformed/*.csv` (new), `server/test/integration/imports.malformed.test.js` (new), and fixes limited to `server/src/modules/shipments/adapters/csv*` and `server/src/modules/shipments/domain/rowSchema*`.
 **Code0 features:** Feature Mapping. Trace "upload a CSV" from the route to the database before changing anything.
 
@@ -92,7 +71,6 @@ For each fix, state the bug in one sentence.
 
 ## Task 3: Build F10, the purchasing exceptions queue (API + page)
 
-**When:** Sun 13 Dec morning. **Time:** ~3 h.
 **Files:** `server/src/modules/exceptions/**` (new module), `client/src/features/exceptions/**`, one route line in `app.js` and one nav entry, `server/test/integration/exceptions.test.js`, `e2e/exceptions.spec.js`.
 **Code0 features:** Plan mode with Auto Mode. Approve the plan, then let it run. Code Graph afterwards to check the new module only depends on billing/shipments through their application functions.
 
@@ -120,13 +98,12 @@ duplicate) and one Playwright spec asserting the queue counts.
 Plan first. Show me the plan before writing code.
 ```
 
-**Your check:** run the API tests. Then in the app, as Farhan, mark one item handled and check it moves to Handled. Confirm a sales rep gets 403. Read the use-case file line by line, because this is the Code0 feature you'll be asked about.
+**Your check:** run the API tests. Then in the app, as Farhan, mark one item handled and check it moves to Handled. Confirm a sales rep gets 403. Read the use-case file line by line.
 
 ---
 
 ## Task 4: Debug a real failure
 
-**When:** whenever the first real bug shows up (Sat–Sun). Fallback below if none by **Sun 10:00**. **Time:** ~45 min.
 **Files:** wherever the bug lives, plus one regression test.
 **Code0 features:** Chat with repository context, plus the Git view (blame/diff) to find when the bug came in.
 
@@ -148,14 +125,13 @@ enforces (design §7). Flag anything that looks inconsistent with the design.
 ```
 Then check each step of the trace against the code yourself and fix or report every flag that holds up.
 
-**Your check:** the regression test fails without the fix and passes with it (`git stash`), and you can explain the root cause without notes.
+**Your check:** the regression test fails without the fix and passes with it (`git stash`).
 
 ---
 
 ## Task 5: Code review / explanation of the billing domain
 
-**When:** at the first review checkpoint, Sat 12 Dec morning, before Task 1. **Time:** ~45 min.
-**Files:** none changed by Code0. Fixes for real findings go to Claude Code (or you), each with a test.
+**Files:** none changed by Code0. Real findings are fixed separately, each with a test.
 **Code0 features:** Code Graph + Chat.
 
 **Prompt:**
@@ -168,20 +144,9 @@ place money is not handled in integer paise. For every finding, cite file:line.
 Do not edit files.
 ```
 
-**Your check:** verify each claim against the code. Mark each finding *valid → fixed (link to test)*, *valid → won't fix (reason)* or *wrong (why)*. A wrong finding you caught is good evidence for the "independently verified" part of the README.
+**Your check:** verify each claim against the code. Mark each finding *valid → fixed (link to test)*, *valid → won't fix (reason)* or *wrong (why)*.
 
 ---
-
-## Schedule summary
-
-| Slot | Code0 task | Core work (Claude Code) meanwhile |
-|---|---|---|
-| Fri night | 0 Setup | scaffold, seed data, engine (TDD) |
-| Sat morning | 5 Review billing domain → 1 Engine edge tests | import pipeline, auth, orders APIs |
-| Sat afternoon | 2 Harden CSV import | invoices, spreadsheet check, golden test |
-| Sat–Sun | 4 Debug (as it happens) | frontend |
-| Sun morning | 3 F10 exceptions | F11 → F12, Playwright flows |
-| Sun noon | write the README Code0 section from the log | README, diagrams |
 
 ## Log entry template (`docs/code0-log.md`)
 
