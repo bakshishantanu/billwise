@@ -9,15 +9,15 @@ import { ChequeLines } from './ChequeLines.jsx';
 /**
  * An amount that can be invoiced, set the way a cheque sets it: in figures and
  * in words, on fine security lines.
- * @param {{ label: import('react').ReactNode, paise: number | undefined, justMade?: boolean, children?: import('react').ReactNode }} props
- *   no `paise` while it loads; `justMade` for an amount that did not exist before; `children` go under the words
+ * @param {{ label: import('react').ReactNode, paise: number | undefined, children?: import('react').ReactNode }} props
+ *   no `paise` while it loads; `children` go under the words
  */
-export function ChequeAmount({ label, paise, justMade = false, children }) {
+export function ChequeAmount({ label, paise, children }) {
   // The lines are printed when the amount arrives. One that was there already comes with its lines.
   const [wasAwaited] = useState(paise === undefined);
   return (
     <div className={classes.cheque}>
-      {paise !== undefined && <ChequeLines className={`${classes.lines} ${justMade || wasAwaited ? motion.printed : ''}`} />}
+      {paise !== undefined && <ChequeLines className={`${classes.lines} ${wasAwaited ? motion.printed : ''}`} />}
       <div className={classes.content}>
         <p className={classes.label}>{label}</p>
         {paise === undefined ? <AmountSkeleton /> : <Amount paise={paise} />}

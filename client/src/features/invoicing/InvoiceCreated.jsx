@@ -22,7 +22,6 @@ export function InvoiceCreated({ invoice, onClose }) {
           </>
         }
         paise={invoice.totalPaise}
-        justMade
       >
         <Text size="sm" mt="sm">
           For {invoice.customer.name}, purchase order {invoice.customerPo}, dated {formatDate(invoice.invoiceDate)}.

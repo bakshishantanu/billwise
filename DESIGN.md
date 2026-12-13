@@ -181,7 +181,7 @@ Few things move, but each is slow enough to be seen: a movement nobody notices i
 | The card of a file just brought in | unrolls where the list begins, 400 ms; its report fades in, 400 ms | the file was taken, then the wait is over |
 | Another page | the old one clears in 120 ms, the new one rises 0.75rem into place, 320 ms; the mark in the menu slides to its link | it is the same desk with another sheet on it |
 | A list that was filtered, sorted or turned to another page | the old rows clear in 120 ms and the new ones come in, 320 ms, under headings that stay where they are | it is the same list |
-| The cheque lines | printed from left to right, 1.4 s, when an amount arrives that was waited for; from then on two ribbons of threads that drift without end, behind the sign-in form, the amount that can be invoiced and an invoice just made | the mark of money that can be invoiced |
+| The cheque lines | printed from left to right, 1.4 s, when an amount arrives that was waited for, but never in the invoice window, where they are simply there; from then on two ribbons of threads that drift without end, behind the sign-in form, the amount that can be invoiced and an invoice just made | the mark of money that can be invoiced |
 
 **The Still Figures Rule.** An amount, date or count never counts up, slides or waits for a movement. The lines drift behind an amount, never through it.
 
