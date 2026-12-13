@@ -1,20 +1,20 @@
 # Billwise — Design
 
-**Date:** 2026-12-11 · **Status:** approved (revised after grilling, rev 2) · **Source spec:** [`../PRD.md`](../PRD.md) (the PRD). **Vocabulary:** [`../GLOSSARY.md`](../GLOSSARY.md). **Decision records:** [`../adr/`](../adr/). **Code0 tasks:** [`../code0-tasks.md`](../code0-tasks.md). This document settles the PRD's open questions (§14) and fixes the decisions a builder needs. Where it is silent, the PRD applies. Rev 2 changes are listed in §14.
+**Date:** 2026-12-11 · **Status:** approved (rev 2) · **Source spec:** [`../PRD.md`](../PRD.md) (the PRD). **Vocabulary:** [`../GLOSSARY.md`](../GLOSSARY.md). **Decision records:** [`../adr/`](../adr/). **Code0 tasks:** [`../code0-tasks.md`](../code0-tasks.md). This document settles the PRD's open questions (§14) and fixes the decisions a builder needs. Where it is silent, the PRD applies. Rev 2 changes are listed in §14.
 
 ---
 
 ## 1. Intent
 
-Billwise is a MERN application (public GitHub repo, AI-assisted development with Code0 documented). It reconciles supplier shipment CSVs against sales orders, purchase orders and past invoices for the fictional reseller Meridian Lab Supply. It tells billing exactly what can be invoiced now and gives every other quantity a reason code, a plain-language explanation and an owner. It also lets billing create invoices safely, gives sales reps a view of their own orders, and shows where the old spreadsheet is wrong.
+Billwise is a MERN application. It reconciles supplier shipment CSVs against sales orders, purchase orders and past invoices for the fictional reseller Meridian Lab Supply. It tells billing exactly what can be invoiced now and gives every other quantity a reason code, a plain-language explanation and an owner. It also lets billing create invoices safely, gives sales reps a view of their own orders, and shows where the old spreadsheet is wrong.
 
-**Why it exists:** to show a domain-heavy problem solved with a clean, explainable MERN implementation, real tests, and honestly documented AI-tool usage. "Prefer a smaller system we fully understand over a larger one we can't explain."
+**Guiding idea:** a smaller system that is fully understood beats a larger one that can't be explained.
 
-**What success looks like:** a reviewer clones the repo, runs one command, signs in as Neha, uploads a demo file, watches a held order become billable, creates an invoice, and opens the spreadsheet check. That check shows the legacy sheet over-bills ₹2,18,800 and misses ₹3,34,000. The reviewer can read the rules engine and its tests in ten minutes.
+**What success looks like:** someone new clones the repo, runs one command, signs in as Neha, uploads a demo file, watches a held order become billable, creates an invoice, and opens the spreadsheet check. That check shows the legacy sheet over-bills ₹2,18,800 and misses ₹3,34,000. The rules engine and its tests can be read in ten minutes.
 
 ## 2. Goals, non-goals, anti-goals
 
-**Goals:** PRD F1–F13. Musts F1–F9 first, then Shoulds: F11 substitutions → F12 customer policy (Claude Code), in parallel with F10 exceptions queue (author via Code0, Task 3) → F13 audit log last. F13 is the first to drop. **Hard checkpoint Sun 13 Dec 10:00:** if F1–F9 and their e2e flows are not working, stop every Should not already in progress and move to the README.
+**Goals:** PRD F1–F13. Musts F1–F9 come first, then the Shoulds in this order: F11 substitutions, F10 exceptions queue, F12 customer policy, F13 audit log. F13 is the first to drop.
 
 **Non-goals (deliberately out, named in the README's limitations):**
 - F14 bulk invoicing, F15 CSV export, F16 owner override.
@@ -26,17 +26,14 @@ Billwise is a MERN application (public GitHub repo, AI-assisted development with
 **Anti-goals (failures even if it "works"):**
 - Any path by which an invoice includes a duplicate, cancelled, unapproved-substitute, over-shipped or policy-violating quantity.
 - Any number shown in the UI that the rules engine did not compute (no client-side billing maths).
-- Code the author can't explain line by line.
-- A README Code0 section written from memory or claiming Code0 did work it didn't.
+- Code nobody can explain line by line.
 
 ## 3. Constraints
 
-- **Deadline:** Sun 13 Dec 2026, 20:10 IST. Target submission is **18:00**, leaving a 2-hour buffer.
 - **Stack:** MongoDB, Express, React, Node. **JavaScript (ES modules)**, not TypeScript (ADR-0002). Shapes are checked with zod at the edges, JSDoc typedefs in the domain, and tests in the core.
-- **Code0** ("CodeZero AI IDE", Frigga Labs, v2.3.0) is a VS Code workspace that runs an agent CLI of the user's choice (here: **Claude Code**) and adds repository indexing, Code Graph, Feature Mapping, context-aware Chat, a Git view and plans (Auto Mode). It needs a Frigga account, an organisation and a **connected, indexed repository**, so setup happens on day one (§12, Task 0). Five tasks are run by the author *in Code0*, logged as they go (§12, ADR-0008).
-- **Workflow rules (author's):** tests first (TDD) for backend and domain code; frontend checked with Playwright flows that assert on page content and save screenshots (ADR-0009); a commit summary and description at the end of each feature. Git: Claude Code works on short feature branches merged to `main` in sequence; **each Code0 task runs in its own worktree on a `code0/task-N` branch**; the frontend stream (§11) runs in its own worktree.
-- **Review time is scheduled:** a 30–45 min author review checkpoint after each core module (engine, import, invoices, spreadsheet check). No code is merged that the author hasn't read.
-- **Sleep is scheduled:** ≥ 6 h Fri night and ≥ 6 h Sat night; Claude Code works only while the author is awake to review.
+- **Code0** (v2.3.0) is a VS Code workspace that runs an agent CLI of the user's choice (here: **Claude Code**) and adds repository indexing, Code Graph, Feature Mapping, context-aware Chat, a Git view and plans (Auto Mode). It needs a connected, indexed repository. Some of the work is done in Code0 and logged (§12, ADR-0008).
+- **Workflow:** tests first (TDD) for backend and domain code; frontend checked with Playwright flows that assert on page content and save screenshots (ADR-0009). Short feature branches, merged to `main` through pull requests. Each Code0 task has its own `code0/…` branch.
+- **Review:** every core module (engine, import, invoices, spreadsheet check) is reviewed before the next one builds on it.
 
 ## 4. Approaches considered
 
@@ -62,7 +59,7 @@ Billwise is a MERN application (public GitHub repo, AI-assisted development with
 | 5 | Background jobs | Mongo-backed import job + **one in-process serial queue** (§7.3, ADR-0003). |
 | 6 | UI kit | **Mantine**, current major at install time (core, dropzone, notifications, form). |
 | 7 | Dataset | Fixed in §9 with exact numbers. |
-| 8 | Demo | Screenshots of each flow (saved by the Playwright flows) + one short GIF of Flow A. Hosted demo link (Atlas M0 + Render/Fly) only as a stretch in the 18:00 buffer, after the repo is pushed. |
+| 8 | Demo | Screenshots of each flow (saved by the Playwright flows) + one short GIF of Flow A. A hosted demo is out of scope. |
 | 9 | Architecture | Modular monolith, hexagonal per module, fakes only where there is logic (§6, ADR-0001). |
 | 10 | CI | GitHub Actions on push: unit + integration + golden tests on Node 24; Playwright Chromium too only if the job stays under 5 min. Badge in README. |
 | 11 | Repo docs | The PRD lives in the repo at `docs/PRD.md`; specs at `docs/specs/`; glossary `docs/GLOSSARY.md`; ADRs `docs/adr/`. |
@@ -228,7 +225,7 @@ Customer policy and substitution approvals are read live. No extra reason codes 
 The sheet's own `note` is shown verbatim next to the row. The golden test asserts the components for SO-5002, 5003, 5004, 5005 and 5011, and that no seed order has an unexplained remainder.
 
 ### 7.6 Exceptions (F10), substitutions (F11), policy (F12), audit (F13)
-- **Exceptions** are derived on each request from the engine and the shipment lines. Queues: cancelled-but-shipped, unapproved substitutions, unmatched shipments, over-shipments, duplicates detected, outstanding PO lines by supplier. Built by the author in Code0 (Task 3). **Stable `refId`s:** line-based queues (cancelled-but-shipped, unapproved substitution, over-shipped) use `<soNumber>:<soLine>` (e.g. `SO-5004:2`); row-based queues (unmatched, duplicate) use the shipment line `_id`; outstanding PO lines use `<poNumber>:<poLine>` (e.g. `PO-7002:1`). An acknowledgement stays attached if the item later changes (documented limitation). "Mark handled" stores an `exceptionack` with a note. Handled items move to a "Handled" tab and don't disappear. Recording a substitution approval from the unapproved queue is one click into F11's form.
+- **Exceptions** are derived on each request from the engine and the shipment lines. Queues: cancelled-but-shipped, unapproved substitutions, unmatched shipments, over-shipments, duplicates detected, outstanding PO lines by supplier. Built in Code0 (Task 3). **Stable `refId`s:** line-based queues (cancelled-but-shipped, unapproved substitution, over-shipped) use `<soNumber>:<soLine>` (e.g. `SO-5004:2`); row-based queues (unmatched, duplicate) use the shipment line `_id`; outstanding PO lines use `<poNumber>:<poLine>` (e.g. `PO-7002:1`). An acknowledgement stays attached if the item later changes (documented limitation). "Mark handled" stores an `exceptionack` with a note. Handled items move to a "Handled" tab and don't disappear. Recording a substitution approval from the unapproved queue is one click into F11's form.
 - **Substitutions:** `POST /api/substitutions` takes `{ soNumber, soLine, substitutePart, approvedBy, approvedOn, sourceNote }`. `POST /api/substitutions/:id/revoke` revokes one. A revoke is refused if the approved quantity has already been invoiced (409), to keep the invoice history consistent. A revoke and an invoice of the same goods can't both succeed: the revoke writes to the invoice counter in its transaction, so one of the two has to start again and sees the other's result. The substitute is stored without the supplier's prefix, in capitals. Both changes are written to the audit log.
 - **Policy:** `PATCH /api/customers/:code/policy` takes `{ allowPartialInvoices, paymentTermsDays }`. Billability is recomputed on the next read.
 - **Audit:** an `AuditLog` port. Every use case that changes something writes `{ actorId, action, entity, entityId, before, after, at }` inside its transaction where there is one. `GET /api/audit` is paginated and filterable by action.
@@ -344,37 +341,30 @@ The UI is desktop-only. Every data view handles loading, empty and error states.
 - **CI:** GitHub Actions runs unit + integration + golden on every push (Node 24).
 - **Known limitations** listed in the README.
 
-## 11. Delivery schedule (~52 h from now)
+## 11. Build order
 
-Claude Code builds the core (the critical path). From Sat 14:00 a **second Claude Code session** builds the frontend in its own worktree against the API contract in §7.8, so the frontend is not squeezed into one evening. The author runs the Code0 tasks (§12) on work nothing else waits on, reviews each core module at a checkpoint, and sleeps ≥ 6 h each night (no Claude Code work while the author sleeps).
+Each step rests on the one before it. The frontend starts once the API contract in §7.8 is fixed, and is built alongside the later server steps.
 
-| When | Core work (Claude Code) | Frontend (2nd Claude Code session) | Author |
-|---|---|---|---|
-| Fri 11 Dec evening | `git init` in `for_claude/`, scaffold commit; workspaces, Compose (`rs0` + `seed --if-empty`), CI; seed data files and golden numbers; domain engine via TDD | — | **Code0 Task 0** (account, org, create public GitHub repo, connect + index). Review checkpoint: engine |
-| Fri night | — | — | Sleep ≥ 6 h |
-| Sat 12 Dec morning | Shipments import pipeline (serial queue) + tests; auth + permissions; orders read APIs | — | **Code0 Task 5** (review billing domain) → **Task 1** (engine edge tests). Review checkpoint: import |
-| Sat 12 Dec afternoon | Invoices (transaction, idempotency, counter, `BILLABLE_CHANGED`); spreadsheet check (as-of); seed script + golden test passing | From 14:00: login, layout + role nav, dashboard, order trace, invoice modal | **Code0 Task 2** (harden CSV import). Review checkpoint: invoices |
-| Sat 12 Dec evening | Join/merge frontend; imports page, my-orders, spreadsheet check page | imports, my-orders, invoices pages | Review checkpoint: spreadsheet check. **Task 4** whenever a real bug appears |
-| Sat night | — | — | Sleep ≥ 6 h |
-| Sun 13 Dec morning | F11 → F12; Playwright flows A–F (DOM assertions + saved screenshots). **10:00 hard checkpoint** (§2) | — | **Code0 Task 3** (F10 exceptions, API + page). Task 4 fallback if no bug by 10:00 |
-| Sun 13 Dec 12:00–18:00 | F13 only if everything else is green; README §1–7 draft, Mermaid architecture + ER diagrams, GIF; clean-clone test; push | — | Write README §8–9 (Code0) **yourself** from `code0-log.md`; Claude Code only checks for errors |
-| 18:00–20:10 | Buffer. Stretch: hosted demo (Atlas M0 + Render/Fly) | | Submit |
-
-Each feature ends with a commit summary and description. Code0 tasks merge from `code0/task-N` branches after the author's check.
+1. Scaffold: workspaces, Compose (`rs0` + `seed --if-empty`), CI.
+2. Seed data and the golden figures (§9), then the domain engine, test first.
+3. Shipments import pipeline; auth and permissions; the read APIs for orders.
+4. Invoices (transaction, idempotency, counter, `BILLABLE_CHANGED`); spreadsheet check; seed command and golden test.
+5. Web client: sign-in, layout and navigation, dashboard, order trace, invoice window, imports, my orders, spreadsheet check.
+6. F11 substitutions and F10 exceptions, then F12 and F13.
+7. Playwright flows A–F, README, diagrams.
 
 ## 12. Code0 plan
 
-Full briefs with ready-to-paste prompts, file boundaries, Code0 features used and the author's checks are in [`../code0-tasks.md`](../code0-tasks.md). Summary:
+Task briefs, prompts and checks are in [`../code0-tasks.md`](../code0-tasks.md); what happened is in [`../code0-log.md`](../code0-log.md). Summary:
 
-- **Tool:** Code0 running **Claude Code** as its agent CLI. Each task must use at least one Code0 feature of its own (Code Graph, Feature Mapping, Chat with repo context, Git view, Plan/Auto Mode), named in its log entry, so the README can say exactly what Code0 added (ADR-0008).
-- **Task 0 (setup, not counted):** Fri night: account, organisation, public GitHub repo connected and indexed, smoke test.
-- **Task 1:** edge-case tests for the rules engine (Code Graph + Plan). Sat morning.
-- **Task 2:** harden CSV import against malformed files (Feature Mapping first). Sat afternoon.
-- **Task 3:** build **F10 exceptions** end to end, API + page (Plan + Auto Mode). Sun morning. F10, not F13, because F13 must edit the transactions of core use cases.
-- **Task 4:** debug a real failure (Chat + Git blame). Fallback if none by Sun 10:00: Feature Mapping trace of Flow A, checked against the code.
-- **Task 5:** explain and review the billing domain (Code Graph + Chat). Sat morning, as the first review checkpoint.
+- **Tool:** Code0 running **Claude Code** as its agent CLI (ADR-0008).
+- **Task 1:** edge-case tests for the rules engine.
+- **Task 2:** harden CSV import against malformed files.
+- **Task 3:** build **F10 exceptions** end to end, API + page. F10, not F13, because F13 must edit the transactions of core use cases.
+- **Task 4:** debug a real failure. Not run as a Code0 task.
+- **Task 5:** explain and review the billing domain.
 
-`docs/code0-log.md` gets one entry per task **during** the task: date, goal, Code0 features used, prompt, what Code0 produced, what the author checked or changed, outcome. Code0 output goes through the same tests and review as everything else. The README says honestly which parts the Claude Code CLI built directly and which were built in Code0, and the author writes those sections.
+Each task's log entry has the date, goal, Code0 features used, prompt, what Code0 produced, what was checked or changed, and the outcome. Code0 output goes through the same tests and review as everything else.
 
 ## 13. Left to the builder
 
@@ -384,7 +374,7 @@ Full briefs with ready-to-paste prompts, file boundaries, Code0 features used an
 - The exact wording of explanation templates, keeping the PRD §7 example's content.
 - KPI card selection beyond "billable now" and "held by reason".
 
-## 14. Changes in rev 2 (after grilling, 2026-12-11)
+## 14. Changes in rev 2 (2026-12-11)
 
 1. Node 20 → **Node 24 LTS**; Mantine "current major", not v7.
 2. Line status gets an explicit **precedence table** (§7.1 step 7); `HELD_CUSTOMER_POLICY` and hold codes become statuses; a held-only line is never `NOT_SHIPPED`.
@@ -398,5 +388,5 @@ Full briefs with ready-to-paste prompts, file boundaries, Code0 features used an
 10. Exception items get **stable `refId`s**.
 11. **GitHub Actions CI** added.
 12. PRD copied into the repo (`docs/PRD.md`); docs flattened to `docs/specs/`; glossary and ADRs added.
-13. Code0 described accurately (runs an agent CLI; needs an indexed repo); **setup on Fri night**; Claude Code is the agent inside Code0; Code0 tasks in their own worktrees; **Task 3 = F10**, F13 drops first; Task 4 has a fallback.
-14. Schedule: author **review checkpoints**, a **second Claude Code session** for the frontend from Sat 14:00, a **Sun 10:00 hard checkpoint**, the author writes README §8–9, sleep is scheduled, hosted demo is a buffer-only stretch.
+13. Code0 described accurately (runs an agent CLI; needs an indexed repo); Claude Code is the agent inside Code0; **Task 3 = F10**, F13 drops first.
+14. A **review** after each core module.
