@@ -30,7 +30,8 @@ test('allowing partial invoices makes SO-5001 billable, and refusing them holds 
 
   await page.getByRole('link', { name: 'Dashboard' }).click();
   await expect(page.getByRole('main')).toContainText('₹28,81,806.00');
-  await page.getByRole('link', { name: 'SO-5001' }).click();
+  await page.goBack();
+  await page.getByRole('link', { name: 'Back to SO-5001' }).click();
   await expect(money).toContainText(/Ready to invoice\s*₹11,40,000\.00/);
 
   await page.getByRole('link', { name: 'Deccan Institute of Science' }).click();
