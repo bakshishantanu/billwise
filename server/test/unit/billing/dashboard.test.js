@@ -1,20 +1,26 @@
 import { describe, expect, it } from 'vitest';
 import { summariseOrders } from '../../../src/modules/billing/application/dashboard.js';
 
+const BHIMA = { code: 'BHIMA', name: 'Bhima Labs' };
+const KONKAN = { code: 'KONKAN', name: 'Konkan Clinic' };
+const PUNE = { code: 'PUNE', name: 'Pune Labs' };
+
 /**
  * A loaded order with only the figures the dashboard reads.
  * @param {object} [figures]
+ * @param {{ code: string, name: string }} [figures.customer]
  * @param {number} [figures.billablePaise]
  * @param {Array<{ code: string, amountPaise: number | null }>} [figures.holds]
  * @param {Array<{ invoiceDate: string, totalPaise: number }>} [figures.invoices]
  */
-function order({ billablePaise = 0, holds = [], invoices = [] } = {}) {
+function order({ customer = BHIMA, billablePaise = 0, holds = [], invoices = [] } = {}) {
   const heldByReason = {};
   for (const { code, amountPaise } of holds.filter((hold) => hold.amountPaise !== null)) {
     heldByReason[code] = (heldByReason[code] ?? 0) + amountPaise;
   }
   const known = Object.values(heldByReason);
   return {
+    customer,
     invoices,
     result: {
       lines: holds.map((hold) => ({ holds: [hold] })),
@@ -39,6 +45,41 @@ describe('dashboard figures', () => {
     const orders = [order({ billablePaise: 300 }), order(), order({ billablePaise: 50 })];
 
     expect(summariseOrders(orders, '2026-12').readyOrders).toBe(2);
+  });
+
+  it('splits what can be billed by customer, largest first', () => {
+    const orders = [
+      order({ customer: BHIMA, billablePaise: 100 }),
+      order({ customer: KONKAN, billablePaise: 250 }),
+      order({ customer: BHIMA, billablePaise: 300 }),
+    ];
+
+    expect(summariseOrders(orders, '2026-12').billableByCustomer).toEqual([
+      { customer: BHIMA, amountPaise: 400, orders: 2 },
+      { customer: KONKAN, amountPaise: 250, orders: 1 },
+    ]);
+  });
+
+  it('leaves out orders with nothing to bill, and customers with no others', () => {
+    const orders = [
+      order({ customer: BHIMA, billablePaise: 100 }),
+      order({ customer: BHIMA }),
+      order({ customer: KONKAN, holds: [{ code: 'HELD_CUSTOMER_POLICY', amountPaise: 700 }] }),
+    ];
+
+    expect(summariseOrders(orders, '2026-12').billableByCustomer).toEqual([{ customer: BHIMA, amountPaise: 100, orders: 1 }]);
+  });
+
+  it('lists customers with the same amount by name', () => {
+    const orders = [PUNE, BHIMA, KONKAN].map((customer) => order({ customer, billablePaise: 100 }));
+
+    expect(summariseOrders(orders, '2026-12').billableByCustomer.map(({ customer }) => customer)).toEqual([BHIMA, KONKAN, PUNE]);
+  });
+
+  it('gives only the code and name of a customer', () => {
+    const customer = { ...BHIMA, billingNotes: 'Call first', policy: { allowPartialInvoices: true, paymentTermsDays: 30 } };
+
+    expect(summariseOrders([order({ customer, billablePaise: 100 })], '2026-12').billableByCustomer[0].customer).toEqual(BHIMA);
   });
 
   it('adds up what is held, counting the holds whose value is unknown', () => {

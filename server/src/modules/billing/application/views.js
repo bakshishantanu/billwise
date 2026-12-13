@@ -21,10 +21,18 @@
  * @typedef {object} DashboardView
  * @property {number} billablePaise
  * @property {number} readyOrders orders with anything billable
+ * @property {CustomerBillable[]} billableByCustomer adds up to `billablePaise`; largest first, then by name
  * @property {number} heldPaise
  * @property {number} unvaluedHolds holds whose value is unknown, left out of the amounts
  * @property {HeldReason[]} heldByReason largest first
  * @property {number} invoicedThisMonthPaise by invoice date, in the current month in India
+ */
+
+/**
+ * @typedef {object} CustomerBillable a customer with anything billable
+ * @property {Party} customer
+ * @property {number} amountPaise
+ * @property {number} orders the customer's orders with anything billable
  */
 
 /**
