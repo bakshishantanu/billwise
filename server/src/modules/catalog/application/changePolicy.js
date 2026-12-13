@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util';
+
 /**
  * Changes a customer's billing policy. What can be invoiced follows from the
  * next read on: no figure is stored (ADR-0006).
@@ -18,11 +20,7 @@ export function createChangePolicy({ customers, getCustomer, recordAuditEvent, i
   return (actor, code, policy) =>
     inTransaction(async (session) => {
       const customer = await getCustomer(code, session);
-      const before = customer.policy;
-      if (
-        before.allowPartialInvoices === policy.allowPartialInvoices &&
-        before.paymentTermsDays === policy.paymentTermsDays
-      ) {
+      if (isDeepStrictEqual(customer.policy, policy)) {
         return customer;
       }
       await customers.setPolicy(code, policy, session);
@@ -32,7 +30,7 @@ export function createChangePolicy({ customers, getCustomer, recordAuditEvent, i
           action: 'customer.policy_changed',
           entity: 'customer',
           entityId: code,
-          before,
+          before: customer.policy,
           after: policy,
         },
         session,

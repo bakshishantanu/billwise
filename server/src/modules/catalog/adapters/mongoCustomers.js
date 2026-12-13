@@ -29,7 +29,7 @@ export function createMongoCustomers(connection) {
     findByCode: async (code, session) =>
       Customer.findOne({ code })
         .select(FIELDS)
-        .session(session ?? null)
+        .session(session)
         .lean(),
     async setPolicy(code, policy, session) {
       await Customer.updateOne({ code }, { policy }, { session });
