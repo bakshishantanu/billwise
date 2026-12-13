@@ -178,7 +178,7 @@ Order level:
 - The file name must be `<supplierCode>_<YYYY-MM-DD>.csv`, in lowercase, e.g. `aravali_2026-12-11.csv`. Its supplier and date must match every row's `supplier` and `file_date`.
 - Per-supplier differences live in the supplier record (`partPrefix`), not in separate parsers.
 - **Row validation (zod):** required fields; `qty` a positive integer, at most 1,000,000 (a larger one is a row error: "qty is more than 1,000,000; please check it."); dates valid ISO; `uom` non-empty. Any row error **rejects the whole file**: nothing is imported, and the report lists every bad row number with its message.
-- **Data warnings** don't reject the file. The rows are stored, flagged and counted in the report: unknown PO or PO line (`UNMATCHED_SHIPMENT`), unknown unit, part mismatch, over-shipment, duplicate.
+- **Data warnings** don't reject the file. The rows are stored, flagged and counted in the report: a PO or PO line that is unknown or belongs to another supplier (`UNMATCHED_SHIPMENT`), unknown unit, part mismatch, over-shipment, duplicate.
 
 ### 7.3 Import job (F3)
 1. `POST /api/imports` (multipart, field `files`, ≤ 10 files, ≤ 2 MB each, `.csv` only).

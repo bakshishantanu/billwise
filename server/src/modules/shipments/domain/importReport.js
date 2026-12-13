@@ -5,7 +5,7 @@
  * @property {number} rowsRead
  * @property {number} counted
  * @property {Array<{ rowNumber: number, duplicateOf: string }>} duplicatesIgnored `duplicateOf` is the id of the counted line
- * @property {Array<{ rowNumber: number, poNumber: string, poLine: number }>} unmatched warning: the PO line doesn't exist
+ * @property {Array<{ rowNumber: number, poNumber: string, poLine: number }>} unmatched warning: the supplier has no such PO line
  * @property {Array<{ rowNumber: number, tracking: string }>} duplicateWarnings warning sign: shipped before the file date on a tracking number already seen
  * @property {Array<import('./rowSchema.js').RowError>} errors any error means nothing was imported
  */

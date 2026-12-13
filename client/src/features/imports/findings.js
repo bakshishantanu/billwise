@@ -36,7 +36,7 @@ const unmatchedFinding = ({ rowNumber, poNumber, poLine }) => ({
   kind: 'warning',
   label: 'Unknown purchase order',
   rows: [rowNumber],
-  text: `${poNumber}, line ${poLine} is not in Billwise, so this row is not counted.`,
+  text: `Billwise has no ${poNumber}, line ${poLine} for this supplier, so this row is not counted.`,
 });
 
 /**

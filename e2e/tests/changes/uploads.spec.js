@@ -32,7 +32,7 @@ test('a file that raises questions names the order lines', async ({ page, signIn
 
   const findings = page.getByRole('listitem', { name: 'aravali_2026-12-11.csv' }).getByRole('listitem');
   await expect(findings).toHaveCount(3);
-  await expect(findings.filter({ hasText: 'Unknown purchase order' })).toContainText('PO-7999, line 1 is not in Billwise');
+  await expect(findings.filter({ hasText: 'Unknown purchase order' })).toContainText('Billwise has no PO-7999, line 1 for this supplier');
   await expect(findings.filter({ hasText: 'Unit not recognised' })).toContainText('SO-5005, line 2');
   const overShipped = findings.filter({ hasText: 'More shipped than ordered' });
   await expect(overShipped).toContainText('12 shipped against 10 ordered');

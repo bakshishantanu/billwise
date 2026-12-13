@@ -12,7 +12,8 @@ const UNEXPECTED_FAILURE =
  * @property {import('./ports.js').ShipmentLines} lines
  * @property {import('./ports.js').ParseFile} parseFile
  * @property {(code: string) => Promise<{ partPrefix: string } | null>} findSupplier
- * @property {(poNumbers: string[]) => Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
+ * @property {(supplier: string, poNumbers: string[]) =>
+ *   Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
  * @property {import('../../audit/application/recordAuditEvent.js').RecordAuditEvent} recordAuditEvent
  * @property {(work: (session: import('./ports.js').Session) => Promise<void>) => Promise<void>} inTransaction
  * @property {{ enqueue: (job: () => Promise<void>) => void }} queue
@@ -81,7 +82,8 @@ export function createImportShipmentFile({
       return;
     }
     const { supplier, fileDate, partPrefix } = checked;
-    const isKnownPoLine = await findPoLines(checked.lines.map((line) => line.poNumber));
+    const poNumbers = checked.lines.map((line) => line.poNumber);
+    const isKnownPoLine = await findPoLines(supplier, poNumbers);
     const newLines = checked.lines.map((line) => ({ ...line, id: lines.newId() }));
     await inTransaction(async (session) => {
       const previous = await lines.findCounted(supplier, session);
