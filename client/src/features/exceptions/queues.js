@@ -25,7 +25,7 @@ export const QUEUES = [
     kind: 'unmatched-shipment',
     label: EXCEPTION_LABELS['unmatched-shipment'],
     empty: 'Every shipment row matches a PO line',
-    hint: 'These rows name a PO or PO line that doesn’t exist, so they count for no order.',
+    hint: 'These rows name a PO or PO line that their supplier doesn’t have, so they count for no order.',
   },
   {
     kind: 'over-shipment',

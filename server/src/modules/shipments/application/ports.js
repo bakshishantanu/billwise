@@ -87,7 +87,7 @@
  */
 
 /**
- * A shipment line that names no known PO line.
+ * A shipment line that names no known PO line of its supplier.
  * @typedef {Pick<StoredShipmentLine, 'id' | 'fileName' | 'fileDate' | 'rowNumber' | 'shipmentId' | 'poNumber'
  *   | 'poLine' | 'partShipped' | 'qty' | 'uom' | 'shipDate' | 'tracking'> & { supplier: string }} UnmatchedShipmentLine
  */

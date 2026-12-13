@@ -59,7 +59,7 @@ A **Shipment line** that repeats an earlier one (same supplier, tracking, PO lin
 _Avoid_: Resend, double
 
 **Unmatched shipment line**:
-A **Shipment line** that points to a **PO line** that doesn't exist.
+A **Shipment line** that points to a **PO line** that doesn't exist, or that belongs to another supplier.
 
 **Counted shipment line**:
 A **Shipment line** that is matched and not a **Duplicate shipment line**; only these can make anything **Billable**.

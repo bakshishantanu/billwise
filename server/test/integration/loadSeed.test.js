@@ -93,11 +93,13 @@ describe('loading the seed data', () => {
 describe('a seed shipment file that fails to import', () => {
   it('stops the loading with the reason', async () => {
     const { connection, useCases } = await startTestApp('load-seed-fails');
-    const { importShipmentFile } = useCases.imports;
+    const { importShipmentFiles } = useCases.imports;
     const imports = {
       ...useCases.imports,
-      importShipmentFile: (upload) =>
-        importShipmentFile({ ...upload, fileName: upload.fileName.replace('vega_2026-12-02', 'vega') }),
+      importShipmentFiles: ({ files }) =>
+        importShipmentFiles({
+          files: files.map((file) => ({ ...file, fileName: file.fileName.replace('vega_2026-12-02', 'vega') })),
+        }),
     };
 
     await expect(loadSeed({ connection, useCases: { ...useCases, imports } })).rejects.toThrow(

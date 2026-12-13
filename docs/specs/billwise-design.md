@@ -178,10 +178,10 @@ Order level:
 - The file name must be `<supplierCode>_<YYYY-MM-DD>.csv`, in lowercase, e.g. `aravali_2026-12-11.csv`. Its supplier and date must match every row's `supplier` and `file_date`.
 - Per-supplier differences live in the supplier record (`partPrefix`), not in separate parsers.
 - **Row validation (zod):** required fields; `qty` a positive integer, at most 1,000,000 (a larger one is a row error: "qty is more than 1,000,000; please check it."); dates valid ISO; `uom` non-empty. Any row error **rejects the whole file**: nothing is imported, and the report lists every bad row number with its message.
-- **Data warnings** don't reject the file. The rows are stored, flagged and counted in the report: unknown PO or PO line (`UNMATCHED_SHIPMENT`), unknown unit, part mismatch, over-shipment, duplicate.
+- **Data warnings** don't reject the file. The rows are stored, flagged and counted in the report: a PO or PO line that is unknown or belongs to another supplier (`UNMATCHED_SHIPMENT`), unknown unit, part mismatch, over-shipment, duplicate.
 
 ### 7.3 Import job (F3)
-1. `POST /api/imports` (multipart, field `files`, ≤ 10 files, ≤ 2 MB each, `.csv` only).
+1. `POST /api/imports` (multipart, field `files`, ≤ 10 files, ≤ 2 MB each, `.csv` only, no text fields). The queue (step 4) holds at most 30 files, because they wait in memory. An upload it has no room for is refused whole, with **503 `IMPORT_QUEUE_FULL`**, before anything is recorded.
 2. For each file: compute the SHA-256 hash. If a ShipmentFile with that hash exists, the response for that file is `{ status: 'already_imported', fileId }` and nothing else happens.
 3. Otherwise create a ShipmentFile with status `queued`. The endpoint returns **202** with the job ids.
 4. The job is appended to **one in-process serial queue** (a promise chain): jobs run **one at a time, in upload order**, across all requests (ADR-0003). Serial order is required for correctness: dedupe reads earlier counted lines, and two concurrent import transactions would each miss the other's rows, counting an outage resend twice. When its turn comes the status goes to `processing`; the file is parsed and validated. Rows are written in **one transaction**: insert the lines, then set the status to `completed` with the report. Consequence: exactly one API instance may run (README limitation).

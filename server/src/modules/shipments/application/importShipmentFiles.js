@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { AppError } from '../../../shared/errors.js';
 import { classifyShipmentLines } from '../domain/classifyShipmentLines.js';
 import { importedReport, rejectedReport } from '../domain/importReport.js';
 import { parseFileName, validateShipmentFile } from '../domain/rowSchema.js';
@@ -6,27 +7,32 @@ import { parseFileName, validateShipmentFile } from '../domain/rowSchema.js';
 const UNEXPECTED_FAILURE =
   'The import stopped because of an unexpected problem. Nothing was imported; please upload the file again.';
 
+const QUEUE_FULL = 'Too many files are waiting to be imported. Nothing was uploaded; please try again in a minute.';
+
+/** @typedef {{ fileName: string, content: Buffer }} ShipmentUpload */
+
 /**
  * @typedef {object} ImportPorts
  * @property {import('./ports.js').ShipmentFiles} files
  * @property {import('./ports.js').ShipmentLines} lines
  * @property {import('./ports.js').ParseFile} parseFile
  * @property {(code: string) => Promise<{ partPrefix: string } | null>} findSupplier
- * @property {(poNumbers: string[]) => Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
+ * @property {(supplier: string, poNumbers: string[]) =>
+ *   Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
  * @property {import('../../audit/application/recordAuditEvent.js').RecordAuditEvent} recordAuditEvent
  * @property {(work: (session: import('./ports.js').Session) => Promise<void>) => Promise<void>} inTransaction
- * @property {{ enqueue: (job: () => Promise<void>) => void }} queue
+ * @property {{ reserve: (count: number) => import('./serialQueue.js').Places | null }} queue
  * @property {import('../../../shared/clock.js').Clock} clock
  * @property {import('../../../shared/logger.js').Logger} logger
  */
 
 /**
- * Imports a supplier's shipment file (design §7.3). The call only records the
- * file and queues the work; the import itself runs in the background, one file
+ * Imports suppliers' shipment files (design §7.3). The call only records the
+ * files and queues the work; the import itself runs in the background, one file
  * at a time, and ends as `completed` or `failed` with a report.
  * @param {ImportPorts} ports
  */
-export function createImportShipmentFile({
+export function createImportShipmentFiles({
   files,
   lines,
   parseFile,
@@ -81,7 +87,8 @@ export function createImportShipmentFile({
       return;
     }
     const { supplier, fileDate, partPrefix } = checked;
-    const isKnownPoLine = await findPoLines(checked.lines.map((line) => line.poNumber));
+    const poNumbers = checked.lines.map((line) => line.poNumber);
+    const isKnownPoLine = await findPoLines(supplier, poNumbers);
     const newLines = checked.lines.map((line) => ({ ...line, id: lines.newId() }));
     await inTransaction(async (session) => {
       const previous = await lines.findCounted(supplier, session);
@@ -98,10 +105,13 @@ export function createImportShipmentFile({
   }
 
   /**
-   * @param {{ fileName: string, content: Buffer, uploadedBy?: string | null }} upload
+   * Records one file and queues its import, unless it was imported before.
+   * @param {ShipmentUpload} upload
+   * @param {string | null} uploadedBy
+   * @param {import('./serialQueue.js').Places} places
    * @returns {Promise<{ fileName: string, fileId: string, status: 'queued' | 'already_imported' }>}
    */
-  return async function importShipmentFile({ fileName, content, uploadedBy = null }) {
+  async function queueFile({ fileName, content }, uploadedBy, places) {
     const named = parseFileName(fileName);
     const { fileId, queued } = await files.queue({
       fileName,
@@ -114,7 +124,7 @@ export function createImportShipmentFile({
     if (!queued) {
       return { fileName, fileId, status: 'already_imported' };
     }
-    queue.enqueue(async () => {
+    places.enqueue(async () => {
       try {
         await runImport(fileId, fileName, content, uploadedBy);
       } catch (error) {
@@ -123,6 +133,26 @@ export function createImportShipmentFile({
       }
     });
     return { fileName, fileId, status: 'queued' };
+  }
+
+  /**
+   * @param {{ files: ShipmentUpload[], uploadedBy?: string | null }} upload queued in this order
+   */
+  return async function importShipmentFiles({ files: uploads, uploadedBy = null }) {
+    // Before anything is recorded: a file left as `queued` without a job could never be uploaded again.
+    const places = queue.reserve(uploads.length);
+    if (!places) {
+      throw new AppError('IMPORT_QUEUE_FULL', QUEUE_FULL, { status: 503 });
+    }
+    try {
+      const results = [];
+      for (const upload of uploads) {
+        results.push(await queueFile(upload, uploadedBy, places));
+      }
+      return results;
+    } finally {
+      places.release();
+    }
   };
 }
 

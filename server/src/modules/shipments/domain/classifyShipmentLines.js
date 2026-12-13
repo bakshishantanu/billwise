@@ -3,7 +3,7 @@ import { dedupeKey, normalisePart, trackingKey } from './shipmentLine.js';
 /**
  * Decides, on import, which shipment lines of a file count (PRD §6.1, design
  * §7.3 step 5). `countAsOf` reads the answer back, for today or a past day:
- * - a line on an unknown PO line is an unmatched shipment line;
+ * - a line on a PO line its supplier doesn't have is an unmatched shipment line;
  * - a matched line whose dedupe key equals an earlier counted line (in an
  *   earlier file, or earlier in this file) is a duplicate shipment line: kept,
  *   pointing at the original through `duplicateOf`, never counted;

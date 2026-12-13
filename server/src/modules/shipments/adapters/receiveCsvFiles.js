@@ -14,11 +14,13 @@ const UPLOAD_PROBLEMS = {
   LIMIT_FILE_COUNT: `Upload at most ${MAX_FILES} files at a time.`,
   LIMIT_FILE_SIZE: `Each file may be at most ${MAX_MEGABYTES} MB.`,
   LIMIT_UNEXPECTED_FILE: NO_FILES,
+  LIMIT_FIELD_COUNT: 'Send only files, without any other form fields.',
 };
 
 const parseUpload = multer({
   storage: multer.memoryStorage(),
-  limits: { files: MAX_FILES, fileSize: MAX_MEGABYTES * 1024 * 1024 },
+  // Without `fields`, multer keeps any number of text fields in memory, up to 1 MB each.
+  limits: { files: MAX_FILES, fileSize: MAX_MEGABYTES * 1024 * 1024, fields: 0 },
   fileFilter(_req, file, accept) {
     if (/\.csv$/i.test(file.originalname)) {
       accept(null, true);

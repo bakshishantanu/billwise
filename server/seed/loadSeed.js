@@ -32,7 +32,7 @@ export async function loadSeed({ connection, useCases }) {
   await loadSalesOrders(connection, userIds);
   await loadInvoices(connection);
   await loadApprovals(connection, userIds);
-  await importShipmentFiles(useCases.imports);
+  await loadShipmentFiles(useCases.imports);
   await loadLegacySheet(connection);
   // Keep this last: the counter is the sign that everything before it was loaded.
   await counterModel(connection).create({ _id: 'invoice', seq: readSeedJson('counters.json').invoice });
@@ -174,11 +174,9 @@ async function loadApprovals(connection, userIds) {
 }
 
 /** @param {import('../src/app.js').UseCases['imports']} imports */
-async function importShipmentFiles({ importShipmentFile, waitForImports, getImportJob }) {
-  const uploads = [];
-  for (const file of seedShipmentFiles()) {
-    uploads.push(await importShipmentFile({ fileName: path.basename(file), content: await readFile(file) }));
-  }
+async function loadShipmentFiles({ importShipmentFiles, waitForImports, getImportJob }) {
+  const files = seedShipmentFiles().map(async (file) => ({ fileName: path.basename(file), content: await readFile(file) }));
+  const uploads = await importShipmentFiles({ files: await Promise.all(files) });
   await waitForImports();
   for (const { fileId, fileName } of uploads) {
     const job = await getImportJob(fileId);

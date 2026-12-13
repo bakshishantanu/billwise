@@ -44,7 +44,7 @@ describe('findings of an import', () => {
   it('names a purchase order Billwise does not know', () => {
     const report = { unmatched: [{ rowNumber: 2, poNumber: 'PO-7999', poLine: 1 }] };
     expect(findingsOf(importJob({ report }))).toMatchObject([
-      { kind: 'warning', label: 'Unknown purchase order', rows: [2], text: 'PO-7999, line 1 is not in Billwise, so this row is not counted.' },
+      { kind: 'warning', label: 'Unknown purchase order', rows: [2], text: 'Billwise has no PO-7999, line 1 for this supplier, so this row is not counted.' },
     ]);
   });
 

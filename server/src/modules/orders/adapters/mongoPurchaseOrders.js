@@ -7,8 +7,8 @@ import { purchaseOrderModel } from './purchaseOrderModel.js';
 export function createMongoPurchaseOrders(connection) {
   const PurchaseOrder = purchaseOrderModel(connection);
   return {
-    async findByNumbers(poNumbers) {
-      return PurchaseOrder.find({ poNumber: { $in: poNumbers } }).lean();
+    async findOfSupplier(supplier, poNumbers) {
+      return PurchaseOrder.find({ supplier, poNumber: { $in: poNumbers } }).lean();
     },
     async findLinesOfSalesOrders(soNumbers) {
       const wanted = new Set(soNumbers);
