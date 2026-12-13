@@ -2,7 +2,7 @@ import { Table, Text } from '@mantine/core';
 import { shareOf } from '../../shared/components/SkeletonRows.jsx';
 import { WideTable } from '../../shared/components/WideTable.jsx';
 import { formatMoment } from '../../shared/format.js';
-import { nameOf, queueOf } from './queues.js';
+import { nameOf, queueOf, refName } from './queues.js';
 
 const COLUMNS = [
   { label: 'Queue', width: 9 },
@@ -33,9 +33,12 @@ export const HandledTable = ({ handled }) => (
               {item ? (
                 nameOf(item)
               ) : (
-                <Text size="sm" c="dimmed">
-                  No longer in a queue
-                </Text>
+                <>
+                  {refName(kind, refId)}
+                  <Text size="xs" c="dimmed">
+                    no longer in a queue
+                  </Text>
+                </>
               )}
             </Table.Td>
             <Table.Td style={{ overflowWrap: 'anywhere' }}>{note}</Table.Td>

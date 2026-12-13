@@ -8,7 +8,7 @@ import { RowToggle } from '../../shared/components/RowToggle.jsx';
 import { StatusBadge } from '../../shared/components/StatusBadge.jsx';
 import { StaysInView } from '../../shared/components/WideTable.jsx';
 import { formatCount } from '../../shared/format.js';
-import { ApproveLinks } from './ApproveLinks.jsx';
+import { ApproveLinks } from '../../shared/components/ApproveLinks.jsx';
 import { Hold } from './Hold.jsx';
 import { LineTrace } from './LineTrace.jsx';
 import classes from './OrderLine.module.css';

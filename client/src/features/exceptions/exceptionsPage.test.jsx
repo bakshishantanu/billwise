@@ -5,8 +5,10 @@ import {
   cancelledButShipped,
   duplicate,
   exceptionList,
+  outstandingPoLine,
   overShipment,
   seedExceptions,
+  unapprovedSubstitution,
   unmatchedShipment,
 } from '../../test/exceptions.js';
 import { errorAnswer, renderApp } from '../../test/renderApp.jsx';
@@ -22,6 +24,9 @@ function open(replies = {}, path = '/exceptions') {
 }
 
 const tab = (name) => screen.findByRole('tab', { name });
+
+/** A handled item that is in no queue any more. @param {string} kind @param {string} refId @param {string} note */
+const gone = (kind, refId, note) => ({ kind, refId, note, handledBy: { id: 'u2', name: 'Farhan Shaikh' }, handledAt: '2026-12-12T09:00:00.000Z', item: null });
 
 describe('the exceptions page', () => {
   it('has one tab per queue, each with its count, and the Handled tab', async () => {
@@ -51,10 +56,38 @@ describe('the exceptions page', () => {
 
     const row = await screen.findByRole('row', { name: /SO-5011/ });
     expect(row).toHaveTextContent(/UPS-1K.*VG-UPS-1K5.*4 EA/);
-    expect(within(row).getByRole('link', { name: /Record approval/ })).toHaveAttribute(
+    expect(within(row).getByRole('link', { name: 'Record approval of VG-UPS-1K5' })).toHaveAttribute(
       'href',
       '/substitutions?order=SO-5011&line=1&part=VG-UPS-1K5',
     );
+  });
+
+  it('links each part that came instead to its own approval', async () => {
+    open({
+      'GET /api/exceptions': {
+        body: exceptionList({ queues: { 'unapproved-substitution': [unapprovedSubstitution({ shippedParts: ['VG-UPS-1K5', 'VG-UPS-2K'] })] } }),
+      },
+    });
+
+    await userEvent.click(await tab(/Unapproved substitutes/));
+
+    const row = await screen.findByRole('row', { name: /SO-5011/ });
+    expect(within(row).getAllByRole('link', { name: /^Record approval of/ }).map((link) => link.getAttribute('href'))).toEqual([
+      '/substitutions?order=SO-5011&line=1&part=VG-UPS-1K5',
+      '/substitutions?order=SO-5011&line=1&part=VG-UPS-2K',
+    ]);
+  });
+
+  it('says what came in a unit that could not be counted against the PO line', async () => {
+    open({
+      'GET /api/exceptions': {
+        body: exceptionList({ queues: { 'outstanding-po-line': [outstandingPoLine({ unconverted: [{ qty: 3, unit: 'PK' }] })] } }),
+      },
+    });
+
+    await userEvent.click(await tab(/Outstanding PO lines/));
+
+    expect(await screen.findByRole('row', { name: /PO-7002/ })).toHaveTextContent(/6 EA.*Also came: 3 PK, which can’t be counted in EA/);
   });
 
   it('opens a tab by the address, and groups the outstanding PO lines by supplier', async () => {
@@ -90,6 +123,16 @@ describe('the exceptions page', () => {
     expect(await screen.findByRole('row', { name: /aravali_2026-12-04\.csv/ })).toHaveTextContent(
       /row 3.*aravali_2026-12-01\.csv.*row 2.*SO-5002.*MON-24.*12 EA.*AD4410287/,
     );
+  });
+
+  it('names the item on each Mark handled button', async () => {
+    open({}, '/exceptions?tab=outstanding-po-line');
+
+    await screen.findByRole('row', { name: /PO-7002/ });
+    expect(screen.getAllByRole('button', { name: /^Mark .* handled$/ }).map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Mark PO-7003, line 10 handled',
+      'Mark PO-7002, line 1 handled',
+    ]);
   });
 
   it('says when a queue is empty', async () => {
@@ -128,7 +171,7 @@ describe('the exceptions page', () => {
     });
 
     const row = await screen.findByRole('row', { name: /SO-5004/ });
-    await userEvent.click(within(row).getByRole('button', { name: /Mark handled/ }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Mark SO-5004, line 2 handled' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mark as handled' });
     expect(dialog).toHaveTextContent('SO-5004, line 2');
     await userEvent.type(within(dialog).getByLabelText(/What was done/), 'Vega collects them on Monday.');
@@ -146,7 +189,7 @@ describe('the exceptions page', () => {
     const { sent } = open();
 
     const row = await screen.findByRole('row', { name: /SO-5004/ });
-    await userEvent.click(within(row).getByRole('button', { name: /Mark handled/ }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Mark SO-5004, line 2 handled' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mark as handled' });
     await userEvent.type(within(dialog).getByLabelText(/What was done/), '   ');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Mark handled' }));
@@ -159,7 +202,7 @@ describe('the exceptions page', () => {
     open({ [HANDLE]: errorAnswer(409, 'ALREADY_HANDLED', 'SO-5004:2 is already handled.') });
 
     const row = await screen.findByRole('row', { name: /SO-5004/ });
-    await userEvent.click(within(row).getByRole('button', { name: /Mark handled/ }));
+    await userEvent.click(within(row).getByRole('button', { name: 'Mark SO-5004, line 2 handled' }));
     const dialog = await screen.findByRole('dialog', { name: 'Mark as handled' });
     await userEvent.type(within(dialog).getByLabelText(/What was done/), 'Done.');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Mark handled' }));
@@ -167,13 +210,26 @@ describe('the exceptions page', () => {
     expect(await within(dialog).findByText('SO-5004:2 is already handled.')).toBeInTheDocument();
   });
 
-  it('keeps a handled item whose problem has gone', async () => {
-    const gone = { kind: 'duplicate', refId: 'x', note: 'Checked.', handledBy: { id: 'u2', name: 'Farhan Shaikh' }, handledAt: '2026-12-12T09:00:00.000Z', item: null };
-    open({ 'GET /api/exceptions': { body: exceptionList({ handled: [gone] }) } });
+  it('still names a handled item whose problem has gone', async () => {
+    open({
+      'GET /api/exceptions': {
+        body: exceptionList({
+          handled: [
+            gone('unapproved-substitution', 'SO-5011:1', 'Approved by phone.'),
+            gone('outstanding-po-line', 'PO-7002:1', 'Docks came.'),
+            gone('duplicate', '507f1f77bcf86cd799439011', 'Checked.'),
+          ],
+        }),
+      },
+    });
 
-    await userEvent.click(await tab(/^Handled\s*1$/));
+    await userEvent.click(await tab(/^Handled\s*3$/));
 
-    expect(await screen.findByRole('row', { name: /Checked/ })).toHaveTextContent(/Duplicates.*No longer in a queue.*Checked\./);
+    expect(await screen.findByRole('row', { name: /Approved by phone/ })).toHaveTextContent(
+      /Unapproved substitutes.*SO-5011, line 1\s*no longer in a queue.*Approved by phone\./,
+    );
+    expect(screen.getByRole('row', { name: /Docks came/ })).toHaveTextContent(/PO-7002, line 1\s*no longer in a queue/);
+    expect(screen.getByRole('row', { name: /Checked/ })).toHaveTextContent(/Duplicates.*A shipment row\s*no longer in a queue.*Checked\./);
   });
 
   it('is not open to a sales rep', async () => {

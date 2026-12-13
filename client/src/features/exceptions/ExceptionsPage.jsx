@@ -1,11 +1,11 @@
 import { Badge, Stack, Tabs, Text, Title } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { ActionWindow, isByKeyboard } from '../../shared/components/ActionWindow.jsx';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
-import { Notice } from '../../shared/components/Notice.jsx';
+import { Outcome } from '../../shared/components/Outcome.jsx';
 import { exceptionsQuery } from '../../shared/queries.js';
 import { HandledTable } from './HandledTable.jsx';
 import { MarkHandled, useIsHandling } from './MarkHandled.jsx';
@@ -23,6 +23,9 @@ function useTab() {
     setTab: (tab) => setSearch(tab ? { tab } : {}, { replace: true, preventScrollReset: true }),
   };
 }
+
+/** Tighter than Mantine's tabs, so that all seven fit on one row at 1440 px. */
+const TAB = /** @type {const} */ ({ px: 'sm', fz: 'sm', style: { flexShrink: 0, whiteSpace: 'nowrap' } });
 
 /** @param {{ count?: number }} props nothing while the counts load */
 const Count = ({ count }) =>
@@ -66,15 +69,16 @@ export function ExceptionsPage() {
   return (
     <Stack>
       <Title order={1}>Exceptions</Title>
-      {handled && <Outcome item={handled} />}
+      {handled && <Outcome text={`${nameOf(handled)} is marked handled.`}>It is on the Handled tab.</Outcome>}
       <Tabs value={tab} onChange={setTab} keepMounted={false}>
-        <Tabs.List>
+        {/* All seven on one row on a desktop screen; narrower ones scroll sideways. */}
+        <Tabs.List style={{ flexWrap: 'nowrap', overflowX: 'auto' }}>
           {QUEUES.map(({ kind, label }) => (
-            <Tabs.Tab key={kind} value={kind} rightSection={<Count count={data?.queues[kind].length} />}>
+            <Tabs.Tab key={kind} value={kind} {...TAB} rightSection={<Count count={data?.queues[kind].length} />}>
               {label}
             </Tabs.Tab>
           ))}
-          <Tabs.Tab value="handled" rightSection={<Count count={data?.handled.length} />}>
+          <Tabs.Tab value="handled" {...TAB} rightSection={<Count count={data?.handled.length} />}>
             Handled
           </Tabs.Tab>
         </Tabs.List>
@@ -124,21 +128,5 @@ export function ExceptionsPage() {
         )}
       </ActionWindow>
     </Stack>
-  );
-}
-
-/**
- * What was just marked handled. It takes the focus from the window that
- * closed, and a screen reader says it.
- * @param {{ item: ExceptionItem }} props
- */
-function Outcome({ item }) {
-  const outcome = useRef(/** @type {HTMLDivElement | null} */ (null));
-  useEffect(() => outcome.current?.focus(), []);
-  const text = `${nameOf(item)} is marked handled.`;
-  return (
-    <div ref={outcome} tabIndex={-1} role="status" aria-label={text}>
-      <Notice role="presentation">{text} It is on the Handled tab.</Notice>
-    </div>
   );
 }

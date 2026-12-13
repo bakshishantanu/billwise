@@ -98,9 +98,10 @@ export const outstandingPoLine = (changes = {}) => ({
   part: 'DCK-USBC',
   description: 'USB-C dock',
   ordered: 6,
-  shipped: 0,
+  arrived: 0,
   outstanding: 6,
   unit: 'EA',
+  unconverted: [],
   ...changes,
 });
 
@@ -126,7 +127,7 @@ export const seedExceptions = () =>
       'unapproved-substitution': [unapprovedSubstitution()],
       duplicate: [duplicate()],
       'outstanding-po-line': [
-        outstandingPoLine({ refId: 'PO-7003:10', poNumber: 'PO-7003', poLine: 10, supplier: ARAVALI, soNumber: 'SO-5002', part: 'MON-24', ordered: 24, shipped: 12, outstanding: 12 }),
+        outstandingPoLine({ refId: 'PO-7003:10', poNumber: 'PO-7003', poLine: 10, supplier: ARAVALI, soNumber: 'SO-5002', part: 'MON-24', ordered: 24, arrived: 12, outstanding: 12 }),
         outstandingPoLine(),
       ],
     },

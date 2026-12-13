@@ -1,7 +1,7 @@
 /**
  * The exception queues as the page names them, in tab order.
  * @typedef {import('../../../../server/src/modules/exceptions/domain/queues.js').Kind} Kind
- * @typedef {Record<string, any> & { kind: Kind, refId: string }} ExceptionItem one item, as the API answers it
+ * @typedef {import('../../../../server/src/modules/exceptions/domain/queues.js').Item} ExceptionItem one item, as the API answers it
  * @typedef {import('../../shared/queries.js').ExceptionsView['handled'][number]} HandledItem
  */
 
@@ -69,15 +69,23 @@ export function nameOf(item) {
 }
 
 /**
+ * An item named from its kind and refId alone, for one that is in no queue any
+ * more. A row's refId is a database id, so a row can't be named better.
+ * @param {Kind} kind
+ * @param {string} refId `SO:line`, `PO:line` or a row id
+ * @returns {string} e.g. "SO-5011, line 1", "PO-7002, line 1", "A shipment row"
+ */
+export function refName(kind, refId) {
+  if (kind === 'unmatched-shipment' || kind === 'duplicate') {
+    return 'A shipment row';
+  }
+  const [number, line] = refId.split(':');
+  return `${number}, line ${line}`;
+}
+
+/**
  * A quantity with its unit.
  * @param {number} qty
  * @param {string} unit
  */
 export const quantity = (qty, unit) => `${qty} ${unit}`;
-
-/**
- * The approval form, filled in for an unapproved substitute.
- * @param {ExceptionItem} item
- */
-export const approvalLink = ({ soNumber, soLine, shippedParts }) =>
-  `/substitutions?${new URLSearchParams({ order: soNumber, line: String(soLine), part: shippedParts[0] ?? '' })}`;
