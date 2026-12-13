@@ -2,7 +2,9 @@ import path from 'node:path';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { auditRoutes } from './modules/audit/adapters/auditRoutes.js';
 import { createMongoAuditEvents } from './modules/audit/adapters/mongoAuditEvents.js';
+import { createListAuditEvents } from './modules/audit/application/listAuditEvents.js';
 import { createRecordAuditEvent } from './modules/audit/application/recordAuditEvent.js';
 import { loginRoutes, meRoutes } from './modules/auth/adapters/authRoutes.js';
 import { passwordMatches } from './modules/auth/adapters/bcryptPasswords.js';
@@ -97,7 +99,8 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
     onError: (error) => logger.error({ err: error }, 'An import job could not record its result'),
   });
 
-  const recordAuditEvent = createRecordAuditEvent({ auditEvents: createMongoAuditEvents(connection), clock });
+  const auditEvents = createMongoAuditEvents(connection);
+  const recordAuditEvent = createRecordAuditEvent({ auditEvents, clock });
   const invoices = createMongoInvoices(connection);
   /** @type {import('./modules/billing/application/ports.js').InTransaction} */
   const inTransaction = (work) => withTransaction(connection, work);
@@ -177,6 +180,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         clock,
       }),
     },
+    audit: { listAuditEvents: createListAuditEvents({ auditEvents, findUserNames }) },
     auth: {
       login: createLogin({ users, passwordMatches, tokens }),
       getUser: users.findById,
@@ -189,6 +193,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
         parseFile: parseShipmentCsv,
         findSupplier,
         findPoLines: createFindPoLines({ purchaseOrders }),
+        recordAuditEvent,
         inTransaction,
         queue: importQueue,
         clock,
@@ -245,6 +250,7 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.use('/api/substitutions', requirePermission('substitutions:manage'), approvalRoutes(useCases.substitutions));
   app.use('/api/customers', requirePermission('customers:manage'), customerRoutes(useCases.customers));
   app.use('/api/exceptions', requirePermission('exceptions:manage'), exceptionRoutes(useCases.exceptions));
+  app.use('/api/audit', requirePermission('audit:read'), auditRoutes(useCases.audit));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
 

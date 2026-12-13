@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { dataFile, startImportApp } from '../support/importHarness.js';
 import { USER_IDS } from '../support/testApp.js';
@@ -11,6 +12,8 @@ describe('/api/imports', () => {
   });
   beforeEach(() => api.reset());
   afterAll(() => api.connection.close());
+
+  const auditEvents = () => api.connection.model('AuditEvent').find().sort({ _id: 1 }).select('-_id -__v').lean();
 
   it('accepts a supplier file with 202, imports it in the background and reports the counts', async () => {
     const res = await api.upload('seed/aravali_2026-12-01.csv');
@@ -39,6 +42,42 @@ describe('/api/imports', () => {
       lineWarnings: [],
     });
     expect(await api.shipmentLines()).toHaveLength(7);
+  });
+
+  it('puts who imported the file, and its counts, in the audit log', async () => {
+    await api.upload('seed/aravali_2026-12-01.csv');
+
+    expect(await auditEvents()).toEqual([
+      {
+        actorId: expect.anything(),
+        action: 'import.completed',
+        entity: 'import',
+        entityId: 'aravali_2026-12-01.csv',
+        before: null,
+        after: { supplier: 'ARAVALI', fileDate: '2026-12-01', rowsRead: 7, counted: 7, duplicatesIgnored: 0 },
+        at: expect.any(Date),
+      },
+    ]);
+  });
+
+  it('counts the ignored duplicates in the audit log', async () => {
+    await api.upload('seed/aravali_2026-12-01.csv', 'seed/aravali_2026-12-04.csv');
+
+    const [, { after }] = await auditEvents();
+    expect(after).toMatchObject({ duplicatesIgnored: 1 });
+    expect(after.counted).toBe(after.rowsRead - 1);
+  });
+
+  it('writes no audit event for a rejected file, one imported before, or one no user uploaded', async () => {
+    await api.useCases.imports.importShipmentFile({
+      fileName: 'aravali_2026-12-01.csv',
+      content: await readFile(dataFile('seed/aravali_2026-12-01.csv')),
+    });
+    await api.useCases.imports.waitForImports();
+    await api.upload('seed/aravali_2026-12-01.csv', 'demo/invalid/vega_2026-12-12.csv');
+
+    expect(await api.shipmentLines()).toHaveLength(7);
+    expect(await auditEvents()).toEqual([]);
   });
 
   it('answers already_imported for the same content again, and stores nothing new', async () => {
