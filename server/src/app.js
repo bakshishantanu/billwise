@@ -25,11 +25,14 @@ import { createLoadBillability } from './modules/billing/application/loadBillabi
 import { createLoadOrder } from './modules/billing/application/loadOrder.js';
 import { createReadInvoices } from './modules/billing/application/readInvoices.js';
 import { createReadOrders } from './modules/billing/application/readOrders.js';
+import { customerRoutes } from './modules/catalog/adapters/customerRoutes.js';
 import { createMongoCustomers } from './modules/catalog/adapters/mongoCustomers.js';
 import { createMongoSuppliers } from './modules/catalog/adapters/mongoSuppliers.js';
 import { createMongoUnitConversions } from './modules/catalog/adapters/mongoUnitConversions.js';
+import { createChangePolicy } from './modules/catalog/application/changePolicy.js';
 import { createFindCustomers } from './modules/catalog/application/findCustomers.js';
 import { createFindSupplier, createFindSupplierNames } from './modules/catalog/application/findSupplier.js';
+import { createGetCustomer } from './modules/catalog/application/getCustomer.js';
 import { createListUnitConversions } from './modules/catalog/application/listUnitConversions.js';
 import { exceptionRoutes } from './modules/exceptions/adapters/exceptionRoutes.js';
 import { createMongoExceptionAcks } from './modules/exceptions/adapters/mongoExceptionAcks.js';
@@ -80,6 +83,8 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
   const users = createMongoUsers(connection);
   const findUserNames = createFindUserNames({ users });
 
+  const customers = createMongoCustomers(connection);
+  const getCustomer = createGetCustomer({ customers });
   const suppliers = createMongoSuppliers(connection);
   const findSupplier = createFindSupplier({ suppliers });
   const purchaseOrders = createMongoPurchaseOrders(connection);
@@ -99,7 +104,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
 
   const { listSalesOrders, getSalesOrder } = createReadSalesOrders({ salesOrders: createMongoSalesOrders(connection) });
   const loadBillability = createLoadBillability({
-    findCustomers: createFindCustomers({ customers: createMongoCustomers(connection) }),
+    findCustomers: createFindCustomers({ customers }),
     findPoLines: findPoLinesOfSalesOrders,
     findShipmentLines: createFindShipmentLines({ lines: shipmentLines }),
     findApprovals: createFindApprovals({ approvals }),
@@ -136,6 +141,11 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
       }),
       ...createReadInvoices({ loadOrder, invoices }),
       createInvoice: createCreateInvoice({ loadOrder, invoices, recordAuditEvent, inTransaction, clock }),
+    },
+    customers: {
+      listCustomers: customers.list,
+      getCustomer,
+      changePolicy: createChangePolicy({ customers, getCustomer, recordAuditEvent, inTransaction }),
     },
     substitutions: {
       listApprovals: approvals.list,
@@ -233,6 +243,7 @@ export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   app.post('/api/invoices', requirePermission('invoice:create'));
   app.use('/api/invoices', requirePermission('invoice:read'), invoiceRoutes(useCases.billing));
   app.use('/api/substitutions', requirePermission('substitutions:manage'), approvalRoutes(useCases.substitutions));
+  app.use('/api/customers', requirePermission('customers:manage'), customerRoutes(useCases.customers));
   app.use('/api/exceptions', requirePermission('exceptions:manage'), exceptionRoutes(useCases.exceptions));
   // Unknown API paths get a JSON 404 rather than falling through to the client app.
   app.use('/api', notFoundHandler);
