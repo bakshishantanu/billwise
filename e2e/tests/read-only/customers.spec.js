@@ -1,7 +1,4 @@
-import { expect, screenshot, test, USERS } from '../support.js';
-
-/** @param {import('@playwright/test').Page} page */
-const fits = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+import { expect, fits, screenshot, test, USERS } from '../support.js';
 
 test('the list says how each customer wants to be billed', async ({ page, signInAs }) => {
   await signInAs(USERS.billing);

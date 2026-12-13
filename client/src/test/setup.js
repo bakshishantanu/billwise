@@ -29,3 +29,6 @@ globalThis.ResizeObserver ??= class {
 
 // Nor does it draw.
 HTMLCanvasElement.prototype.getContext = () => null;
+
+// Nor does it scroll: a select asks for that when it opens.
+Element.prototype.scrollIntoView = () => {};

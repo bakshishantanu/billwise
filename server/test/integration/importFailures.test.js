@@ -1,4 +1,6 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createMongoAuditEvents } from '../../src/modules/audit/adapters/mongoAuditEvents.js';
+import { createRecordAuditEvent } from '../../src/modules/audit/application/recordAuditEvent.js';
 import { createFindPoLines } from '../../src/modules/orders/application/findPoLines.js';
 import { createMongoPurchaseOrders } from '../../src/modules/orders/adapters/mongoPurchaseOrders.js';
 import { parseShipmentCsv } from '../../src/modules/shipments/adapters/csvShipmentFile.js';
@@ -8,8 +10,9 @@ import { createImportShipmentFile } from '../../src/modules/shipments/applicatio
 import { createSerialQueue } from '../../src/modules/shipments/application/serialQueue.js';
 import { fixedClock } from '../../src/shared/clock.js';
 import { withTransaction } from '../../src/shared/db/withTransaction.js';
-import { silentLogger } from '../support/testEnv.js';
 import { NOW, startImportApp } from '../support/importHarness.js';
+import { USER_IDS } from '../support/testApp.js';
+import { silentLogger } from '../support/testEnv.js';
 
 const HEADER = 'file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking';
 
@@ -37,6 +40,8 @@ describe('imports that fail', () => {
 
   const VALID = `${HEADER}\n2026-12-02,VEGA,S1,1,PO-7005,1,CEN-MINI,4,EA,2026-12-01,Gati,T1\n`;
 
+  const auditEvents = () => api.connection.model('AuditEvent').find().lean();
+
   /**
    * Imports a valid file through the real adapters, except for the given ports.
    * @param {(real: import('../../src/modules/shipments/application/importShipmentFile.js').ImportPorts) =>
@@ -53,12 +58,17 @@ describe('imports that fail', () => {
       findPoLines: createFindPoLines({ purchaseOrders: createMongoPurchaseOrders(connection) }),
       inTransaction: (/** @type {(session: import('mongoose').ClientSession) => Promise<void>} */ work) =>
         withTransaction(connection, work),
+      recordAuditEvent: createRecordAuditEvent({ auditEvents: createMongoAuditEvents(connection), clock: fixedClock(NOW) }),
       queue,
       clock: fixedClock(NOW),
       logger: silentLogger(),
     };
     const importShipmentFile = createImportShipmentFile({ ...real, ...replace(real) });
-    const { fileId } = await importShipmentFile({ fileName: 'vega_2026-12-02.csv', content: Buffer.from(VALID) });
+    const { fileId } = await importShipmentFile({
+      fileName: 'vega_2026-12-02.csv',
+      content: Buffer.from(VALID),
+      uploadedBy: USER_IDS.billing,
+    });
     await queue.idle();
     return real.files.findById(fileId);
   }
@@ -128,6 +138,17 @@ describe('imports that fail', () => {
       report: null,
     });
     expect(await api.shipmentLines()).toEqual([]);
+    expect(await auditEvents()).toEqual([]);
+  });
+
+  it('keeps no lines and marks the file failed when the audit event cannot be written', async () => {
+    const recordAuditEvent = vi.fn().mockRejectedValue(new Error('connection to 10.0.0.7 lost'));
+
+    const job = await importWith(() => ({ recordAuditEvent }));
+
+    expect(recordAuditEvent).toHaveBeenCalledOnce();
+    expect(job).toMatchObject({ status: 'failed', report: null });
+    expect(await api.shipmentLines()).toEqual([]);
   });
 
   it('leaves a committed import completed even when the commit answer is lost', async () => {
@@ -140,6 +161,7 @@ describe('imports that fail', () => {
 
     expect(job).toMatchObject({ status: 'completed', report: { counted: 1 }, error: null });
     expect(await api.shipmentLines()).toHaveLength(1);
+    expect(await auditEvents()).toHaveLength(1);
   });
 
   it('fails the jobs a restart left queued or processing, and no others', async () => {

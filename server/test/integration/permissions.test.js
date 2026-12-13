@@ -22,6 +22,7 @@ const PROTECTED = [
   ['GET', '/api/customers'],
   ['GET', '/api/customers/DECCAN'],
   ['PATCH', '/api/customers/DECCAN/policy'],
+  ['GET', '/api/audit'],
   ['GET', '/api/exceptions'],
   ['POST', '/api/exceptions/duplicate/507f1f77bcf86cd799439011/handle'],
 ];

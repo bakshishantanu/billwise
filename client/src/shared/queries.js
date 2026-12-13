@@ -23,6 +23,7 @@ export const refreshBilling = (queryClient) => queryClient.invalidateQueries({ q
  * @typedef {{ items: import('../../../server/src/modules/substitutions/application/viewApprovals.js').ApprovalView[], page: number, pageSize: number, total: number }} ApprovalListView
  * @typedef {import('../../../server/src/modules/catalog/application/findCustomers.js').Customer} Customer
  * @typedef {{ items: Customer[], page: number, pageSize: number, total: number }} CustomerListView
+ * @typedef {import('../../../server/src/modules/audit/domain/actions.js').Action} AuditAction
  * @typedef {{ id: string, name: string, email: string, role: import('./labels.js').Role }} User
  */
 
@@ -130,6 +131,23 @@ export const exceptionsQuery = () =>
     queryKey: [...BILLING, 'exceptions'],
     queryFn: /** @returns {Promise<ExceptionsView>} */ () => apiFetch('/api/exceptions'),
   });
+
+/**
+ * An audit event. JSON carries its time as text.
+ * @typedef {Omit<import('../../../server/src/modules/audit/application/listAuditEvents.js').AuditEventView, 'at' | 'before' | 'after'>
+ *   & { at: string, before: any, after: any }} AuditEvent what `before` and `after` hold depends on the action
+ * @typedef {{ items: AuditEvent[], page: number, pageSize: number, total: number }} AuditLogView
+ */
+
+/** Who changed what, newest first. @param {{ page: string, action: string }} wanted no action means every one */
+export const auditQuery = ({ page, action }) => {
+  const query = new URLSearchParams({ page, ...(action && { action }) }).toString();
+  return queryOptions({
+    queryKey: [...BILLING, 'audit', query],
+    queryFn: /** @returns {Promise<AuditLogView>} */ () => apiFetch(`/api/audit?${query}`),
+    placeholderData: keepPreviousData,
+  });
+};
 
 export const spreadsheetCheckQuery = () =>
   queryOptions({

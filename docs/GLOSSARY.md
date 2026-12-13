@@ -144,3 +144,13 @@ _Avoid_: Issue, alert
 **Acknowledgement**:
 A note that an **Exception** was handled; the **Exception** stays visible under Handled.
 _Avoid_: Resolve, dismiss
+
+## Audit
+
+**Audit event**:
+The record of one change a user made: who, when, and what it was before and after. Written together with the change, and never edited or removed.
+_Avoid_: Activity, history entry
+
+**Audit log**:
+All **Audit events**, newest first. What a script loads, such as the demo data, is not in it.
+_Avoid_: History (the list of imported **Shipment files**)

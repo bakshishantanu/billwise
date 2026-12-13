@@ -90,7 +90,7 @@ billwise/                      (repo root)
         billing/     domain (rules engine, Money, Quantity, explanations) · application (ComputeOrderBillability, Dashboard, PreviewInvoice, CreateInvoice, CompareLegacySheet) · adapters (http, mongo InvoiceRepo, counter)
         substitutions/ record/revoke approvals (F11)
         exceptions/  derived queues + "handled" acknowledgements (F10)
-        audit/       AuditLog port + mongo adapter; GET log (F13)
+        audit/       AuditEvents port + mongo adapter; GET log (F13)
     seed/seed.js               loads data/seed; historic shipment files go through ImportShipmentFile (proves the pipeline). Flags: `--if-empty` (Docker start), `npm run seed:reset` (fresh demo)
     test/                      unit (domain), integration (API + memory replset), golden; fakes/ only for billing and shipments ports
   client/src/
@@ -122,7 +122,7 @@ Lines are embedded where they are owned by one parent (SO, PO, Invoice). Shipmen
 | counters | `_id: 'invoice'`, `seq` |
 | legacysheetrows | `soNumber` unique — the sheet's `asOf` date (2026-12-10) is stored once in a `legacysheet` meta document (or config) |
 | exceptionacks | unique `(kind, refId)` — note, handledBy, handledAt |
-| auditevents | `(at desc)`, `entity` |
+| auditevents | `(at desc, _id desc)` |
 
 Money is stored as **integer paise** everywhere. Decimal strings such as `"9450.5"` are parsed to paise by string splitting, never by `parseFloat × 100`. Quantities are integers.
 
@@ -228,7 +228,9 @@ The sheet's own `note` is shown verbatim next to the row. The golden test assert
 - **Exceptions** are derived on each request from the engine and the shipment lines. Queues: cancelled-but-shipped, unapproved substitutions, unmatched shipments, over-shipments, duplicates detected, outstanding PO lines by supplier. Built in Code0 (Task 3). **Stable `refId`s:** line-based queues (cancelled-but-shipped, unapproved substitution, over-shipped) use `<soNumber>:<soLine>` (e.g. `SO-5004:2`); row-based queues (unmatched, duplicate) use the shipment line `_id`; outstanding PO lines use `<poNumber>:<poLine>` (e.g. `PO-7002:1`). An acknowledgement stays attached if the item later changes (documented limitation). "Mark handled" stores an `exceptionack` with a note. Handled items move to a "Handled" tab and don't disappear. Recording a substitution approval from the unapproved queue is one click into F11's form.
 - **Substitutions:** `POST /api/substitutions` takes `{ soNumber, soLine, substitutePart, approvedBy, approvedOn, sourceNote }`. `POST /api/substitutions/:id/revoke` revokes one. A revoke is refused if the approved quantity has already been invoiced (409), to keep the invoice history consistent. A revoke and an invoice of the same goods can't both succeed: the revoke writes to the invoice counter in its transaction, so one of the two has to start again and sees the other's result. The substitute is stored without the supplier's prefix, in capitals. Both changes are written to the audit log.
 - **Policy:** `PATCH /api/customers/:code/policy` takes `{ allowPartialInvoices, paymentTermsDays }`, both required; the days are a whole number from 0 to 365. Billability is recomputed on the next read. The change and its audit event `customer.policy_changed` are written in one transaction. Saving an unchanged policy writes no event.
-- **Audit:** an `AuditLog` port. Every use case that changes something writes `{ actorId, action, entity, entityId, before, after, at }` inside its transaction where there is one. `GET /api/audit` is paginated and filterable by action.
+- **Audit:** an `AuditEvents` port. Every use case that changes something writes `{ actorId, action, entity, entityId, before, after, at }` inside the transaction of the change, so there is never one without the other. The actions, listed once in `audit/domain/actions.js`: `invoice.created`, `substitution.recorded`, `substitution.revoked`, `exception.handled`, `customer.policy_changed`, `import.completed`.
+  - `import.completed` has the file name as its `entityId` and keeps the supplier, the file date, and how many rows were read, counted and ignored as duplicates. No event is written for a file loaded by a script (`uploadedBy: null`: no user did it), a rejected file, or one that was imported before (nothing changed; the import history shows it).
+  - `GET /api/audit?action&page&pageSize` answers the events newest first, with the actor's name; an unknown `action` is a 422. Nothing in the API changes or deletes an event.
 
 ### 7.7 Auth and authorisation (F1)
 - `POST /api/auth/login` takes `{ email, password }` and returns `{ token, user }`. Rate limit: 10 requests per minute per IP. `GET /api/auth/me`.
@@ -249,7 +251,7 @@ GET  /api/exceptions            POST /api/exceptions/:kind/:refId/handle
 GET  /api/substitutions         POST /api/substitutions   POST /api/substitutions/:id/revoke
 GET  /api/customers             GET /api/customers/:code  PATCH /api/customers/:code/policy
 GET  /api/spreadsheet-check
-GET  /api/audit
+GET  /api/audit                 ?action&page&pageSize
 GET  /api/health
 ```
 Error format everywhere: `{ "error": { "code": "VALIDATION_FAILED", "message": "...", "details": [...] } }`. One central error handler maps domain errors to HTTP codes. Unknown errors become a 500 with a generic message; the details are logged.
@@ -272,7 +274,7 @@ Pagination format: `{ items, page, pageSize, total }`.
 | `/exceptions` | owner, billing, purchasing | Tabs per queue; mark handled; record a substitution. |
 | `/customers`, `/customers/:code` | owner, billing (edit) | Contact, notes, policy form. |
 | `/spreadsheet-check` | owner, billing | Two totals side by side, a difference split (over-billing risk vs missed revenue), and per-order rows with reasons. |
-| `/audit` | owner, billing | Paginated event table. |
+| `/audit` | owner, billing | Paginated event table: when, who, and what changed as one sentence, with links to the invoice, order or customer. `?action=` filters by kind of change. |
 
 The UI is desktop-only. Every data view handles loading, empty and error states. Money is formatted in the Indian style (₹1,77,200.00).
 

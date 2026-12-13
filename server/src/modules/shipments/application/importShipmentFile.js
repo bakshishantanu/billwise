@@ -13,6 +13,7 @@ const UNEXPECTED_FAILURE =
  * @property {import('./ports.js').ParseFile} parseFile
  * @property {(code: string) => Promise<{ partPrefix: string } | null>} findSupplier
  * @property {(poNumbers: string[]) => Promise<(poNumber: string, poLine: number) => boolean>} findPoLines
+ * @property {import('../../audit/application/recordAuditEvent.js').RecordAuditEvent} recordAuditEvent
  * @property {(work: (session: import('./ports.js').Session) => Promise<void>) => Promise<void>} inTransaction
  * @property {{ enqueue: (job: () => Promise<void>) => void }} queue
  * @property {import('../../../shared/clock.js').Clock} clock
@@ -31,6 +32,7 @@ export function createImportShipmentFile({
   parseFile,
   findSupplier,
   findPoLines,
+  recordAuditEvent,
   inTransaction,
   queue,
   clock,
@@ -67,8 +69,9 @@ export function createImportShipmentFile({
    * @param {string} fileId
    * @param {string} fileName
    * @param {Buffer} content
+   * @param {string | null} uploadedBy
    */
-  async function runImport(fileId, fileName, content) {
+  async function runImport(fileId, fileName, content, uploadedBy) {
     await files.startProcessing(fileId);
     const checked = await checkFile(fileName, content);
     if ('rejected' in checked) {
@@ -85,7 +88,12 @@ export function createImportShipmentFile({
       const classified = classifyShipmentLines({ fileDate, partPrefix, lines: newLines, previous, isKnownPoLine });
       await lines.insert(fileId, classified, session);
       // Unknown units, part mismatches and over-shipments are engine results, added on read by billing (ADR-0006).
-      await files.complete(fileId, importedReport(classified), session);
+      const report = importedReport(classified);
+      await files.complete(fileId, report, session);
+      // A script loads the demo files: nobody did that, so there is nothing to log.
+      if (uploadedBy !== null) {
+        await recordAuditEvent(importCompleted({ uploadedBy, fileName, supplier, fileDate, report }), session);
+      }
     });
   }
 
@@ -108,7 +116,7 @@ export function createImportShipmentFile({
     }
     queue.enqueue(async () => {
       try {
-        await runImport(fileId, fileName, content);
+        await runImport(fileId, fileName, content, uploadedBy);
       } catch (error) {
         logger.error({ err: error, fileId, fileName }, 'Shipment file import failed');
         await files.fail(fileId, UNEXPECTED_FAILURE);
@@ -117,3 +125,17 @@ export function createImportShipmentFile({
     return { fileName, fileId, status: 'queued' };
   };
 }
+
+/**
+ * The audit event of an import: its counts, not the whole report.
+ * @param {{ uploadedBy: string, fileName: string, supplier: string, fileDate: string, report: import('./ports.js').ImportReport }} done
+ * @returns {import('../../audit/application/ports.js').AuditEvent}
+ */
+const importCompleted = ({ uploadedBy, fileName, supplier, fileDate, report: { rowsRead, counted, duplicatesIgnored } }) => ({
+  actorId: uploadedBy,
+  action: 'import.completed',
+  entity: 'import',
+  entityId: fileName,
+  before: null,
+  after: { supplier, fileDate, rowsRead, counted, duplicatesIgnored: duplicatesIgnored.length },
+});
