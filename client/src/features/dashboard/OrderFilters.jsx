@@ -6,6 +6,7 @@ import { ORDER_STATUS_LABELS } from '../../shared/labels.js';
 import { allOrdersQuery } from '../../shared/queries.js';
 import classes from './OrderFilters.module.css';
 import { filterChoices } from './orderSearch.js';
+import { ReadyByCustomerButton } from './ReadyByCustomerButton.jsx';
 
 const STATUSES = Object.entries(ORDER_STATUS_LABELS).map(([value, label]) => ({ value, label }));
 const NO_CHOICES = filterChoices([]);
@@ -34,6 +35,8 @@ export function OrderFilters({ params, onChange, total }) {
         value={params.get('q') ?? ''}
         onChange={(q) => onChange({ q }, { replace: true })}
       />
+      {/* Before the filters: they grow with what is chosen, and would push it away from the pointer. */}
+      <ReadyByCustomerButton />
       {filters.map(({ key, label, all, data }) => (
         <Select
           key={key}

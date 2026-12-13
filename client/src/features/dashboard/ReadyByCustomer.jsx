@@ -17,7 +17,6 @@ import { changeSearch, changeView, readView } from './orderSearch.js';
  * @property {(code: string) => void} onChoose
  */
 
-const TITLE = 'Ready to invoice, by customer';
 const VIEWS = { chart: CustomerBars, table: CustomerTable };
 const VIEW_CHOICES = [
   { value: 'chart', label: 'Chart' },
@@ -36,9 +35,9 @@ export function ReadyByCustomer() {
   const choose = (code) => setParams((current) => changeSearch(current, { customer: code === chosen ? null : code }));
 
   return (
-    <section aria-label={TITLE}>
+    <>
       <Group justify="space-between" mb="xs">
-        <Title order={2}>{TITLE}</Title>
+        <Title order={2}>Ready to invoice, by customer</Title>
         <SegmentedControl
           aria-label="Show as"
           size="xs"
@@ -57,6 +56,6 @@ export function ReadyByCustomer() {
       ) : (
         <View customers={data?.billableByCustomer} chosen={chosen} onChoose={choose} />
       )}
-    </section>
+    </>
   );
 }
