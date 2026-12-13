@@ -82,14 +82,19 @@ export const theme = createTheme({
       defaultProps: {
         overlayProps: { backgroundOpacity: 0.35 },
         transitionProps: WINDOW_MOTION,
-        // The page behind keeps its scrollbar, and with it its width; it does not scroll.
-        removeScrollProps: { removeScrollBar: false },
       },
       styles: { title: { fontSize: '1.125rem', fontWeight: 650 } },
     }),
     Paper: Paper.extend({ defaultProps: { withBorder: true } }),
     // The tick has its place before something is chosen: the words never make room for it.
-    Select: Select.extend({ defaultProps: { checkIconPosition: 'right', withAlignedLabels: true } }),
+    Select: Select.extend({
+      defaultProps: {
+        checkIconPosition: 'right',
+        withAlignedLabels: true,
+        // Its lists draw a scrollbar of their own. They fade where they go on instead.
+        scrollAreaProps: { type: 'never', offsetScrollbars: false, scrollFade: 'y' },
+      },
+    }),
     Skeleton: Skeleton.extend({ defaultProps: { radius: 'sm', classNames: skeletonClasses } }),
     Table: Table.extend({ defaultProps: { classNames: tableClasses } }),
   },

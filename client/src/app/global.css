@@ -10,12 +10,22 @@
   line-gap-override: 0%;
 }
 
+/*
+ * Nothing shows a scrollbar; everything scrolls as ever. A page that grows is
+ * not pushed aside by one either. `sideways.module.css` shows where a box goes on.
+ */
+* {
+  scrollbar-width: none;
+
+  /* Safari before 18.2. */
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  /* The scrollbar is always there, so that a page that grows is not pushed aside by it. */
-  overflow-y: scroll;
 
   /* Nothing that takes focus ends up under the bar of a narrow screen. */
   @media (max-width: $mantine-breakpoint-md) {

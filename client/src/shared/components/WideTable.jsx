@@ -1,5 +1,6 @@
 import { Table } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
+import { sideways } from '../sideways.module.css';
 import classes from './WideTable.module.css';
 
 /** Whether a box holds more than it can show at once, sideways. */
@@ -29,7 +30,7 @@ export function WideTable({ label, minWidth, children }) {
       ref={box}
       minWidth={minWidth}
       type="native"
-      className={classes.box}
+      className={`${classes.box} ${sideways}`}
       {...(scrolls && { role: 'region', 'aria-label': `${label} table`, tabIndex: 0 })}
     >
       {children}

@@ -1,9 +1,9 @@
 import { expect, test, USERS } from '../support.js';
 
-// The test browser hides scrollbars; people on Windows have them, 15 px wide.
+// The test browser hides scrollbars by itself; on Windows they would take 15 px.
 test.use({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] }, viewport: { width: 1280, height: 720 } });
 
-/** The room the page has beside its scrollbar. @param {import('@playwright/test').Page} page */
+/** The room the page has. @param {import('@playwright/test').Page} page */
 const room = (page) => page.evaluate(() => document.body.getBoundingClientRect().width);
 
 /** @param {import('@playwright/test').Page} page */
