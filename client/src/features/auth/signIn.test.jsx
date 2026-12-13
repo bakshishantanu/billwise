@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { act } from 'react';
 import { describe, expect, it } from 'vitest';
+import { expireSession } from '../../shared/session.js';
 import { dashboardReplies, orderItem, orderList } from '../../test/orders.js';
 import { errorAnswer, renderApp, USERS } from '../../test/renderApp.jsx';
 
@@ -13,15 +15,30 @@ const fillAndSubmit = async (email = 'neha@meridianlab.example') => {
 };
 
 describe('signing in', () => {
-  it('sends a signed-out visitor to the sign-in page, then back to their page', async () => {
+  it('goes back to the page where the server ended the session', async () => {
     const { router } = renderApp('/?status=ON_HOLD', {
+      as: 'billing',
       replies: { 'POST /api/auth/login': signedIn(USERS.billing), ...dashboardReplies },
     });
+    await screen.findByRole('heading', { name: 'Dashboard' });
+    act(() => expireSession('token-1'));
     await fillAndSubmit();
 
     expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
     expect(router.state.location.search).toBe('?status=ON_HOLD');
+  });
+
+  it('starts on the first page after someone signed out, whatever was open', async () => {
+    const { router } = renderApp('/?status=ON_HOLD', {
+      as: 'billing',
+      replies: { 'POST /api/auth/login': signedIn(USERS.billing), ...dashboardReplies },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+    await fillAndSubmit();
+
+    expect(await screen.findByRole('heading', { name: 'Dashboard' })).toBeInTheDocument();
+    expect(router.state.location.search).toBe('');
   });
 
   it('starts a sales rep on their own orders', async () => {

@@ -9,7 +9,7 @@ describe('session', () => {
   it('keeps the token in sessionStorage', () => {
     startSession('token-1');
 
-    expect(getSession()).toEqual({ token: 'token-1', expired: false });
+    expect(getSession()).toEqual({ token: 'token-1', ended: null });
     expect(sessionStorage.getItem('billwise.token')).toBe('token-1');
   });
 
@@ -17,7 +17,7 @@ describe('session', () => {
     startSession('token-1');
     endSession();
 
-    expect(getSession()).toEqual({ token: null, expired: false });
+    expect(getSession()).toEqual({ token: null, ended: 'signed out' });
     expect(sessionStorage).toHaveLength(0);
   });
 
@@ -25,7 +25,7 @@ describe('session', () => {
     startSession('token-1');
     expireSession('token-1');
 
-    expect(getSession()).toEqual({ token: null, expired: true });
+    expect(getSession()).toEqual({ token: null, ended: 'expired' });
   });
 
   it('ignores a late answer to an earlier session', () => {

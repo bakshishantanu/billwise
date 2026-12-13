@@ -6,11 +6,12 @@ import { AppFrame } from './AppFrame.jsx';
 
 /** Every page but sign-in sits in here: no session, no page. */
 export function SignedIn() {
-  const { token } = useSession();
+  const { token, ended } = useSession();
   const me = useMe();
   const location = useLocation();
   if (token === null) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    // Who signs out is done here: the next user, perhaps another one, starts afresh.
+    return <Navigate to="/login" state={ended === 'signed out' ? null : { from: location }} replace />;
   }
   if (me.data) {
     return (

@@ -94,7 +94,7 @@ describe('apiFetch', () => {
 
     await expect(apiFetch('/api/orders')).rejects.toMatchObject({ status: 401 });
 
-    expect(getSession()).toEqual({ token: null, expired: true });
+    expect(getSession()).toEqual({ token: null, ended: 'expired' });
   });
 
   it('keeps quiet about a 401 from sign-in itself', async () => {
@@ -107,7 +107,7 @@ describe('apiFetch', () => {
 
     await expect(apiFetch('/api/auth/login', { method: 'POST', body: {} })).rejects.toMatchObject({ status: 401 });
 
-    expect(getSession().expired).toBe(false);
+    expect(getSession().ended).not.toBe('expired');
   });
 
   it('says so when the server cannot be reached', async () => {
