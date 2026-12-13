@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { approval, approvalList } from '../test/approvals.js';
+import { auditEvent, auditLog } from '../test/audit.js';
 import { customer, customerList } from '../test/customers.js';
 import { seedExceptions } from '../test/exceptions.js';
 import { invoice } from '../test/invoices.js';
@@ -14,6 +15,7 @@ const sahyadri = customer({ code: 'SAHYADRI', name: 'Sahyadri General Hospital' 
 
 /** A small company: SO-5002 is in every list, and its goods are held for a wrong part. */
 const replies = {
+  'GET /api/audit': { body: auditLog([auditEvent({ entityId: 'INV-1001', after: { soNumber: 'SO-5010', totalPaise: 100 } })]) },
   'GET /api/dashboard': { body: dashboard },
   'GET /api/orders': { body: orderList([orderItem({ soNumber: 'SO-5002' })]) },
   'GET /api/orders/SO-5002': { body: heldOrder() },
@@ -48,6 +50,8 @@ describe('the way back', () => {
     ['/invoices', 'SO-5010', 'invoices'],
     ['/invoices', 'INV-1001', 'invoices'],
     ['/invoices/INV-1001', 'SO-5010', 'INV-1001'],
+    ['/audit?action=invoice.created', 'INV-1001', 'audit log'],
+    ['/audit', 'SO-5010', 'audit log'],
     ['/spreadsheet-check', 'dashboard', 'spreadsheet check'],
   ])('from %s by "%s" leads back there', async (path, link, name, as = 'billing') => {
     const app = open(path, { as });

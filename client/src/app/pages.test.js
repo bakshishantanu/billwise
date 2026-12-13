@@ -10,6 +10,13 @@ describe('pages', () => {
     expect(menuPaths('sales_rep')).not.toContain('/');
   });
 
+  it('ends the menu of the owner and billing with the audit log', () => {
+    expect(menuPaths('owner').at(-1)).toBe('/audit');
+    expect(menuPaths('billing').at(-1)).toBe('/audit');
+    expect(menuPaths('purchasing')).not.toContain('/audit');
+    expect(menuPaths('sales_rep')).not.toContain('/audit');
+  });
+
   it('starts everyone on the dashboard, except a sales rep', () => {
     expect(startPath('owner')).toBe('/');
     expect(startPath('billing')).toBe('/');

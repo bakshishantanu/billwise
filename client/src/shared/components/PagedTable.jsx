@@ -34,11 +34,22 @@ export const PagedTable = ({ result: { data, error, refetch }, ...list }) =>
 /** @param {any} props as of `PagedTable`, with the `data` to show: none while it loads */
 function TablePage({ data, label, columns, minWidth, empty, row }) {
   const [, setParams] = useAddressSearch();
+  /** Whatever else the address asks for, such as a filter, stays. @param {number} wanted */
+  const goToPage = (wanted) =>
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (wanted === 1) {
+        next.delete('page');
+      } else {
+        next.set('page', String(wanted));
+      }
+      return next;
+    });
   if (data?.total === 0) {
     return empty;
   }
   if (data?.items.length === 0) {
-    return <NoSuchPage page={data.page} onFirstPage={() => setParams({})} />;
+    return <NoSuchPage page={data.page} onFirstPage={() => goToPage(1)} />;
   }
   return (
     <>
@@ -58,7 +69,7 @@ function TablePage({ data, label, columns, minWidth, empty, row }) {
           </Table.Tbody>
         </Table>
       </WideTable>
-      {data && <TablePager {...data} onChange={(page) => setParams({ page: String(page) })} />}
+      {data && <TablePager {...data} onChange={goToPage} />}
     </>
   );
 }

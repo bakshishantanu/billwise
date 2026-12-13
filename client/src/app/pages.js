@@ -1,5 +1,6 @@
-import { Building2, FileText, FileUp, LayoutDashboard, ListChecks, Replace, Scale, TriangleAlert } from 'lucide-react';
+import { Building2, FileText, FileUp, History, LayoutDashboard, ListChecks, Replace, Scale, TriangleAlert } from 'lucide-react';
 import { matchPath } from 'react-router';
+import { AuditPage } from '../features/audit/AuditPage.jsx';
 import { CustomerPage } from '../features/customers/CustomerPage.jsx';
 import { CustomersPage } from '../features/customers/CustomersPage.jsx';
 import { DashboardPage } from '../features/dashboard/DashboardPage.jsx';
@@ -73,6 +74,7 @@ export const PAGES = [
     roles: ['owner', 'billing'],
     Component: SpreadsheetCheckPage,
   },
+  { path: '/audit', label: 'Audit log', icon: History, roles: ['owner', 'billing'], Component: AuditPage },
 ];
 
 /**

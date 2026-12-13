@@ -16,6 +16,10 @@ export const screenshot = (name) => ({
   animations: /** @type {const} */ ('disabled'),
 });
 
+/** Whether the page needs no scrolling sideways. @param {import('@playwright/test').Page} page */
+export const fits = (page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
 /** @param {string} user */
 const tokenOf = (user) => JSON.parse(fs.readFileSync(TOKENS_FILE, 'utf8'))[user];
 
