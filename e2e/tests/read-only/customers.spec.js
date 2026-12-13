@@ -32,6 +32,8 @@ test('a customer has its contact, its notes and its billing policy', async ({ pa
   await expect(page.getByLabel('Payment terms (days)')).toHaveValue('45');
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot(screenshot('customer'));
+  await page.getByRole('link', { name: 'Back to customers' }).click();
+  await expect(page).toHaveURL(/\/customers$/);
 });
 
 test('both pages fit on a smaller desktop', async ({ page, signInAs }) => {

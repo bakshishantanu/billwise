@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { customer, customerList } from '../../test/customers.js';
+import { order } from '../../test/order.js';
 import { errorAnswer, renderApp } from '../../test/renderApp.jsx';
 
 const library = customer({
@@ -81,6 +82,27 @@ describe('one customer', () => {
       'Without partial invoices, nothing on an order can be invoiced until every active line has shipped.',
     );
     expect(days()).toHaveValue('45');
+  });
+
+  it('leads back to the list', async () => {
+    open('/customers');
+    await userEvent.click(await screen.findByRole('link', { name: 'Deccan Institute of Science' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Back to customers' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Customers' })).toBeInTheDocument();
+  });
+
+  it('leads back to the order it was opened from', async () => {
+    open('/orders/SO-5002', {
+      'GET /api/orders/SO-5002': { body: order() },
+      'GET /api/customers/SAHYADRI': { body: customer({ code: 'SAHYADRI', name: 'Sahyadri General Hospital' }) },
+    });
+    await userEvent.click(await screen.findByRole('link', { name: 'Sahyadri General Hospital' }));
+    const back = await screen.findByRole('link', { name: 'Back to SO-5002' });
+    expect(screen.queryByRole('link', { name: 'Back to customers' })).not.toBeInTheDocument();
+    await userEvent.click(back);
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'SO-5002' })).toBeInTheDocument();
   });
 
   it('says so when there is no contact and there are no notes', async () => {

@@ -3,6 +3,7 @@ import { useParams } from 'react-router';
 import { Fact, Facts } from '../../shared/components/Facts.jsx';
 import { RecordPage } from '../../shared/components/RecordPage.jsx';
 import { customerQuery } from '../../shared/queries.js';
+import { BackLink } from './BackLink.jsx';
 import { PolicyForm } from './PolicyForm.jsx';
 
 /** One customer: who receives the invoices, and the billing policy, which can be changed here. */
@@ -18,7 +19,10 @@ export function CustomerPage() {
 /** @param {{ customer: import('../../shared/queries.js').Customer }} props */
 const Customer = ({ customer: { code, name, billingContact, billingNotes, policy } }) => (
   <Stack gap="lg" maw="40rem">
-    <Title order={1}>{name}</Title>
+    <Stack gap="xs" align="flex-start">
+      <BackLink />
+      <Title order={1}>{name}</Title>
+    </Stack>
     <Facts>
       <Fact label="Billing contact" second={billingContact?.email}>
         {billingContact?.name ?? 'None on file'}
@@ -44,7 +48,10 @@ const Customer = ({ customer: { code, name, billingContact, billingNotes, policy
 const CustomerSkeleton = () => (
   <Stack gap="lg" maw="40rem">
     <VisuallyHidden role="status">Loading the customer</VisuallyHidden>
-    <Skeleton width="20rem" height="2rem" />
+    <Stack gap="xs" align="flex-start">
+      <BackLink />
+      <Skeleton width="20rem" height="2rem" />
+    </Stack>
     <Skeleton width="14rem" height="3.5rem" />
     <Skeleton height="3.5rem" />
     <Skeleton height="11rem" />
