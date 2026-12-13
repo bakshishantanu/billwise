@@ -12,7 +12,9 @@ Billwise does that check. It matches the shipment files against sales orders, pu
 
 ## Try it
 
-You need [Docker](https://docs.docker.com/get-docker/), and nothing else.
+**[Open the live demo](https://billwise-3q09.onrender.com)**, choose Demo accounts, and pick a user. If nobody has used it for a while, it takes about a minute to wake up. All visitors share it and its data is reset every night, so the figures may differ from the ones below.
+
+To run your own copy, you need [Docker](https://docs.docker.com/get-docker/), and nothing else.
 
 ```sh
 git clone https://github.com/bakshishantanu/billwise.git
@@ -246,4 +248,4 @@ The [Code0 log](docs/code0-log.md) has the prompt, the result, and what was chan
 - [Glossary](docs/GLOSSARY.md): what each word means in Billwise
 - [Decision records](docs/adr): what was chosen, and why
 - [Interface design](DESIGN.md): colours, type and motion
-- [Deployment](docs/deployment.md): running a live demo on Render and MongoDB Atlas
+- [Deployment](docs/deployment.md): how the live demo runs on Render and MongoDB Atlas

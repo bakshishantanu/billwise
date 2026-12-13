@@ -20,7 +20,7 @@ services:
       - key: JWT_SECRET
         generateValue: true
       - key: CORS_ORIGINS
-        value: https://billwise.onrender.com
-      # Cloudflare and Render's own proxies. docs/deployment.md says how to check the number.
+        value: https://billwise-3q09.onrender.com
+      # Cloudflare and Render's own proxies, checked on the live site. How: docs/deployment.md.
       - key: TRUST_PROXY_HOPS
         value: "3"

@@ -1,5 +1,7 @@
 # The live demo
 
+It runs at <https://billwise-3q09.onrender.com>.
+
 One [Render](https://render.com) service runs the Docker image: the API, which also serves the web client. The database is a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster. Invoices and imports need transactions ([ADR 4](adr/0004-single-node-replica-set-for-transactions.md)), and an Atlas cluster supports them as it is.
 
 | What | Where |
@@ -21,18 +23,18 @@ A merge into `main` goes live by itself: GitHub runs the checks, and Render depl
 3. **GitHub: the nightly reset.** Under Settings, Secrets and variables, Actions, add the same connection string as the secret `DEMO_MONGO_URI`. Then run "Reset the live demo" once from the Actions tab. Until the secret is there, the job does nothing.
 4. **Check the number of proxies**, as below.
 
-If the address isn't `https://billwise.onrender.com`, change `CORS_ORIGINS` in `render.yaml`.
+Render chooses the address. Put it in `CORS_ORIGINS` in `render.yaml`.
 
 ## The sign-in limit and the proxies
 
-Sign-in allows ten tries a minute per visitor. The server sees only Render's proxy, and reads the visitor's address from the `X-Forwarded-For` header. `TRUST_PROXY_HOPS` says how many entries at the end of that list to trust. Render doesn't document the number, so check it on the live service, and again if Render changes its network:
+Sign-in allows ten tries a minute per visitor. The server sees only Render's proxy, and reads the visitor's address from the `X-Forwarded-For` header. `TRUST_PROXY_HOPS` says how many entries at the end of that list to trust. Render doesn't document the number. It is 3, checked on the live site on 13 December 2026 in both ways below. Check again if sign-in starts to block people who did nothing wrong:
 
 - **Too low:** all visitors share one limit. Use up the ten tries, then sign in from another network, such as a phone without Wi-Fi. It must work.
 - **Too high:** a visitor can avoid the limit with a made-up address. The last of these must answer 429:
 
   ```sh
   for i in $(seq 11); do
-    curl -s -o /dev/null -w '%{http_code}\n' https://billwise.onrender.com/api/auth/login \
+    curl -s -o /dev/null -w '%{http_code}\n' https://billwise-3q09.onrender.com/api/auth/login \
       -H "X-Forwarded-For: 198.51.100.$i" -H 'Content-Type: application/json' -d '{}'
   done
   ```
