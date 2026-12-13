@@ -241,7 +241,7 @@ The sheet's own `note` is shown verbatim next to the row. The golden test assert
 ### 7.8 API surface
 ```
 POST /api/auth/login            GET  /api/auth/me
-GET  /api/dashboard             (KPIs + held-by-reason)
+GET  /api/dashboard             (KPIs + billable-by-customer + held-by-reason)
 GET  /api/orders                ?status&customer&rep&supplier&q&sort&page&pageSize   (reps: own only)
 GET  /api/orders/:so            (lines, statuses, explanations, full trace)
 GET  /api/orders/:so/invoice-preview
@@ -265,7 +265,7 @@ Pagination format: `{ items, page, pageSize, total }`.
 | Route | Roles | Content |
 |---|---|---|
 | `/login` | all | Email/password. Shows the demo accounts in a collapsible hint. |
-| `/` | owner, billing, purchasing | Dashboard: KPI cards (billable now, ready orders, held by reason, invoiced this month); order table with filters, search, sort and pagination; reason chips. |
+| `/` | owner, billing, purchasing | Dashboard: KPI cards (billable now, ready orders, held by reason, invoiced this month); "Ready to invoice, by customer": one bar per customer with anything billable, largest first, adding up to billable now, or the same figures as a table (`view=table` in the address); choosing a customer sets the order table's `customer` filter, choosing it again clears it; order table with filters, search, sort and pagination; reason chips. |
 | `/orders/:so` | all (reps: own) | Header (customer, PO ref, rep, policy badge, warnings). A line table with status and explanation. Each line expands into its trace: PO line → shipment rows (file, shipment id, ship date, tracking, qty, "ignored: duplicate of …") → invoice lines. A "Create invoice" button (billing, owner) opens the preview modal, where quantities can be lowered but not raised. |
 | `/my-orders` | sales_rep | Their orders with the rep-facing status and billed/billable/outstanding amounts. Opens a read-only order view. |
 | `/imports` | owner, billing, purchasing | Dropzone. Per-file progress and import report (rows read, matched, duplicates, warnings, errors with row numbers). File history. |
