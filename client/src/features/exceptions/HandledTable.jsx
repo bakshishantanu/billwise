@@ -1,5 +1,5 @@
 import { Table, Text } from '@mantine/core';
-import { shareOf } from '../../shared/components/SkeletonRows.jsx';
+import { ColumnHeadings } from '../../shared/components/ColumnHeadings.jsx';
 import { WideTable } from '../../shared/components/WideTable.jsx';
 import { formatMoment } from '../../shared/format.js';
 import { nameOf, queueOf, refName } from './queues.js';
@@ -16,15 +16,7 @@ const COLUMNS = [
 export const HandledTable = ({ handled }) => (
   <WideTable label="Handled exceptions" minWidth={900}>
     <Table highlightOnHover>
-      <Table.Thead>
-        <Table.Tr>
-          {COLUMNS.map(({ label, width }) => (
-            <Table.Th key={label} w={shareOf(width, COLUMNS)}>
-              {label}
-            </Table.Th>
-          ))}
-        </Table.Tr>
-      </Table.Thead>
+      <ColumnHeadings columns={COLUMNS} />
       <Table.Tbody>
         {handled.map(({ kind, refId, item, note, handledBy, handledAt }) => (
           <Table.Tr key={`${kind}|${refId}`}>

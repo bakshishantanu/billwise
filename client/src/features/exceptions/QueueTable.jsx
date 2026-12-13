@@ -1,8 +1,9 @@
 import { Button, Stack, Table, Text } from '@mantine/core';
 import { Fragment } from 'react';
 import { ApproveLinks } from '../../shared/components/ApproveLinks.jsx';
+import { ColumnHeadings } from '../../shared/components/ColumnHeadings.jsx';
 import { OrderNumber } from '../../shared/components/OrderNumber.jsx';
-import { shareOf, SkeletonRows } from '../../shared/components/SkeletonRows.jsx';
+import { SkeletonRows } from '../../shared/components/SkeletonRows.jsx';
 import { WideTable } from '../../shared/components/WideTable.jsx';
 import { formatDate } from '../../shared/format.js';
 import { nameOf, quantity } from './queues.js';
@@ -134,15 +135,7 @@ export function QueueTable({ kind, label, items, onHandle }) {
   return (
     <WideTable label={label} minWidth={900}>
       <Table highlightOnHover>
-        <Table.Thead>
-          <Table.Tr>
-            {columns.map(({ label: heading, width, amount }) => (
-              <Table.Th key={heading} w={shareOf(width, columns)} ta={amount ? 'right' : undefined}>
-                {heading}
-              </Table.Th>
-            ))}
-          </Table.Tr>
-        </Table.Thead>
+        <ColumnHeadings columns={columns} />
         <Table.Tbody>
           {items
             ? items.map((item, index) => {
