@@ -10,20 +10,15 @@ const ImportId = z.object({ id: z.string().regex(/^[0-9a-f]{24}$/i, 'must be an 
 /**
  * Routes under /api/imports.
  * @param {{
- *   importShipmentFile: ReturnType<typeof import('../application/importShipmentFile.js').createImportShipmentFile>,
+ *   importShipmentFiles: ReturnType<typeof import('../application/importShipmentFiles.js').createImportShipmentFiles>,
  *   readImport: ReturnType<typeof import('../application/readImport.js').createReadImport>
  * } & Pick<ReturnType<typeof import('../application/importJobs.js').createImportJobs>, 'listImportJobs'>} imports
  */
-export function importRoutes({ importShipmentFile, readImport, listImportJobs }) {
+export function importRoutes({ importShipmentFiles, readImport, listImportJobs }) {
   const router = Router();
 
   router.post('/', receiveCsvFiles, async (req, res) => {
-    const results = [];
-    // One after the other, so jobs are queued in upload order.
-    for (const file of req.valid.files) {
-      results.push(await importShipmentFile({ ...file, uploadedBy: req.user.id }));
-    }
-    res.status(202).json(results);
+    res.status(202).json(await importShipmentFiles({ files: req.valid.files, uploadedBy: req.user.id }));
   });
 
   router.get('/', validate({ query: PageQuery }), async (req, res) => {

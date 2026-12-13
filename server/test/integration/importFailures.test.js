@@ -6,7 +6,7 @@ import { createMongoPurchaseOrders } from '../../src/modules/orders/adapters/mon
 import { parseShipmentCsv } from '../../src/modules/shipments/adapters/csvShipmentFile.js';
 import { createMongoShipmentFiles } from '../../src/modules/shipments/adapters/mongoShipmentFiles.js';
 import { createMongoShipmentLines } from '../../src/modules/shipments/adapters/mongoShipmentLines.js';
-import { createImportShipmentFile } from '../../src/modules/shipments/application/importShipmentFile.js';
+import { createImportShipmentFiles } from '../../src/modules/shipments/application/importShipmentFiles.js';
 import { createSerialQueue } from '../../src/modules/shipments/application/serialQueue.js';
 import { fixedClock } from '../../src/shared/clock.js';
 import { withTransaction } from '../../src/shared/db/withTransaction.js';
@@ -33,7 +33,7 @@ describe('imports that fail', () => {
    */
   async function importText(fileName, text) {
     const { imports } = api.useCases;
-    const { fileId } = await imports.importShipmentFile({ fileName, content: Buffer.from(text) });
+    const [{ fileId }] = await imports.importShipmentFiles({ files: [{ fileName, content: Buffer.from(text) }] });
     await imports.waitForImports();
     return imports.getImportJob(fileId);
   }
@@ -42,14 +42,19 @@ describe('imports that fail', () => {
 
   const auditEvents = () => api.connection.model('AuditEvent').find().lean();
 
+  const VALID_UPLOAD = {
+    files: [{ fileName: 'vega_2026-12-02.csv', content: Buffer.from(VALID) }],
+    uploadedBy: USER_IDS.billing,
+  };
+
   /**
-   * Imports a valid file through the real adapters, except for the given ports.
-   * @param {(real: import('../../src/modules/shipments/application/importShipmentFile.js').ImportPorts) =>
-   *   Partial<import('../../src/modules/shipments/application/importShipmentFile.js').ImportPorts>} replace
+   * The import on a queue of its own, through the real adapters except for the given ports.
+   * @param {(real: import('../../src/modules/shipments/application/importShipmentFiles.js').ImportPorts) =>
+   *   Partial<import('../../src/modules/shipments/application/importShipmentFiles.js').ImportPorts>} [replace]
    */
-  async function importWith(replace) {
+  function importsWith(replace = () => ({})) {
     const { connection } = api;
-    const queue = createSerialQueue({ onError: () => {} });
+    const queue = createSerialQueue({ capacity: 1, onError: () => {} });
     const real = {
       files: createMongoShipmentFiles(connection),
       lines: createMongoShipmentLines(connection),
@@ -63,14 +68,15 @@ describe('imports that fail', () => {
       clock: fixedClock(NOW),
       logger: silentLogger(),
     };
-    const importShipmentFile = createImportShipmentFile({ ...real, ...replace(real) });
-    const { fileId } = await importShipmentFile({
-      fileName: 'vega_2026-12-02.csv',
-      content: Buffer.from(VALID),
-      uploadedBy: USER_IDS.billing,
-    });
+    return { importShipmentFiles: createImportShipmentFiles({ ...real, ...replace(real) }), queue, files: real.files };
+  }
+
+  /** Imports a valid file and returns the finished job. @param {Parameters<typeof importsWith>[0]} replace */
+  async function importWith(replace) {
+    const { importShipmentFiles, queue, files } = importsWith(replace);
+    const [{ fileId }] = await importShipmentFiles(VALID_UPLOAD);
     await queue.idle();
-    return real.files.findById(fileId);
+    return files.findById(fileId);
   }
 
   it('reports broken quoting as a row error', async () => {
@@ -162,6 +168,43 @@ describe('imports that fail', () => {
     expect(job).toMatchObject({ status: 'completed', report: { counted: 1 }, error: null });
     expect(await api.shipmentLines()).toHaveLength(1);
     expect(await auditEvents()).toHaveLength(1);
+  });
+
+  it('refuses an upload the queue has no room for, storing nothing, and takes it once there is room', async () => {
+    const { importShipmentFiles, queue } = importsWith();
+    const others = queue.reserve(1);
+
+    await expect(importShipmentFiles(VALID_UPLOAD)).rejects.toMatchObject({
+      code: 'IMPORT_QUEUE_FULL',
+      status: 503,
+      message: 'Too many files are waiting to be imported. Nothing was uploaded; please try again in a minute.',
+    });
+    expect(await api.connection.model('ShipmentFile').countDocuments()).toBe(0);
+
+    others?.release();
+    expect(await importShipmentFiles(VALID_UPLOAD)).toMatchObject([{ status: 'queued' }]);
+    await queue.idle();
+  });
+
+  it('gives back the place of a file that was imported before', async () => {
+    const { importShipmentFiles, queue } = importsWith();
+    await importShipmentFiles(VALID_UPLOAD);
+    await queue.idle();
+
+    expect(await importShipmentFiles(VALID_UPLOAD)).toMatchObject([{ status: 'already_imported' }]);
+
+    expect(queue.reserve(1)).not.toBeNull();
+  });
+
+  it('gives back the place of a file that could not be recorded', async () => {
+    const lost = new Error('connection to 10.0.0.7 lost');
+    const { importShipmentFiles, queue } = importsWith(({ files }) => ({
+      files: { ...files, queue: vi.fn().mockRejectedValue(lost) },
+    }));
+
+    await expect(importShipmentFiles(VALID_UPLOAD)).rejects.toThrow(lost);
+
+    expect(queue.reserve(1)).not.toBeNull();
   });
 
   it('fails the jobs a restart left queued or processing, and no others', async () => {

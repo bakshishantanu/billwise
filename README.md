@@ -198,7 +198,7 @@ Each push runs all of these on GitHub, and also starts the Docker setup from not
 ## Known limits
 
 - **The audit log starts empty.** It keeps what users change. The demo data is loaded by a script, so it isn't in the log. Rejected files aren't either: they are in the import history.
-- **One server only.** The import queue lives in memory. If the server restarts during an import, that file is marked as failed and must be uploaded again.
+- **One server only.** The import queue lives in memory. If the server restarts during an import, that file is marked as failed and must be uploaded again. At most 30 files can wait at once; after that, uploads are refused until there is room.
 - **Made for dozens of orders, not thousands.** The order list works out every order before it filters.
 - **Sign-in lasts 8 hours and can't be cancelled earlier.** The token is kept in the browser tab, where a script on the page could read it. Billwise loads no scripts from other sites.
 - **Desktop first.** It works on a narrow screen, but isn't designed for phones.

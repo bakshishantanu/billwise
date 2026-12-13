@@ -52,7 +52,7 @@ import { createFindOwnPartNumber } from './modules/shipments/application/findOwn
 import { createFindShipmentLines } from './modules/shipments/application/findShipmentLines.js';
 import { createFindUnmatchedShipmentLines } from './modules/shipments/application/findUnmatchedShipmentLines.js';
 import { createImportJobs } from './modules/shipments/application/importJobs.js';
-import { createImportShipmentFile } from './modules/shipments/application/importShipmentFile.js';
+import { createImportShipmentFiles } from './modules/shipments/application/importShipmentFiles.js';
 import { createReadImport } from './modules/shipments/application/readImport.js';
 import { createSerialQueue } from './modules/shipments/application/serialQueue.js';
 import { approvalRoutes } from './modules/substitutions/adapters/approvalRoutes.js';
@@ -67,6 +67,9 @@ import { createErrorHandler, notFoundHandler } from './shared/http/errorHandler.
 import { createGuards } from './shared/http/guards.js';
 import { healthRouter } from './shared/http/health.js';
 import { limitPerMinute } from './shared/http/rateLimit.js';
+
+/** Files wait in memory, at most 2 MB each, so this is at most 60 MB: three full uploads. */
+const MAX_QUEUED_IMPORTS = 30;
 
 /** @typedef {ReturnType<typeof wireUseCases>} UseCases */
 
@@ -96,6 +99,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
   const shipmentFiles = createMongoShipmentFiles(connection);
   const shipmentLines = createMongoShipmentLines(connection);
   const importQueue = createSerialQueue({
+    capacity: MAX_QUEUED_IMPORTS,
     onError: (error) => logger.error({ err: error }, 'An import job could not record its result'),
   });
 
@@ -187,7 +191,7 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
       readToken: tokens.read,
     },
     imports: {
-      importShipmentFile: createImportShipmentFile({
+      importShipmentFiles: createImportShipmentFiles({
         files: shipmentFiles,
         lines: shipmentLines,
         parseFile: parseShipmentCsv,

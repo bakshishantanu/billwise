@@ -71,9 +71,8 @@ describe('/api/imports', () => {
   });
 
   it('writes no audit event for a rejected file, one imported before, or one no user uploaded', async () => {
-    await api.useCases.imports.importShipmentFile({
-      fileName: 'aravali_2026-12-01.csv',
-      content: await readFile(dataFile('seed/aravali_2026-12-01.csv')),
+    await api.useCases.imports.importShipmentFiles({
+      files: [{ fileName: 'aravali_2026-12-01.csv', content: await readFile(dataFile('seed/aravali_2026-12-01.csv')) }],
     });
     await api.useCases.imports.waitForImports();
     await api.upload('seed/aravali_2026-12-01.csv', 'demo/invalid/vega_2026-12-12.csv');
