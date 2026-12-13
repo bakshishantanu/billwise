@@ -76,3 +76,18 @@ One entry per development activity done with Code0, written while the work happe
   - Code0's automatic commit on the task was redone before pushing: it was not in conventional-commit form and included unrelated files (`e2e/screenshots/`, `.code0/tasks/`).
   - Accepted Code0's assumption that a header-only file is valid ("nothing shipped"), as the spec is silent.
 - **Outcome:** every malformed case on the list was already handled as the design says except very large quantities, which are now rejected. The import has a regression test per case.
+
+## Task 3 — Build F10, the purchasing exceptions queue (API + page)
+- **Date/time:** Sun 13 Dec 2026. First build in the early morning (its commits are from about 03:20–03:35 IST); review fixes later the same day.
+- **Goal:** build the exceptions module end to end. `GET /api/exceptions` works out six queues on every read, and `POST /api/exceptions/:kind/:refId/handle` marks an item handled with a note, for good. On the client, `/exceptions` has one tab per queue plus Handled. Billing figures are read only through billing's application functions.
+- **Code0 features used:** Plan mode (plan written, approved in the Code0 panel, run with "Run all", task by task with evidence); Code0's repository index (code search, find references, definitions) to read the billing and shipments modules before planning and to check who reads `listOrderFigures` before changing it; Git (work on the `code0/exceptions-module` branch). Agent CLI: Claude Code. The Code Graph check named in the task card was not run.
+- **Prompt:** the Task 3 prompt in [`code0-tasks.md`](code0-tasks.md#task-3-build-f10-the-purchasing-exceptions-queue-api--page), unchanged.
+- **What Code0 produced:**
+  - Server: a new `exceptions` module (domain / application / adapters). `listOrderFigures` (billing) and `findUnmatchedShipmentLines` (shipments) are the only ways in, wired in `app.js`. Acknowledgements are stored with a unique index on kind + refId; each one writes an audit event in the same transaction. Routes are behind `requirePermission('exceptions:manage')`.
+  - Client: the `/exceptions` page with counts on each tab, the "Mark handled" window with a required note, loading, empty and error states, and "Record approval" links to the substitution form.
+  - Tests: unit tests for the queues, supertest integration tests against the seed (SO-5004 line 2 cancelled but shipped, SO-5011 an unapproved substitute, the 12-04 outage row a duplicate, 404 / 409 / 422, two equal requests at once, permissions), client tests, and Playwright specs for the counts and for marking an item handled.
+- **What I checked myself:** *(fill in)*
+- **What I changed or rejected, and why:**
+  - Code0's automatic commits were redone before pushing: they were not in conventional-commit form, carried an attribution trailer, and swept an unrelated edit to this log into a feature commit.
+  - A review of the first build found 12 problems, all fixed test-first on the same branch. The main one: outstanding PO lines used the SO line's figures, so PO-7013:1 (all 4 UPS units arrived, as another part) showed as outstanding. Each PO line now uses its own ordered and arrived quantities, converted to its unit, and says which rows it could not convert. The seed shows 5 outstanding PO lines, not 6. Others: the shipped parts of an unapproved substitute now come from the engine's hold; gone items on the Handled tab are still named; types per kind; smaller functions; one shared status message; labelled "Mark handled" buttons; the seven tabs kept on one row.
+- **Outcome:** the exceptions page is built, with the queue figures derived on every read and a handled list that is never deleted.
