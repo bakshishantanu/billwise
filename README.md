@@ -51,6 +51,7 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 - **Exceptions.** What purchasing must sort out with suppliers, one tab per problem: goods shipped against a cancelled line, unapproved substitutes, shipment rows that match no PO line, over-shipments, duplicates, and PO lines still to come, by supplier. Mark an item handled with a note of what was done; it moves to the Handled tab and stays there.
 - **Invoices.** Check the invoice first; quantities can be lowered, never raised. Invoice numbers have no gaps, and a double-click can't create two.
 - **Customers.** Each customer's billing contact, notes and billing policy. Billing and the owner can change whether partial invoices are accepted, and the payment terms. What can be invoiced changes at once.
+- **Audit log.** Who changed what, and when, in one sentence each: invoices, substitute approvals, handled exceptions, billing policies and imported files. For billing and the owner. It can be filtered, never edited.
 - **Spreadsheet check.** Billwise against the old spreadsheet, with a cause for every rupee of difference.
 - **My orders.** Sales reps see whether their orders have shipped and been billed, and if not, why.
 
@@ -143,6 +144,7 @@ Everything is under `/api`, needs a token from `POST /api/auth/login`, and check
 | `GET /imports`, `GET /imports/:id` | File history; one report |
 | `GET /exceptions` | The six exception queues, worked out on each read, and what was handled |
 | `POST /exceptions/:kind/:refId/handle` | Mark one item handled, with a note |
+| `GET /audit` | Who changed what, newest first (`action`, `page`); read only |
 | `GET /spreadsheet-check` | Billwise against the old spreadsheet |
 | `GET /health` | Is the server up |
 
@@ -191,7 +193,7 @@ Each push runs all of these on GitHub, and also starts the Docker setup from not
 
 ## Known limits
 
-- **Not built yet:** a page to read the audit log. New invoices, approvals and changed billing policies are written to it.
+- **The audit log starts empty.** It keeps what users change. The demo data is loaded by a script, so it isn't in the log. Rejected files aren't either: they are in the import history.
 - **One server only.** The import queue lives in memory. If the server restarts during an import, that file is marked as failed and must be uploaded again.
 - **Made for dozens of orders, not thousands.** The order list works out every order before it filters.
 - **Sign-in lasts 8 hours and can't be cancelled earlier.** The token is kept in the browser tab, where a script on the page could read it. Billwise loads no scripts from other sites.
