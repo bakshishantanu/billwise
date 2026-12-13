@@ -57,11 +57,15 @@
 
 .bar {
   display: block;
-  min-width: 2px;
-  height: 0.875rem;
-  border: 1px solid var(--mantine-color-ink-8);
-  background: radial-gradient(circle, var(--mantine-color-ink-8) 1px, transparent 1.25px) 0 0 / 4px 4px;
-  border-radius: 0 4px 4px 0;
+  width: var(--share);
+  min-width: 4px;
+  height: 16px;
+  background: radial-gradient(circle, var(--mantine-color-ink-8) 1.2px, transparent 1.5px) 0 0 / 4px 4px;
+
+  /* Whole dots only: none is cut at the end. */
+  @supports (width: round(1px, 1px)) {
+    width: round(var(--share), 4px);
+  }
 
   /* Drawn from the left as the panel opens. The amount beside it doesn't wait. */
   @media (prefers-reduced-motion: no-preference) {
@@ -75,6 +79,7 @@
 
   [aria-pressed='true'] & {
     background: var(--mantine-color-ink-8);
+    border-radius: 0 4px 4px 0;
   }
 }
 

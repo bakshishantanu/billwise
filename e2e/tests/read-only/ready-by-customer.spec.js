@@ -40,7 +40,8 @@ for (const width of [390, 1280, 1440]) {
     await expect(section).not.toContainText('Deccan');
     const widths = await section.locator('[data-bar]').evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
     expect(widths).toEqual(widths.toSorted((a, b) => b - a));
-    expect(widths.at(-1) / widths[0]).toBeCloseTo(99_600 / 540_900, 2);
+    // To the nearest dot, which is 4 px.
+    expect(Math.abs(widths.at(-1) - (widths[0] * 99_600) / 540_900)).toBeLessThanOrEqual(4);
     expect(await fits(page)).toBe(true);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot(screenshot(`ready-by-customer-${width}`));

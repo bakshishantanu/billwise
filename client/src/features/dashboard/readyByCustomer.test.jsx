@@ -100,7 +100,7 @@ describe('ready to invoice, by customer', () => {
       'Bhima Water Testing Authority 2 orders ₹2,00,000.00',
       'Pune Municipal Labs 1 order ₹50,000.00',
     ]);
-    expect(rows.map((row) => row.querySelector('[data-bar]').style.width)).toEqual(['100%', '25%']);
+    expect(rows.map((row) => row.querySelector('[data-bar]').style.getPropertyValue('--share'))).toEqual(['100%', '25%']);
   });
 
   it('filters the orders by the customer that is clicked, and clears the filter on a second click', async () => {

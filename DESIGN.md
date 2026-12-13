@@ -219,7 +219,7 @@ No box, no stripes. Quiet headings over a rule, hairlines between rows, a light 
 Pairs of words and amounts, one per line, split by hairlines. Used where other products would use cards.
 
 ### Amount bars
-One bar per name, largest first, all from the same line: the name and its count, the bar, the amount at the right. A bar is an ink outline filled with dots, like the print on a cheque; the chosen one is solid ink, on the ink tint, with a tick whose place is kept free. Everything is written out, so there is no axis and no legend, and a switch shows the same figures as a table. The whole row is a button. Not green: green stays the mark of a status.
+One bar per name, largest first, all from the same line: the name and its count, the bar, the amount at the right. A bar is rows of ink dots, without an outline, like the print on a cheque; the chosen one is solid ink, on the ink tint, with a tick whose place is kept free. Everything is written out, so there is no axis and no legend, and a switch shows the same figures as a table. The whole row is a button. Not green: green stays the mark of a status.
 
 ### Panel behind a button
 Something to look up now and then, such as the amount bars, waits behind a small button with an icon, as high as the filters beside it. It opens under the mouse and closes once the mouse has left both; a click, a tap or Enter keeps it open until the next one, Escape, or a click elsewhere.
