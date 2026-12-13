@@ -18,6 +18,15 @@ describe('GET /api/dashboard', () => {
     expect(res.body).toEqual({
       billablePaise: 174_180_600, // ₹17,41,806.00
       readyOrders: 7,
+      billableByCustomer: [
+        { customer: { code: 'BHIMA', name: 'Bhima Water Testing Authority' }, amountPaise: 54_090_000, orders: 1 },
+        { customer: { code: 'INDRAYANI', name: 'Indrayani Public School Board' }, amountPaise: 27_780_200, orders: 1 },
+        { customer: { code: 'WGRC', name: 'Western Ghats Research Centre' }, amountPaise: 27_000_000, orders: 1 },
+        { customer: { code: 'SAHYADRI', name: 'Sahyadri General Hospital' }, amountPaise: 24_300_000, orders: 1 },
+        { customer: { code: 'KONKAN', name: 'Konkan Agricultural University' }, amountPaise: 16_660_400, orders: 1 },
+        { customer: { code: 'CCLIB', name: 'City Central Library' }, amountPaise: 14_390_000, orders: 1 },
+        { customer: { code: 'PUNEML', name: 'Pune Municipal Labs' }, amountPaise: 9_960_000, orders: 1 },
+      ],
       heldPaise: 119_380_000,
       unvaluedHolds: 0,
       heldByReason: [
@@ -27,6 +36,12 @@ describe('GET /api/dashboard', () => {
       ],
       invoicedThisMonthPaise: 34_650_300, // INV-1001 + INV-1002
     });
+  });
+
+  it('splits the billable total by customer without losing a paisa', async () => {
+    const { billablePaise, billableByCustomer } = (await api.signedIn('neha').get('/api/dashboard')).body;
+
+    expect(billableByCustomer.reduce((sum, { amountPaise }) => sum + amountPaise, 0)).toBe(billablePaise);
   });
 
   it('is not for sales reps', async () => {

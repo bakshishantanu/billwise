@@ -1,0 +1,16 @@
+/* Looks like what it is, something to click, without passing for a link to the customer. */
+.customer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  text-decoration: underline dotted var(--mantine-color-gray-5);
+  text-underline-offset: 0.25em;
+  border-radius: var(--mantine-radius-xs);
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

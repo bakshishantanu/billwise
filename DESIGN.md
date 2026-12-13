@@ -217,6 +217,9 @@ No box, no stripes. Quiet headings over a rule, hairlines between rows, a light 
 ### Ruled list
 Pairs of words and amounts, one per line, split by hairlines. Used where other products would use cards.
 
+### Amount bars
+One bar per name, largest first, all from the same line: the name and its count, the bar in a lighter ink, the amount at the right. Everything is written out, so there is no axis, no legend and nothing to hover for, and a switch shows the same figures as a table. The whole row is a button. The chosen one lies on the ink tint with a tick, whose place is kept free. Bars never grow or slide. They are ink, not green: green stays the mark of a status.
+
 ### Facts
 Short facts side by side, each under its quiet name, such as the customer's PO, the rep and the contact. They wrap; they are never put in boxes.
 

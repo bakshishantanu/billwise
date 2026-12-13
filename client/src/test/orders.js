@@ -31,6 +31,7 @@ export const orderList = (items) => ({ items, page: 1, pageSize: 20, total: item
 export const dashboard = {
   billablePaise: 9_960_000,
   readyOrders: 1,
+  billableByCustomer: [{ customer: { code: 'PUNEML', name: 'Pune Municipal Labs' }, amountPaise: 9_960_000, orders: 1 }],
   heldPaise: 2_260_000,
   unvaluedHolds: 0,
   heldByReason: [{ code: 'CANCELLED_BUT_SHIPPED', amountPaise: 2_260_000, orders: 1 }],

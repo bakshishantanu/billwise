@@ -44,7 +44,7 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 
 ## What it does
 
-- **Dashboard.** The total that can be invoiced, what is held and why, and every order with search, filters and sorting.
+- **Dashboard.** The total that can be invoiced, what is held and why, and every order with search, filters and sorting. A bar chart, or a table, shows which customer to invoice first; a click on a customer shows their orders.
 - **Order page.** Each line can be opened to see where its figures come from: the purchase order, every shipment row (with file and row number) and the invoices.
 - **Imports.** Upload up to ten supplier files. Each gets a report. One bad row rejects the whole file, so nothing is half imported.
 - **Substitute approvals.** When a customer agrees to another part than the one ordered, record who agreed and when. What shipped of it can then be invoiced. An approval can be revoked until its goods are invoiced.
@@ -131,7 +131,7 @@ Everything is under `/api`, needs a token from `POST /api/auth/login`, and check
 | Endpoint | Does |
 |---|---|
 | `POST /auth/login`, `GET /auth/me` | Sign in; who am I |
-| `GET /dashboard` | Totals, and what is held and why |
+| `GET /dashboard` | Totals, what is ready to invoice by customer, and what is held and why |
 | `GET /orders`, `GET /orders/:so` | Order list (`status`, `customer`, `rep`, `supplier`, `q`, `sort`, `page`); one order with its full trace |
 | `GET /orders/:so/invoice-preview` | What an invoice would contain |
 | `POST /invoices` | Create an invoice; needs an `Idempotency-Key` header |

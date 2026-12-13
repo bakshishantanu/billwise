@@ -2,9 +2,10 @@ import { Table } from '@mantine/core';
 import { useSearchParams } from 'react-router';
 import { useAddressSearch } from '../useAddressSearch.js';
 import { Changing } from './Changing.jsx';
+import { ColumnHeadings } from './ColumnHeadings.jsx';
 import { LoadError } from './LoadError.jsx';
 import { NoSuchPage } from './NoSuchPage.jsx';
-import { shareOf, SkeletonRows } from './SkeletonRows.jsx';
+import { SkeletonRows } from './SkeletonRows.jsx';
 import { TablePager } from './TablePager.jsx';
 import { WideTable } from './WideTable.jsx';
 
@@ -55,15 +56,7 @@ function TablePage({ data, label, columns, minWidth, empty, row }) {
     <>
       <WideTable label={label} minWidth={minWidth}>
         <Table highlightOnHover>
-          <Table.Thead>
-            <Table.Tr>
-              {columns.map(({ label, width, amount }) => (
-                <Table.Th key={label} w={shareOf(width, columns)} ta={amount ? 'right' : undefined}>
-                  {label}
-                </Table.Th>
-              ))}
-            </Table.Tr>
-          </Table.Thead>
+          <ColumnHeadings columns={columns} />
           <Table.Tbody>
             {data ? data.items.map((item) => row(item)) : <SkeletonRows rows={5} columns={columns} />}
           </Table.Tbody>

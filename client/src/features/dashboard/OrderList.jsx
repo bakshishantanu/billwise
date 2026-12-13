@@ -8,7 +8,7 @@ import { TablePager } from '../../shared/components/TablePager.jsx';
 import { ordersQuery } from '../../shared/queries.js';
 import { useAddressSearch } from '../../shared/useAddressSearch.js';
 import { OrderFilters } from './OrderFilters.jsx';
-import { changeSearch, hasFilters, nextSort, readSearch } from './orderSearch.js';
+import { changeSearch, clearSearch, hasFilters, nextSort, readSearch } from './orderSearch.js';
 import { OrderTable } from './OrderTable.jsx';
 
 /** @typedef {(changes: Record<string, string | null>, options?: import('react-router').NavigateOptions) => void} ChangeSearch */
@@ -28,7 +28,7 @@ export function OrderList() {
         <LoadError error={result.error} onRetry={result.refetch} />
       ) : (
         <Changing value={result.data}>
-          {(data) => <FoundOrders data={data} params={params} onChange={change} onShowAll={() => setParams({})} />}
+          {(data) => <FoundOrders data={data} params={params} onChange={change} onShowAll={() => setParams(clearSearch)} />}
         </Changing>
       )}
     </section>

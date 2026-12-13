@@ -18,17 +18,21 @@ export function createGetDashboard({ listSalesOrders, loadBillability, clock }) 
   };
 }
 
+/** @typedef {Pick<import('./loadBillability.js').OrderWithBillability, 'customer' | 'result' | 'invoices'>} OrderFigures */
+
 /**
- * @param {Array<Pick<import('./loadBillability.js').OrderWithBillability, 'result' | 'invoices'>>} orders
+ * @param {OrderFigures[]} orders
  * @param {string} month the month `invoicedThisMonthPaise` is about, YYYY-MM
  * @returns {import('./views.js').DashboardView}
  */
 export function summariseOrders(orders, month) {
   const totals = orders.map((order) => order.result.totals);
+  const ready = orders.filter((order) => order.result.totals.billablePaise > 0);
   const invoices = orders.flatMap((order) => order.invoices);
   return {
     billablePaise: sumPaise(totals.map((each) => each.billablePaise)),
-    readyOrders: totals.filter((each) => each.billablePaise > 0).length,
+    readyOrders: ready.length,
+    billableByCustomer: billableByCustomer(ready),
     heldPaise: sumPaise(totals.map((each) => each.heldPaise)),
     unvaluedHolds: totals.reduce((count, each) => count + each.unvaluedHolds, 0),
     heldByReason: heldByReason(orders.map((order) => order.result)),
@@ -37,6 +41,19 @@ export function summariseOrders(orders, month) {
     ),
   };
 }
+
+/**
+ * @param {OrderFigures[]} ready orders with anything billable
+ * @returns {import('./views.js').CustomerBillable[]}
+ */
+const billableByCustomer = (ready) =>
+  [...Map.groupBy(ready, (order) => order.customer.code).values()]
+    .map((orders) => ({
+      customer: { code: orders[0].customer.code, name: orders[0].customer.name },
+      amountPaise: sumPaise(orders.map((order) => order.result.totals.billablePaise)),
+      orders: orders.length,
+    }))
+    .toSorted((a, b) => b.amountPaise - a.amountPaise || a.customer.name.localeCompare(b.customer.name));
 
 /**
  * @param {import('../domain/index.js').OrderBillability[]} results
