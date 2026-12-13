@@ -3,6 +3,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { dataFile, startImportApp } from '../support/importHarness.js';
 import { USER_IDS } from '../support/testApp.js';
 
+const HEADER = 'file_date,supplier,shipment_id,ship_line,po_number,po_line,part_shipped,qty,uom,ship_date,carrier,tracking';
+
 describe('/api/imports', () => {
   /** @type {Awaited<ReturnType<typeof startImportApp>>} */
   let api;
@@ -141,6 +143,22 @@ describe('/api/imports', () => {
     expect((await api.shipmentLines())[0]).toMatchObject({ poNumber: 'PO-7999', matchStatus: 'unmatched' });
   });
 
+  it("stores a line on another supplier's PO as unmatched and never counts it", async () => {
+    const row = '2026-12-11,ARAVALI,ARV-1,1,PO-7005,1,CEN-MINI,4,EA,2026-12-10,Gati,T1';
+
+    const res = await api
+      .as('billing')
+      .post('/api/imports')
+      .attach('files', Buffer.from(`${HEADER}\n${row}\n`), 'aravali_2026-12-11.csv');
+    await api.useCases.imports.waitForImports();
+
+    expect(await api.job(res.body[0].fileId)).toMatchObject({
+      status: 'completed',
+      report: { rowsRead: 1, counted: 0, unmatched: [{ rowNumber: 2, poNumber: 'PO-7005', poLine: 1 }], errors: [] },
+    });
+    expect(await api.shipmentLines()).toMatchObject([{ supplier: 'ARAVALI', poNumber: 'PO-7005', matchStatus: 'unmatched' }]);
+  });
+
   it('refuses a request with a file that is not a CSV, and queues none of its files', async () => {
     const res = await api
       .as('billing')
@@ -183,13 +201,29 @@ describe('/api/imports', () => {
   });
 
   it('refuses a request without any file', async () => {
-    const res = await api.as('billing').post('/api/imports').field('note', 'no file here');
+    const res = await api.as('billing').post('/api/imports');
 
     expect(res.status).toBe(422);
     expect(res.body.error).toMatchObject({
       code: 'VALIDATION_FAILED',
       message: 'Choose at least one .csv file, sent in the field "files".',
     });
+  });
+
+  it('refuses a request with text fields next to its files, and queues none of them', async () => {
+    const res = await api
+      .as('billing')
+      .post('/api/imports')
+      .attach('files', dataFile('seed/aravali_2026-12-01.csv'))
+      .field('note', 'x');
+
+    expect(res.status).toBe(422);
+    expect(res.body.error).toEqual({
+      code: 'VALIDATION_FAILED',
+      message: 'Send only files, without any other form fields.',
+      details: [],
+    });
+    expect(await api.connection.model('ShipmentFile').countDocuments()).toBe(0);
   });
 
   it('refuses a file sent in another field', async () => {
