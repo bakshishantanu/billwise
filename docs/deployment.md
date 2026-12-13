@@ -13,6 +13,8 @@ One [Render](https://render.com) service runs the Docker image: the API, which a
 
 A merge into `main` goes live by itself: GitHub runs the checks, and Render deploys the commit only if they all pass. If the new version doesn't answer on `/api/health`, Render keeps the old one running.
 
+A change to `render.yaml` is the exception: Render applies it right after the merge, without waiting. So merge one only when the pull request's own checks have passed.
+
 ## Setting it up
 
 1. **Atlas: the database.** Create a free cluster, in a region near Render's (Singapore).
