@@ -2,7 +2,7 @@ import { auditEventModel } from './auditEventModel.js';
 
 /**
  * @param {import('mongoose').Connection} connection
- * @returns {import('../application/recordAuditEvent.js').AuditEvents}
+ * @returns {import('../application/ports.js').AuditEvents}
  */
 export function createMongoAuditEvents(connection) {
   const AuditEvent = auditEventModel(connection);

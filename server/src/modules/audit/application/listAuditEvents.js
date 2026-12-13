@@ -1,18 +1,18 @@
 /**
  * An audit event as the API answers it.
- * @typedef {Omit<import('./recordAuditEvent.js').StoredAuditEvent, 'actorId'> & { actor: { id: string, name: string } }} AuditEventView
+ * @typedef {Omit<import('./ports.js').StoredAuditEvent, 'actorId'> & { actor: { id: string, name: string } }} AuditEventView
  */
 
 /**
  * Reads the audit log, a page at a time, with the names of the people in it.
  * @param {{
- *   auditEvents: Pick<import('./recordAuditEvent.js').AuditEvents, 'list'>,
+ *   auditEvents: Pick<import('./ports.js').AuditEvents, 'list'>,
  *   findUserNames: (ids: string[]) => Promise<Map<string, string>>
  * }} deps
  */
 export function createListAuditEvents({ auditEvents, findUserNames }) {
   /**
-   * @param {import('./recordAuditEvent.js').AuditEventQuery} query
+   * @param {import('./ports.js').AuditEventQuery} query
    * @returns {Promise<{ items: AuditEventView[], total: number }>}
    */
   return async (query) => {

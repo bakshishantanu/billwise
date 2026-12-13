@@ -92,19 +92,7 @@ export function createImportShipmentFile({
       await files.complete(fileId, report, session);
       // A script loads the demo files: nobody did that, so there is nothing to log.
       if (uploadedBy !== null) {
-        const { rowsRead, counted } = report;
-        const duplicatesIgnored = report.duplicatesIgnored.length;
-        await recordAuditEvent(
-          {
-            actorId: uploadedBy,
-            action: 'import.completed',
-            entity: 'import',
-            entityId: fileName,
-            before: null,
-            after: { supplier, fileDate, rowsRead, counted, duplicatesIgnored },
-          },
-          session,
-        );
+        await recordAuditEvent(importCompleted({ uploadedBy, fileName, supplier, fileDate, report }), session);
       }
     });
   }
@@ -137,3 +125,17 @@ export function createImportShipmentFile({
     return { fileName, fileId, status: 'queued' };
   };
 }
+
+/**
+ * The audit event of an import: its counts, not the whole report.
+ * @param {{ uploadedBy: string, fileName: string, supplier: string, fileDate: string, report: import('./ports.js').ImportReport }} done
+ * @returns {import('../../audit/application/ports.js').AuditEvent}
+ */
+const importCompleted = ({ uploadedBy, fileName, supplier, fileDate, report: { rowsRead, counted, duplicatesIgnored } }) => ({
+  actorId: uploadedBy,
+  action: 'import.completed',
+  entity: 'import',
+  entityId: fileName,
+  before: null,
+  after: { supplier, fileDate, rowsRead, counted, duplicatesIgnored: duplicatesIgnored.length },
+});
