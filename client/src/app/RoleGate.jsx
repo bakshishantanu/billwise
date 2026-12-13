@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Navigate, useOutletContext } from 'react-router';
+import { BackLink } from './BackLink.jsx';
 import { startPath } from './pages.js';
 import { MessagePage } from './MessagePage.jsx';
 
@@ -18,7 +19,12 @@ export function RoleGate({ page }) {
     };
   }, [page.label]);
   if (page.roles.includes(role)) {
-    return <page.Component />;
+    return (
+      <>
+        <BackLink page={page} role={role} />
+        <page.Component />
+      </>
+    );
   }
   if (page.path === '/') {
     return <Navigate to={startPath(role)} replace />;

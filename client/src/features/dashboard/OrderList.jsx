@@ -1,12 +1,12 @@
 import { Button, Group, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router';
 import { Changing } from '../../shared/components/Changing.jsx';
 import { LoadError } from '../../shared/components/LoadError.jsx';
 import { NoSuchPage } from '../../shared/components/NoSuchPage.jsx';
 import { Nothing } from '../../shared/components/Nothing.jsx';
 import { TablePager } from '../../shared/components/TablePager.jsx';
 import { ordersQuery } from '../../shared/queries.js';
+import { useAddressSearch } from '../../shared/useAddressSearch.js';
 import { OrderFilters } from './OrderFilters.jsx';
 import { changeSearch, hasFilters, nextSort, readSearch } from './orderSearch.js';
 import { OrderTable } from './OrderTable.jsx';
@@ -15,12 +15,11 @@ import { OrderTable } from './OrderTable.jsx';
 
 /** The sales orders, searched, filtered, sorted and paged by what the address says. */
 export function OrderList() {
-  const [params, setParams] = useSearchParams();
+  const [params, setParams] = useAddressSearch();
   const result = useQuery(ordersQuery(readSearch(params)));
 
   /** @type {ChangeSearch} */
-  const change = (changes, options) =>
-    setParams((current) => changeSearch(current, changes), { preventScrollReset: true, ...options });
+  const change = (changes, options) => setParams((current) => changeSearch(current, changes), options);
 
   return (
     <section aria-label="Sales orders">
@@ -29,7 +28,7 @@ export function OrderList() {
         <LoadError error={result.error} onRetry={result.refetch} />
       ) : (
         <Changing value={result.data}>
-          {(data) => <FoundOrders data={data} params={params} onChange={change} onShowAll={() => setParams({}, { preventScrollReset: true })} />}
+          {(data) => <FoundOrders data={data} params={params} onChange={change} onShowAll={() => setParams({})} />}
         </Changing>
       )}
     </section>

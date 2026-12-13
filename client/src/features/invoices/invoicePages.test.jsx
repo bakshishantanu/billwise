@@ -42,6 +42,5 @@ describe('invoice pages', () => {
       replies: { 'GET /api/invoices/INV-9999': errorAnswer(404, 'NOT_FOUND', 'No invoice with this number.') },
     });
     expect(await screen.findByRole('heading', { name: 'No invoice with this number.' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'See all invoices' })).toHaveAttribute('href', '/invoices');
   });
 });

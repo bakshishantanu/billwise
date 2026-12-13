@@ -1,5 +1,6 @@
 import { Table } from '@mantine/core';
 import { useSearchParams } from 'react-router';
+import { useAddressSearch } from '../useAddressSearch.js';
 import { Changing } from './Changing.jsx';
 import { LoadError } from './LoadError.jsx';
 import { NoSuchPage } from './NoSuchPage.jsx';
@@ -32,7 +33,7 @@ export const PagedTable = ({ result: { data, error, refetch }, ...list }) =>
 
 /** @param {any} props as of `PagedTable`, with the `data` to show: none while it loads */
 function TablePage({ data, label, columns, minWidth, empty, row }) {
-  const [, setParams] = useSearchParams();
+  const [, setParams] = useAddressSearch();
   if (data?.total === 0) {
     return empty;
   }
@@ -57,7 +58,7 @@ function TablePage({ data, label, columns, minWidth, empty, row }) {
           </Table.Tbody>
         </Table>
       </WideTable>
-      {data && <TablePager {...data} onChange={(page) => setParams({ page: String(page) }, { preventScrollReset: true })} />}
+      {data && <TablePager {...data} onChange={(page) => setParams({ page: String(page) })} />}
     </>
   );
 }

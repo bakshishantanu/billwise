@@ -12,7 +12,7 @@ import { OrderMoney } from './OrderMoney.jsx';
 export function OrderPage() {
   const { so } = useParams();
   return (
-    <RecordPage query={orderQuery(so)} skeleton={<OrderSkeleton />} back={{ to: '/', label: 'See all orders' }}>
+    <RecordPage query={orderQuery(so)} skeleton={<OrderSkeleton />}>
       {(order) => <Order order={order} />}
     </RecordPage>
   );

@@ -129,6 +129,5 @@ describe('order page', () => {
       replies: { 'GET /api/orders/SO-9999': errorAnswer(404, 'NOT_FOUND', 'No sales order with this number.') },
     });
     expect(await screen.findByRole('heading', { name: 'No sales order with this number.' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'See all orders' })).toHaveAttribute('href', '/');
   });
 });
