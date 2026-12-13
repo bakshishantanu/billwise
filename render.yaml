@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# The live demo on Render. How to set it up: docs/deployment.md.
+services:
+  - type: web
+    name: billwise
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    # Deploys a commit on main only after its GitHub checks pass.
+    autoDeployTrigger: checksPass
+    dockerCommand: sh server/seed/start.sh
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Asked for once, when the service is created.
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://billwise.onrender.com
+      # Cloudflare and Render's own proxies. docs/deployment.md says how to check the number.
+      - key: TRUST_PROXY_HOPS
+        value: "3"

@@ -28,7 +28,8 @@ export async function startTestApp(dbName, { clock = fixedClock(NOW) } = {}) {
   const config = testConfig();
   const useCases = wireUseCases({ connection, logger, jwtSecret: config.jwtSecret, clock });
   await prepareCollections(connection);
-  const newApp = () => createApp({ config, logger, isDbUp: async () => true, useCases });
+  /** @param {Record<string, string>} [env] settings that differ from the test ones */
+  const newApp = (env) => createApp({ config: testConfig(env), logger, isDbUp: async () => true, useCases });
   const app = newApp();
 
   const tokens = createJwtTokens({ secret: config.jwtSecret, clock });

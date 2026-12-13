@@ -246,3 +246,4 @@ The [Code0 log](docs/code0-log.md) has the prompt, the result, and what was chan
 - [Glossary](docs/GLOSSARY.md): what each word means in Billwise
 - [Decision records](docs/adr): what was chosen, and why
 - [Interface design](DESIGN.md): colours, type and motion
+- [Deployment](docs/deployment.md): running a live demo on Render and MongoDB Atlas

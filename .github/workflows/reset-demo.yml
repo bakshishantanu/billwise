@@ -1,0 +1,31 @@
+name: Reset the live demo
+
+# Anyone can change the live demo, so it gets its first data back every night.
+on:
+  schedule:
+    - cron: "30 21 * * *" # 03:00 in India
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reset:
+    name: Delete all data and load the demo data
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MONGO_URI: ${{ secrets.DEMO_MONGO_URI }}
+      # The settings check asks for one. The reset signs nothing with it.
+      JWT_SECRET: not-used-by-the-reset-0123456789
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev -w server
+      - run: npm run seed:reset
+        if: env.MONGO_URI != ''
+      - run: echo "::notice::The secret DEMO_MONGO_URI is not set, so nothing was reset."
+        if: env.MONGO_URI == ''

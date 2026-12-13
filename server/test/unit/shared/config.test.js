@@ -11,6 +11,15 @@ describe('loadConfig', () => {
     expect(config.nodeEnv).toBe('test');
   });
 
+  it('trusts no proxy unless told how many there are', () => {
+    expect(loadConfig(testEnv()).trustProxyHops).toBe(0);
+    expect(loadConfig(testEnv({ TRUST_PROXY_HOPS: '3' })).trustProxyHops).toBe(3);
+  });
+
+  it('rejects a TRUST_PROXY_HOPS that is not a number', () => {
+    expect(() => loadConfig(testEnv({ TRUST_PROXY_HOPS: 'true' }))).toThrow(/TRUST_PROXY_HOPS/);
+  });
+
   it('rejects a missing MONGO_URI with a message naming the variable', () => {
     expect(() => loadConfig(testEnv({ MONGO_URI: undefined }))).toThrow(/MONGO_URI/);
   });

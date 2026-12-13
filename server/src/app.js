@@ -226,6 +226,8 @@ export function wireUseCases({ connection, logger, jwtSecret, clock = systemCloc
 export function createApp({ config, logger, isDbUp, useCases, clientDist }) {
   const app = express();
   app.disable('x-powered-by');
+  // Behind a proxy, the rate limits need the visitor's address instead of the proxy's.
+  app.set('trust proxy', config.trustProxyHops);
   app.use(helmet());
   app.use(cors({ origin: config.corsOrigins }));
   app.use(express.json({ limit: '100kb' }));
