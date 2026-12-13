@@ -8,7 +8,7 @@ Meridian Lab Supply (a fictional reseller) sells lab and IT equipment that its s
 
 Billwise does that check. It matches the shipment files against sales orders, purchase orders and past invoices, and shows what can be invoiced right now. Everything it holds back has a reason in plain words, an amount, and someone who acts next.
 
-![Neha uploads a supplier file, a held order becomes ready, and she invoices it](docs/images/demo.gif)
+![Neha sees what can be invoiced and why one order is held, uploads a supplier file, invoices the order, and finds it all in the audit log](docs/images/demo.gif)
 
 ## Try it
 
@@ -55,15 +55,17 @@ More files to try, in [`data/demo/`](data/demo): `aravali_2026-12-11.csv` is acc
 - **Spreadsheet check.** Billwise against the old spreadsheet, with a cause for every rupee of difference.
 - **My orders.** Sales reps see whether their orders have shipped and been billed, and if not, why.
 
-| Where a figure comes from | Spreadsheet check |
+| The dashboard | Whom to invoice first |
 |---|---|
-| ![SO-5002: the resent shipment is marked as a duplicate and ignored](docs/images/order-trace.png) | ![The old spreadsheet and Billwise side by side](docs/images/spreadsheet-check.png) |
-| <p align="center"><strong>An order on hold</strong></p> | <p align="center"><strong>An invoice, created</strong></p> |
-| ![SO-5001: the customer does not accept partial invoices](docs/images/order-on-hold.png) | ![Invoice INV-1003](docs/images/invoice-created.png) |
-| <p align="center"><strong>The dashboard</strong></p> | <p align="center"><strong>Recording a substitute approval</strong></p> |
-| ![What can be invoiced now, what is held and why, and every sales order](docs/images/dashboard.png) | ![The customer of SO-5011 agrees to another UPS than the one ordered](docs/images/substitute-approval.png) |
-| <p align="center"><strong>Exceptions, for purchasing</strong></p> | <p align="center"><strong>A supplier file, uploaded</strong></p> |
-| ![PO lines still to come, by supplier, each with a button to mark it handled](docs/images/exceptions.png) | ![The report on one supplier file, above the list of all files](docs/images/supplier-file.png) |
+| ![What can be invoiced now, what is held and why, and every sales order](docs/images/dashboard.png) | ![The chart of what is ready to invoice, by customer, largest amount first](docs/images/ready-by-customer.png) |
+| <p align="center"><strong>An order on hold</strong></p> | <p align="center"><strong>Where a figure comes from</strong></p> |
+| ![SO-5001: the customer does not accept partial invoices](docs/images/order-on-hold.png) | ![SO-5002: the resent shipment is marked as a duplicate and ignored](docs/images/order-trace.png) |
+| <p align="center"><strong>A supplier file, uploaded</strong></p> | <p align="center"><strong>An invoice, created</strong></p> |
+| ![The report on one supplier file, above the list of all files](docs/images/supplier-file.png) | ![Invoice INV-1003](docs/images/invoice-created.png) |
+| <p align="center"><strong>Recording a substitute approval</strong></p> | <p align="center"><strong>Exceptions, for purchasing</strong></p> |
+| ![The customer of SO-5011 agrees to another UPS than the one ordered](docs/images/substitute-approval.png) | ![PO lines still to come, by supplier, each with a button to mark it handled](docs/images/exceptions.png) |
+| <p align="center"><strong>Spreadsheet check</strong></p> | <p align="center"><strong>Audit log</strong></p> |
+| ![The old spreadsheet and Billwise side by side](docs/images/spreadsheet-check.png) | ![Who changed what, and when: invoices, imports, an approval, a handled exception and a billing policy](docs/images/audit-log.png) |
 
 ### The billing rules
 
