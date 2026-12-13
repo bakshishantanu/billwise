@@ -21,3 +21,21 @@ test('signing in through the form opens the dashboard, and signing out closes it
   await page.goto('/');
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test('a link opens its page after signing in; after signing out, the next user starts on the dashboard', async ({ page }) => {
+  /** @param {RegExp} name */
+  const signInAs = async (name) => {
+    await page.getByRole('button', { name: 'Demo accounts' }).click();
+    await page.getByRole('button', { name }).click();
+    await page.getByRole('button', { name: 'Sign in' }).click();
+  };
+  await page.goto('/customers/DECCAN');
+  await signInAs(/Neha Kulkarni/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Deccan Institute of Science' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await signInAs(/Vikram Rao/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.getByText('Vikram Rao')).toBeVisible();
+});

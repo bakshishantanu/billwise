@@ -9,11 +9,11 @@ const STORAGE_KEY = 'billwise.token';
 /**
  * @typedef {object} Session
  * @property {string | null} token
- * @property {boolean} expired true when the server ended it, false when the user signed out
+ * @property {'signed out' | 'expired' | null} ended how the last one ended: by the user, or by the server; null when there is one, or was none since the page loaded
  */
 
 /** @type {Session} */
-let session = { token: sessionStorage.getItem(STORAGE_KEY), expired: false };
+let session = { token: sessionStorage.getItem(STORAGE_KEY), ended: null };
 
 /** @type {Set<() => void>} */
 const listeners = new Set();
@@ -34,10 +34,10 @@ function change(next) {
 export const getSession = () => session;
 
 /** @param {string} token */
-export const startSession = (token) => change({ token, expired: false });
+export const startSession = (token) => change({ token, ended: null });
 
 /** The user signs out. */
-export const endSession = () => change({ token: null, expired: false });
+export const endSession = () => change({ token: null, ended: 'signed out' });
 
 /**
  * The server refused a token. A late answer about an earlier session must not
@@ -46,7 +46,7 @@ export const endSession = () => change({ token: null, expired: false });
  */
 export function expireSession(token) {
   if (token === session.token) {
-    change({ token: null, expired: true });
+    change({ token: null, ended: 'expired' });
   }
 }
 
