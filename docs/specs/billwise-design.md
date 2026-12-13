@@ -30,7 +30,7 @@ Billwise is a MERN application. It reconciles supplier shipment CSVs against sal
 
 ## 3. Constraints
 
-- **Stack:** MongoDB, Express, React, Node. **JavaScript (ES modules)**, not TypeScript (ADR-0002). Shapes are checked with zod at the edges, JSDoc typedefs in the domain, and tests in the core.
+- **Stack:** MongoDB, Express, React, Node. **JavaScript (ES modules)**, not TypeScript (ADR-0002). Shapes are checked at the edges (zod for HTTP requests and the environment, plain functions for CSV rows, §7.2), with JSDoc typedefs in the domain, and tests in the core.
 - **Code0** (v2.3.0) is a VS Code workspace that runs an agent CLI of the user's choice (here: **Claude Code**) and adds repository indexing, Code Graph, Feature Mapping, context-aware Chat, a Git view and plans (Auto Mode). It needs a connected, indexed repository. Some of the work is done in Code0 and logged (§12, ADR-0008).
 - **Workflow:** tests first (TDD) for backend and domain code; frontend checked with Playwright flows that assert on page content and save screenshots (ADR-0009). Short feature branches, merged to `main` through pull requests. Each Code0 task has its own `code0/…` branch.
 - **Review:** every core module (engine, import, invoices, spreadsheet check) is reviewed before the next one builds on it.
@@ -39,7 +39,7 @@ Billwise is a MERN application. It reconciles supplier shipment CSVs against sal
 
 | Option | Trade-off | Verdict |
 |---|---|---|
-| **Modular monolith, hexagonal inside each module** | Same folder shape in every module. Use cases receive their repositories as parameters. In-memory fakes exist **only for billing and shipments** (the logic-heavy modules); thin modules are tested through the API. Each business area is one folder to read and explain. (ADR-0001) | **Chosen** |
+| **Modular monolith, hexagonal inside each module** | Same folder shape in every module. Use cases receive their repositories as parameters. The rules are pure functions, unit-tested without a database; thin modules are tested through the API. Each business area is one folder to read and explain. (ADR-0001) | **Chosen** |
 | Plain layered (routes → controllers → services → models) + separate rules folder | Fastest and most familiar. Services call Mongoose directly, so most tests need a DB, and logic drifts into controllers. Weaker on code quality and testability. | Rejected |
 | Whole-app hexagonal, no modules | Clear core, but seven business areas mixed in three folders. Harder to explain per area and to work per feature/worktree. | Rejected |
 | Microservices / SOA | Breaks the single invoice transaction; brings back the infrastructure we cut. | Dropped early |
@@ -60,7 +60,7 @@ Billwise is a MERN application. It reconciles supplier shipment CSVs against sal
 | 6 | UI kit | **Mantine**, current major at install time (core, dropzone, notifications, form). |
 | 7 | Dataset | Fixed in §9 with exact numbers. |
 | 8 | Demo | Screenshots of each flow (saved by the Playwright flows) + one short GIF of Flow A. A hosted demo is out of scope. |
-| 9 | Architecture | Modular monolith, hexagonal per module, fakes only where there is logic (§6, ADR-0001). |
+| 9 | Architecture | Modular monolith, hexagonal per module, rules unit-tested without a database (§6, ADR-0001). |
 | 10 | CI | GitHub Actions on push: unit + integration + golden tests on Node 24; Playwright Chromium too only if the job stays under 5 min. Badge in README. |
 | 11 | Repo docs | The PRD lives in the repo at `docs/PRD.md`; specs at `docs/specs/`; glossary `docs/GLOSSARY.md`; ADRs `docs/adr/`. |
 
@@ -92,7 +92,7 @@ billwise/                      (repo root)
         exceptions/  derived queues + "handled" acknowledgements (F10)
         audit/       AuditEvents port + mongo adapter; GET log (F13)
     seed/seed.js               loads data/seed; historic shipment files go through ImportShipmentFile (proves the pipeline). Flags: `--if-empty` (Docker start), `npm run seed:reset` (fresh demo)
-    test/                      unit (domain), integration (API + memory replset), golden; fakes/ only for billing and shipments ports
+    test/                      unit (domain), integration (API + memory replset), golden; setup/, support/ and fixtures/ for shared test code and files
   client/src/
     app/ (router, query client, auth context, layout with role-based nav)
     features/ auth, dashboard, orders, invoices, imports, exceptions, customers, spreadsheet-check, audit, my-orders
@@ -102,7 +102,7 @@ billwise/                      (repo root)
 ```
 
 ### 6.2 Dependency rule
-`domain` imports nothing outside itself (no Mongoose, Express or Date.now). `application` imports its own domain and **ports**, which are plain objects passed in. Ports are documented with JSDoc typedefs. In-memory fakes under `test/fakes` exist only for the **billing** and **shipments** ports; thin modules (auth, catalog, orders, substitutions, exceptions, audit) are tested through the API on the memory replica set. `adapters` import Express or Mongoose and call use cases. Modules talk to each other only through application functions. For example, billing reads orders through an `OrderReader` port wired in `app.js`, never another module's Mongoose models. The time comes from an injected `clock`.
+`domain` imports nothing outside itself (no Mongoose, Express or Date.now). `application` imports its own domain and **ports**, which are plain objects passed in. Ports are documented with JSDoc typedefs. There is no shared set of in-memory fakes: the few billing use cases with unit tests get small stand-ins for their ports, written inside the test. The import use case and the thin modules (auth, catalog, orders, substitutions, exceptions, audit) are tested against the memory replica set, mostly through the API. `adapters` import Express or Mongoose and call use cases. Modules talk to each other only through application functions. For example, billing reads orders through an `OrderReader` port wired in `app.js`, never another module's Mongoose models. The time comes from an injected `clock`.
 
 ### 6.3 Data model (Mongoose)
 Lines are embedded where they are owned by one parent (SO, PO, Invoice). Shipment lines get their own collection because of their volume and their indexes.
@@ -177,7 +177,7 @@ Order level:
 - All suppliers share one CSV header (PRD §11.4), checked exactly (order-insensitive, trimmed).
 - The file name must be `<supplierCode>_<YYYY-MM-DD>.csv`, in lowercase, e.g. `aravali_2026-12-11.csv`. Its supplier and date must match every row's `supplier` and `file_date`.
 - Per-supplier differences live in the supplier record (`partPrefix`), not in separate parsers.
-- **Row validation (zod):** required fields; `qty` a positive integer, at most 1,000,000 (a larger one is a row error: "qty is more than 1,000,000; please check it."); dates valid ISO; `uom` non-empty. Any row error **rejects the whole file**: nothing is imported, and the report lists every bad row number with its message.
+- **Row validation (plain functions in `shipments/domain/rowSchema.js`):** required fields; `qty` a positive integer, at most 1,000,000 (a larger one is a row error: "qty is more than 1,000,000; please check it."); dates valid ISO; `uom` non-empty. Any row error **rejects the whole file**: nothing is imported, and the report lists every bad row number with its message.
 - **Data warnings** don't reject the file. The rows are stored, flagged and counted in the report: a PO or PO line that is unknown or belongs to another supplier (`UNMATCHED_SHIPMENT`), unknown unit, part mismatch, over-shipment, duplicate.
 
 ### 7.3 Import job (F3)
@@ -383,7 +383,7 @@ Each task's log entry has the date, goal, Code0 features used, prompt, what Code
 3. Vocabulary split into **line status / hold / flag / warning**; `UNMATCHED_SHIPMENT` is shipment-level only.
 4. Imports run in **one in-process serial queue**; single API instance is a stated limitation.
 5. Spreadsheet check uses the sheet's **as-of date** instead of a `source: 'seed'` flag; `POLICY_HOLD` / `SUBSTITUTE_REVOKED` extra reasons removed.
-6. In-memory fakes only for **billing and shipments**.
+6. In-memory fakes only for **billing and shipments** (in the end none were built, §6.2).
 7. E2E asserts on **DOM text, not pixels**; pixel checks opt-in; e2e and integration tests need no Docker.
 8. Docker: healthcheck initiates `rs0`; app runs `seed --if-empty`; `seed:reset` script.
 9. Invoice commit returns **409 `BILLABLE_CHANGED`** with a fresh preview; modal regenerates the key, locks quantities for no-partial customers, disables the button with a reason.
