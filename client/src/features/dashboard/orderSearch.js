@@ -1,20 +1,45 @@
 /**
  * The order table's filters, sort and page live in the address, named as in
- * `GET /api/orders`, so Back and a shared link work.
+ * `GET /api/orders`, so Back and a shared link work. `view` is the dashboard's
+ * own: how it shows the customers to invoice. No change to the orders takes it away.
  */
 
 /** @typedef {import('../../../../server/src/modules/billing/application/views.js').OrderListItem} OrderListItem */
+/** @typedef {'chart' | 'table'} CustomerView */
 /** @typedef {'soNumber' | 'customer' | 'billable' | 'held' | 'outstanding'} SortField the sorts the API accepts */
 
 const FILTERS = ['status', 'customer', 'rep', 'supplier', 'q'];
-const KNOWN = new Set([...FILTERS, 'sort', 'page']);
+const VIEW = 'view';
+const API_KEYS = new Set([...FILTERS, 'sort', 'page']);
+const ALL_KEYS = new Set([...API_KEYS, VIEW]);
 const AMOUNTS = new Set(['billable', 'held', 'outstanding']);
 
+/** Only these keys, where they say something. @param {URLSearchParams} params @param {Set<string>} keys */
+const pick = (params, keys) => new URLSearchParams([...params].filter(([key, value]) => keys.has(key) && value));
+
+/** The part of the address the API understands. @param {URLSearchParams} params */
+export const readSearch = (params) => pick(params, API_KEYS);
+
+/** @param {URLSearchParams} params @returns {CustomerView} */
+export const readView = (params) => (params.get(VIEW) === 'table' ? 'table' : 'chart');
+
 /**
- * The part of the address the API understands.
+ * Leaves the orders as they are, on the page they are on.
  * @param {URLSearchParams} params
+ * @param {CustomerView} view the chart is what one gets without asking
  */
-export const readSearch = (params) => new URLSearchParams([...params].filter(([key, value]) => KNOWN.has(key) && value));
+export function changeView(params, view) {
+  const next = new URLSearchParams(params);
+  if (view === 'chart') {
+    next.delete(VIEW);
+  } else {
+    next.set(VIEW, view);
+  }
+  return next;
+}
+
+/** Every order again, in the first order. @param {URLSearchParams} params */
+export const clearSearch = (params) => pick(params, new Set([VIEW]));
 
 /** @param {URLSearchParams} params */
 export const hasFilters = (params) => FILTERS.some((key) => params.get(key));
@@ -24,7 +49,7 @@ export const hasFilters = (params) => FILTERS.some((key) => params.get(key));
  * @param {Record<string, string | null>} changes null or "" takes a key away; anything but a page change goes back to page 1
  */
 export function changeSearch(params, changes) {
-  const next = readSearch(params);
+  const next = pick(params, ALL_KEYS);
   next.delete('page');
   for (const [key, value] of Object.entries(changes)) {
     if (value && !(key === 'page' && value === '1')) {

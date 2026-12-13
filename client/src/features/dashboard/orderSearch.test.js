@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { orderItem } from '../../test/orders.js';
-import { changeSearch, filterChoices, hasFilters, nextSort, readSearch } from './orderSearch.js';
+import { changeSearch, changeView, clearSearch, filterChoices, hasFilters, nextSort, readSearch } from './orderSearch.js';
 
 const params = (text) => new URLSearchParams(text);
 
@@ -28,6 +28,25 @@ describe('changing the address', () => {
   it('keeps the filters when the page changes, and leaves out page 1', () => {
     expect(changeSearch(params('rep=u1'), { page: '2' }).toString()).toBe('rep=u1&page=2');
     expect(changeSearch(params('rep=u1&page=2'), { page: '1' }).toString()).toBe('rep=u1');
+  });
+});
+
+describe('the view in the address', () => {
+  it('is not for the orders API, nor a filter', () => {
+    expect(readSearch(params('view=table&rep=u1')).toString()).toBe('rep=u1');
+    expect(hasFilters(params('view=table'))).toBe(false);
+  });
+
+  it('stays when the orders are filtered, sorted, paged or all shown again', () => {
+    expect(changeSearch(params('view=table'), { status: 'BILLED' }).toString()).toBe('view=table&status=BILLED');
+    expect(changeSearch(params('view=table'), { sort: '-held' }).toString()).toBe('view=table&sort=-held');
+    expect(changeSearch(params('view=table'), { page: '2' }).toString()).toBe('view=table&page=2');
+    expect(clearSearch(params('view=table&status=BILLED&sort=-held&page=2')).toString()).toBe('view=table');
+  });
+
+  it('changes without touching the orders, and is left out for the chart', () => {
+    expect(changeView(params('rep=u1&page=2'), 'table').toString()).toBe('rep=u1&page=2&view=table');
+    expect(changeView(params('rep=u1&page=2&view=table'), 'chart').toString()).toBe('rep=u1&page=2');
   });
 });
 
